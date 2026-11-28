@@ -26,7 +26,7 @@ import { colors, fonts } from "@/theme";
 type Mode = "signIn" | "signUp";
 
 function useBob(delay: number) {
-  const value = useRef(new Animated.Value(0)).current;
+  const [value] = useState(() => new Animated.Value(0));
   useEffect(() => {
     let loop: Animated.CompositeAnimation | null = null;
     let cancelled = false;
