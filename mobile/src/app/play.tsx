@@ -1,0 +1,174 @@
+import { useAuthActions, useAuthToken } from "@convex-dev/auth/react";
+import { useConvexAuth } from "convex/react";
+import { useKeepAwake } from "expo-keep-awake";
+import { Redirect, router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, AppState, BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import type { EmbedSession } from "../../../src/embed/protocol";
+import { GameView } from "@/components/game/game-view";
+import type { GameToNative, GameViewHandle } from "@/components/game/types";
+import { Panel } from "@/components/ui/panel";
+import { PixelButton } from "@/components/ui/pixel-button";
+import { attachGame, setProfile, settleRename, useGameProfile } from "@/lib/game-session";
+import { gameOrigin, gameUrl } from "@/lib/game-url";
+import { haptic, hapticSelect } from "@/lib/haptics";
+import { setPlayMode, usePlayMode } from "@/lib/play-mode";
+import { colors, fonts } from "@/theme";
+
+const URI = gameUrl();
+const ORIGIN = gameOrigin();
+
+export default function Play() {
+  useKeepAwake();
+  const insets = useSafeAreaInsets();
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const token = useAuthToken();
+  const { signOut } = useAuthActions();
+  const { mode } = usePlayMode();
+  const profile = useGameProfile();
+  const game = useRef<GameViewHandle>(null);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const session: EmbedSession | null = useMemo(() => {
+    if (isLoading) return null;
+    if (isAuthenticated) return { mode: "cloud", token };
+    if (mode === "guest") return { mode: "guest" };
+    return null;
+  }, [isLoading, isAuthenticated, token, mode]);
+
+  useEffect(() => {
+    attachGame((message) => game.current?.send(message));
+    return () => attachGame(null);
+  }, []);
+
+  useEffect(() => {
+    if (ready && session) game.current?.send({ type: "session", session });
+  }, [ready, session]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background" || state === "inactive") game.current?.send({ type: "background" });
+      else if (state === "active") game.current?.send({ type: "foreground" });
+    });
+    return () => sub.remove();
+  }, []);
+
+  const openMenu = useCallback(() => {
+    hapticSelect();
+    router.push("/menu");
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        openMenu();
+        return true;
+      });
+      return () => sub.remove();
+    }, [openMenu]),
+  );
+
+  const onMessage = useCallback(
+    (message: GameToNative) => {
+      switch (message.type) {
+        case "ready":
+          setReady(true);
+          setLoadError(null);
+          return;
+        case "openMenu":
+          openMenu();
+          return;
+        case "profile":
+          setProfile(message.profile);
+          return;
+        case "haptic":
+          haptic(message.style);
+          return;
+        case "renameResult":
+          settleRename(message.requestId, message.error);
+          return;
+        case "authExpired":
+          void signOut().finally(() => setPlayMode(null));
+          return;
+      }
+    },
+    [openMenu, signOut],
+  );
+
+  if (!isLoading && !isAuthenticated && mode !== "guest") return <Redirect href="/sign-in" />;
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <View style={[styles.bar, { paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open menu"
+          onPress={openMenu}
+          hitSlop={10}
+          style={({ pressed }) => [styles.menuChip, pressed && styles.menuChipPressed]}
+        >
+          <Text style={styles.menuChipText}>Menu</Text>
+        </Pressable>
+        <Text style={styles.title} numberOfLines={1}>
+          {profile?.petName ? profile.petName : "Pet Village"}
+        </Text>
+        {profile ? (
+          <View style={styles.coins} accessibilityLabel={`${profile.coins} coins`}>
+            <View style={styles.coinIcon} />
+            <Text style={styles.coinText}>{profile.coins}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={styles.stage}>
+        <GameView ref={game} uri={URI} origin={ORIGIN} onMessage={onMessage} onLoadError={setLoadError} />
+        {!ready && !loadError ? (
+          <View style={styles.overlay} pointerEvents="none">
+            <Text style={styles.loadingTitle}>PET VILLAGE</Text>
+            <ActivityIndicator color={colors.mint} />
+            <Text style={styles.loadingText}>Opening the village gates…</Text>
+          </View>
+        ) : null}
+        {loadError ? (
+          <View style={styles.overlay}>
+            <Panel style={styles.errorPanel}>
+              <Text style={styles.errorTitle}>Can&apos;t reach the village</Text>
+              <Text style={styles.errorBody}>Check your connection and try again. Your pet is safe.</Text>
+              <PixelButton
+                label="Try again"
+                tone="primary"
+                onPress={() => {
+                  setLoadError(null);
+                  setReady(false);
+                  game.current?.reload();
+                }}
+              />
+            </Panel>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.night },
+  bar: { height: 48, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.night, borderBottomWidth: 2, borderColor: colors.line },
+  menuChip: { backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.mintSoft, paddingHorizontal: 12, paddingVertical: 6 },
+  menuChipPressed: { transform: [{ translateY: 1 }], opacity: 0.85 },
+  menuChipText: { fontFamily: fonts.pixel, fontSize: 11, color: colors.mintDeep },
+  title: { flex: 1, fontFamily: fonts.pixel, fontSize: 11, color: colors.mint },
+  coins: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: colors.panel, borderWidth: 2, borderColor: colors.line },
+  coinIcon: { width: 12, height: 12, backgroundColor: colors.coin, borderWidth: 2, borderColor: "#b8901a" },
+  coinText: { fontFamily: fonts.body, fontSize: 22, color: colors.coin },
+  stage: { flex: 1 },
+  overlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", gap: 14, backgroundColor: colors.night, padding: 24 },
+  loadingTitle: { fontFamily: fonts.pixel, fontSize: 14, color: colors.mint },
+  loadingText: { fontFamily: fonts.body, fontSize: 22, color: colors.muted },
+  errorPanel: { width: "100%", maxWidth: 380 },
+  errorTitle: { fontFamily: fonts.pixel, fontSize: 12, color: colors.coin, lineHeight: 20 },
+  errorBody: { fontFamily: fonts.body, fontSize: 22, color: colors.text },
+});
