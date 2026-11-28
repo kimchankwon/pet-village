@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { State } from './GameState';
 import { blockUi, isPointerUiBlocked, unblockUi } from './nav';
-import { isPortraitDesign, joystickAnchor } from '../game/viewport';
+import { isPortraitDesign, joystickAnchor, uiScaleFor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
 import { isBottomButtonsCompact } from './bottomButtonsPolicy';
 import { HUD_PAD, HUD_PANEL_H, HUD_PANEL_W, JOYSTICK_RADIUS, hudRightEdge, promptCenterY } from './hudLayout';
@@ -167,16 +167,20 @@ type MenuRow = {
  * Modal list menu. Long option lists paginate so the panel stays on-screen.
  * Navigate with arrows/WASD; confirm with Space/E; ESC closes.
  */
-function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, maxHeight: number) {
+function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, k: number) {
   if (label.width <= maxWidth) return;
   for (const size of [13, 12, 11]) {
-    label.setFontSize(size);
+    label.setFontSize(Math.round(size * k));
     if (label.width <= maxWidth) return;
   }
+  // Still too long: wrap and let the row grow, rather than shrinking further.
   label.setWordWrapWidth(maxWidth, true);
   label.setLineSpacing(-2);
-  if (label.height <= maxHeight) return;
-  label.setFontSize(10);
+}
+
+/** Factor that keeps menu design px at least as large as CSS px (see uiScaleFor). */
+function menuUiScale(scene: Phaser.Scene): number {
+  return uiScaleFor(scene.scale.displaySize.width, scene.scale.width);
 }
 
 export class Menu {
@@ -199,6 +203,8 @@ export class Menu {
   private keys: Phaser.Input.Keyboard.Key[] = [];
   private closed = false;
   private layout: MenuLayout = {};
+  /** UI scale for this menu (see menuUiScale). */
+  private k = 1;
   onClose?: () => void;
 
   constructor(
@@ -212,7 +218,6 @@ export class Menu {
     this.layout = layout;
     const cam = scene.cameras.main;
     const hasFace = Boolean(layout.face && scene.textures.exists(layout.face));
-    const faceSlot = hasFace ? 78 : 0;
     const pageSize = layout.pageSize ?? DEFAULT_MENU_PAGE_SIZE;
     const page = Math.max(0, layout.page ?? 0);
     const totalPages = Math.max(1, Math.ceil(options.length / pageSize));
@@ -247,13 +252,25 @@ export class Menu {
       : [];
     const visibleOptions = [...pageOptions, ...navOptions, ...backOptions];
 
+    // Portrait phones show the design canvas below 1:1 — scale every size by k
+    // so menu text stays legible there; k is 1 on desktop.
+    // Short canvases (landscape phones) cap k so a full page still fits.
+    const unscaledH =
+      56 + (hasFace ? 36 : 0) + (layout.subtitle ? 26 : 0) + visibleOptions.length * 44 + 28;
+    const k = Math.max(1, Math.min(menuUiScale(scene), (cam.height - 24) / unscaledH));
+    this.k = k;
+    const px = (n: number) => `${Math.round(n * k)}px`;
+    const faceSlot = hasFace ? 78 * k : 0;
     const maxChars = visibleOptions.reduce(
       (m, o) => Math.max(m, o.label.length),
       Math.max(layout.subtitle?.length ?? 0, title.length),
     );
-    const w = Math.min(Phaser.Math.Clamp(110 + Math.min(maxChars, 52) * 8.5 + faceSlot, 380, 640), cam.width - 24);
-    const rowH = 44;
-    const wrapW = w - faceSlot - 36;
+    const w = Math.min(
+      Phaser.Math.Clamp(110 + Math.min(maxChars, 52) * 8.5 + faceSlot / k, 380, 640) * k,
+      cam.width - 24,
+    );
+    const baseRowH = 44 * k;
+    const wrapW = w - faceSlot - 36 * k;
 
     // Measure subtitle for real before sizing the panel (fixes “Wearing: …” wrap).
     let subtitleH = 0;
@@ -262,17 +279,36 @@ export class Menu {
       subtitlePreview = scene.add
         .text(0, -9999, layout.subtitle, {
           ...FONT_SM,
-          fontSize: '13px',
+          fontSize: px(13),
           color: '#ffe066',
           wordWrap: { width: wrapW },
         })
         .setVisible(false);
-      subtitleH = Math.max(26, subtitlePreview.height + 10);
+      subtitleH = Math.max(26 * k, subtitlePreview.height + 10 * k);
     }
 
-    const headerExtra = hasFace ? 36 : 0;
-    const hintH = 28;
-    const h = 56 + headerExtra + subtitleH + visibleOptions.length * rowH + hintH;
+    // Measure option labels too: a label that has to wrap makes its row taller.
+    const labelLeft = 24 * k;
+    const iconW = 26 * k;
+    const labels = visibleOptions.map((opt) => {
+      const label = scene.add
+        .text(0, -9999, opt.label, {
+          ...FONT,
+          fontSize: px(14),
+          color: opt.disabled ? '#8a8a9e' : '#ffffff',
+        })
+        .setOrigin(0, 0.5)
+        .setScrollFactor(0)
+        .setDepth(2003);
+      fitMenuLabel(label, w - labelLeft - 18 * k - (opt.icon ? iconW : 0), k);
+      return label;
+    });
+    const rowHeights = labels.map((label) => Math.max(baseRowH, label.height + 14 * k));
+    const rowsH = rowHeights.reduce((sum, rh) => sum + rh, 0);
+
+    const headerExtra = hasFace ? 36 * k : 0;
+    const hintH = 28 * k;
+    const h = 56 * k + headerExtra + subtitleH + rowsH + hintH;
     const maxH = cam.height - 24;
     const panelH = Math.min(h, maxH);
     const cx = cam.width / 2;
@@ -296,33 +332,35 @@ export class Menu {
       .rectangle(cx, cy, w, panelH, 0x2a2440, 0.97)
       .setScrollFactor(0)
       .setDepth(2001)
-      .setStrokeStyle(3, 0xffb3d1)
+      .setStrokeStyle(3 * k, 0xffb3d1)
       .setInteractive();
     panel.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, event?: Phaser.Types.Input.EventData) => {
       event?.stopPropagation();
     });
 
     const headerLeft = cx - w / 2 + faceSlot;
-    const titleX = hasFace ? headerLeft + 12 : cx;
+    const titleX = hasFace ? headerLeft + 12 * k : cx;
     const titleOrigin = hasFace ? 0 : 0.5;
-    const titleY = cy - panelH / 2 + (hasFace ? 28 : 20);
+    const titleY = cy - panelH / 2 + (hasFace ? 28 : 20) * k;
 
     if (hasFace && layout.face) {
+      const faceX = cx - w / 2 + faceSlot / 2;
+      const faceY = cy - panelH / 2 + 44 * k;
       const faceBg = scene.add
-        .rectangle(cx - w / 2 + faceSlot / 2, cy - panelH / 2 + 44, 64, 64, 0x1a1626)
-        .setStrokeStyle(2, 0xffe066)
+        .rectangle(faceX, faceY, 64 * k, 64 * k, 0x1a1626)
+        .setStrokeStyle(2 * k, 0xffe066)
         .setScrollFactor(0)
         .setDepth(2002);
       const face = scene.add
-        .image(cx - w / 2 + faceSlot / 2, cy - panelH / 2 + 44, layout.face)
+        .image(faceX, faceY, layout.face)
         .setScrollFactor(0)
         .setDepth(2003);
-      face.setScale(Math.min(2.2, 52 / Math.max(face.width, face.height)));
+      face.setScale(Math.min(2.2 * k, (52 * k) / Math.max(face.width, face.height)));
       this.objects.push(faceBg, face);
     }
 
     const titleText = scene.add
-      .text(titleX, titleY, title, { ...FONT, fontSize: '16px', color: '#ffb3d1' })
+      .text(titleX, titleY, title, { ...FONT, fontSize: px(16), color: '#ffb3d1' })
       .setOrigin(titleOrigin, 0.5)
       .setScrollFactor(0)
       .setDepth(2002);
@@ -330,12 +368,12 @@ export class Menu {
 
     if (totalPages > 1) {
       const badge = scene.add
-        .text(cx + w / 2 - 18, titleY, `${safePage + 1} / ${totalPages}`, {
+        .text(cx + w / 2 - 18 * k, titleY, `${safePage + 1} / ${totalPages}`, {
           ...FONT_SM,
-          fontSize: '10px',
+          fontSize: px(10),
           color: '#ffe066',
           backgroundColor: '#171326',
-          padding: { x: 6, y: 3 },
+          padding: { x: 6 * k, y: 3 * k },
         })
         .setOrigin(1, 0.5)
         .setScrollFactor(0)
@@ -343,7 +381,7 @@ export class Menu {
       this.objects.push(badge);
     }
 
-    let top = cy - panelH / 2 + (hasFace ? 58 : 42);
+    let top = cy - panelH / 2 + (hasFace ? 58 : 42) * k;
     if (layout.subtitle && subtitlePreview) {
       subtitlePreview
         .setPosition(titleX, top)
@@ -354,16 +392,18 @@ export class Menu {
       this.objects.push(subtitlePreview);
       top += subtitleH;
     } else if (hasFace) {
-      top = cy - panelH / 2 + 78;
+      top = cy - panelH / 2 + 78 * k;
     }
     subtitlePreview = null;
 
     visibleOptions.forEach((opt, i) => {
-      const y = top + i * rowH + rowH / 2;
+      const rowH = rowHeights[i]!;
+      const y = top + rowH / 2;
+      top += rowH;
       const idleColor =
         opt.tone === 'back' ? ROW_BACK : opt.tone === 'navigation' ? ROW_NAVIGATION : ROW_IDLE;
       const row = scene.add
-        .rectangle(cx, y, w - 24, rowH - 6, opt.disabled ? ROW_DISABLED : idleColor)
+        .rectangle(cx, y, w - 24 * k, rowH - 6 * k, opt.disabled ? ROW_DISABLED : idleColor)
         .setScrollFactor(0)
         .setDepth(2002);
       if (!opt.disabled) {
@@ -378,19 +418,14 @@ export class Menu {
         });
         this.enabledIndexes.push(i);
       }
-      let tx = cx - w / 2 + 24;
+      let tx = cx - w / 2 + labelLeft;
       if (opt.icon) {
-        const icon = scene.add.image(tx + 4, y, opt.icon).setScrollFactor(0).setDepth(2003);
-        icon.setScale(Math.min(1.2, 30 / icon.height));
+        const icon = scene.add.image(tx + 4 * k, y, opt.icon).setScrollFactor(0).setDepth(2003);
+        icon.setScale(Math.min(1.2 * k, (30 * k) / icon.height));
         this.objects.push(icon);
-        tx += 26;
+        tx += iconW;
       }
-      const label = scene.add
-        .text(tx, y, opt.label, { ...FONT, color: opt.disabled ? '#8a8a9e' : '#ffffff' })
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0)
-        .setDepth(2003);
-      fitMenuLabel(label, cx + w / 2 - 18 - tx, rowH - 8);
+      const label = labels[i]!.setPosition(tx, y);
       this.objects.push(row, label);
       this.rows.push({ opt, row, label });
     });
@@ -398,11 +433,11 @@ export class Menu {
     const hint = scene.add
       .text(
         cx,
-        cy + panelH / 2 - 14,
+        cy + panelH / 2 - 14 * k,
         `↑↓ / WASD  ·  Space / E select  ·  ESC ${layout.back ? 'back' : 'close'}`,
         {
           ...FONT_SM,
-          fontSize: '10px',
+          fontSize: px(10),
           color: '#8a8a9e',
         },
       )
@@ -466,7 +501,7 @@ export class Menu {
       const idleColor =
         opt.tone === 'back' ? ROW_BACK : opt.tone === 'navigation' ? ROW_NAVIGATION : ROW_IDLE;
       row.setFillStyle(on ? ROW_SELECTED : idleColor);
-      row.setStrokeStyle(on ? 2 : 0, 0xffe066);
+      row.setStrokeStyle(on ? 2 * this.k : 0, 0xffe066);
       label.setColor(on ? '#ffe066' : '#ffffff');
     }
   }

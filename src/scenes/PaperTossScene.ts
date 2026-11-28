@@ -18,6 +18,7 @@ import { Menu, toast } from '../systems/UI';
 import { isUiBlocked } from '../systems/nav';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { playBandTop } from '../game/viewport';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
 import { clampBasketX } from '../systems/paperTossBounds';
 
@@ -84,6 +85,8 @@ export class PaperTossScene extends Phaser.Scene {
   private ball!: Phaser.GameObjects.Image;
   private bin!: Phaser.GameObjects.Image;
   private binX = 560;
+  /** Top of the centred 600px arena (0 unless the canvas is taller). */
+  private bandTop = 0;
   private mode: Mode = 'pick';
   private backBtn!: Phaser.GameObjects.Text;
   private cameraZoom!: CameraZoom;
@@ -151,7 +154,14 @@ export class PaperTossScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1a2838');
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
-    this.add.rectangle(cx, 540, viewW, 120, 0xd8e6f2); // snowy floor
+    const viewH = this.cameras.main.height;
+    // Tall phone canvases: scroll the camera so the 600px arena sits
+    // mid-screen. Physics and aiming stay in the same world coordinates
+    // (the drag is measured as a delta), and the floor stretches down.
+    this.bandTop = playBandTop(viewH);
+    this.cameras.main.setScroll(0, -this.bandTop);
+    const floorH = viewH - this.bandTop - GROUND_Y;
+    this.add.rectangle(cx, GROUND_Y + floorH / 2, viewW, floorH, 0xd8e6f2); // snowy floor
     this.add.rectangle(cx, GROUND_Y, viewW, 4, 0x1a1a2e);
     for (let i = 0; i < 8; i++) {
       this.add.rectangle(50 + i * 100, 100, 40, 8, 0x5a7088); // ceiling slats
@@ -179,7 +189,7 @@ export class PaperTossScene extends Phaser.Scene {
     // Wind readout lives at the bottom, over the pale floor — dark stroke so
     // soft strength colours stay legible (same trick as toasts / park labels).
     this.windText = this.add
-      .text(cx, 492, '', {
+      .text(cx, this.bandTop + 492, '', {
         ...FONT,
         fontSize: '18px',
         color: '#ffffff',
@@ -205,7 +215,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setOrigin(1, 0)
       .setScrollFactor(0);
     this.rulesText = this.add
-      .text(cx, 574, this.rulesLine(), {
+      .text(cx, viewH - 26, this.rulesLine(), {
         ...FONT,
         fontSize: '12px',
         color: '#1a1a2e',
@@ -629,7 +639,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setColor(strength > 180 ? '#ff8a8a' : strength > 90 ? '#ffe066' : '#b8f0d8');
     this.windArrow.clear();
     const len = (strength / windMax) * 70 + 10;
-    const y = 528;
+    const y = this.bandTop + 528;
     const cx = this.cameras.main.width / 2;
     // Dark outline under a bright cyan shaft so the arrow pops on pale snow.
     this.windArrow.lineStyle(7, 0x1a1a2e, 1);
