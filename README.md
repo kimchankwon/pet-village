@@ -13,6 +13,11 @@ https://kimchankwon.github.io/pet-village/
 - [Player's guide](https://kimchankwon.github.io/pet-village/guide.html). Pets, worlds, mini-game payouts, shop prices, multiplayer.
 - [Controls](https://kimchankwon.github.io/pet-village/controls.html)
 
+## Mobile app
+
+`mobile/` is an Expo app for iOS and Android. It hosts the game in a WebView,
+with native sign-in, a native menu and haptics. See [mobile/README.md](mobile/README.md).
+
 ## Run it
 
 ```sh
