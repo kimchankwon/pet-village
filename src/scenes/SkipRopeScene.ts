@@ -14,6 +14,7 @@ import { isUiBlocked } from '../systems/nav';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
+import { playBandTop } from '../game/viewport';
 import { MINITEEN, miniteenDrawScale, miniteenTexPrefix } from '../systems/miniteen';
 
 const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
@@ -108,6 +109,8 @@ export class SkipRopeScene extends Phaser.Scene {
   /** This swing already cleared or failed. */
   private resolvedThisSwing = true;
   private petBaseY = PET_GROUND_Y;
+  /** Top of the centred 600px arena (0 unless the canvas is taller). */
+  private bandTop = 0;
   /** Rope stays frozen until this time (after the get-ready beat). */
   private ropeStartsAt = 0;
 
@@ -147,16 +150,21 @@ export class SkipRopeScene extends Phaser.Scene {
     const viewH = this.cameras.main.height;
     this.cameras.main.setBackgroundColor('#1a2838');
     this.petX = cx;
+    // Tall phone canvases: centre the 600px arena; the walls and floor stretch.
+    const bandTop = playBandTop(viewH);
+    this.bandTop = bandTop;
 
     // Winter indoor playroom
-    this.add.rectangle(cx, 90, viewW, 180, 0x3a5068);
-    this.add.rectangle(cx, 280, viewW, 220, 0x2e4258);
-    this.add.rectangle(cx, viewH - 70, viewW, 160, 0xd8e6f2);
+    this.add.rectangle(cx, (180 + bandTop) / 2, viewW, 180 + bandTop, 0x3a5068);
+    this.add.rectangle(cx, bandTop + 280, viewW, 220, 0x2e4258);
+    const floorTop = bandTop + 450;
+    const floorH = viewH - floorTop + 10;
+    this.add.rectangle(cx, floorTop + floorH / 2, viewW, floorH, 0xd8e6f2);
     for (let i = 0; i < 8; i++) {
-      this.add.rectangle(50 + i * 100, 70, 40, 8, 0x5a7088);
+      this.add.rectangle(50 + i * 100, bandTop + 70, 40, 8, 0x5a7088);
     }
 
-    this.petBaseY = PET_GROUND_Y;
+    this.petBaseY = PET_GROUND_Y + bandTop;
     this.petSprite = this.add
       .sprite(this.petX, this.petBaseY, petTextureKey(State.data.petSpecies, 'idle1'))
       .setScale(petDrawScale(this, State.data.petSpecies))
@@ -191,7 +199,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .setOrigin(1, 0)
       .setScrollFactor(0);
     this.feedbackText = this.add
-      .text(cx, 110, '', { ...FONT, fontSize: '20px', color: '#ffe066' })
+      .text(cx, bandTop + 110, '', { ...FONT, fontSize: '20px', color: '#ffe066' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
@@ -254,7 +262,7 @@ export class SkipRopeScene extends Phaser.Scene {
     // A visit is a run, so the rope is paid for here rather than per jump. Both
     // ways in — the booth outside and the panel's [ Try again ] — check first.
     State.spendEnergy(SKIP_ROPE_ENERGY_COST);
-    toast(this, cx, 150, `-${SKIP_ROPE_ENERGY_COST} energy`, '#ffe066');
+    toast(this, cx, this.bandTop + 150, `-${SKIP_ROPE_ENERGY_COST} energy`, '#ffe066');
 
     this.ropeStartsAt = this.time.now + READY_MS;
     this.feedbackText.setText('Get ready…').setColor('#c8c8dc').setAlpha(1);
@@ -726,7 +734,7 @@ export class SkipRopeScene extends Phaser.Scene {
     this.petSprite.stop();
     this.petSprite.setTexture(petTextureKey(State.data.petSpecies, 'happy'));
     this.crowdCheer(true);
-    toast(this, this.cameras.main.width / 2, 150, `+${SKIP_ROPE_WIN_COINS} coins!`, '#a8e6cf');
+    toast(this, this.cameras.main.width / 2, this.bandTop + 150, `+${SKIP_ROPE_WIN_COINS} coins!`, '#a8e6cf');
     this.time.delayedCall(450, () =>
       this.showResultPanel(true, { coins: SKIP_ROPE_WIN_COINS, happiness: SKIP_ROPE_WIN_HAPPINESS }),
     );
