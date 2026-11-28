@@ -35,24 +35,6 @@ export function isPortraitDesign(width: number, height: number): boolean {
 }
 
 /**
- * On-screen joystick anchor in camera pixels.
- * Portrait (9:16): higher and further right so it clears the thumb reach zone.
- */
-export function joystickAnchor(
-  camW: number,
-  camH: number,
-  radius: number,
-): { cx: number; cy: number } {
-  if (isPortraitDesign(camW, camH)) {
-    const padLeft = 96;
-    const padBottom = 120;
-    return { cx: padLeft + radius, cy: camH - padBottom - radius };
-  }
-  const pad = 22;
-  return { cx: pad + radius, cy: camH - pad - radius };
-}
-
-/**
  * Scale for fixed-size UI chrome (menus, pickers) so its design pixels never
  * render smaller than CSS pixels. Portrait phones get a 640-wide design shown
  * in ~370 CSS px, which would turn a 14px font into ~8px on screen; this

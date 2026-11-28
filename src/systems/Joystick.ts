@@ -1,18 +1,20 @@
 import Phaser from 'phaser';
-import { joystickAnchor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
+import { JOYSTICK_RADIUS, joystickCenter, sceneUiScale } from './hudLayout';
 
 /**
  * Fixed on-screen joystick for touch play. Captures its own pointer, so a
  * second finger can still tap/interact elsewhere. Scenes read `vec` each
  * frame; it's zeroed when released.
  *
- * Landscape: bottom-left. Portrait (9:16): higher and further right.
+ * Placed by hudLayout (landscape: bottom-left; portrait: beside the HUD) and
+ * sized by the UI scale so it stays thumb-sized on phones.
  */
 export class Joystick {
   vec = { x: 0, y: 0 };
   private cx: number;
   private cy: number;
+  /** Current radius in camera px (JOYSTICK_RADIUS × UI scale). */
   private radius: number;
   private base: Phaser.GameObjects.Arc | null = null;
   private thumb: Phaser.GameObjects.Arc | null = null;
@@ -21,29 +23,34 @@ export class Joystick {
   // dead zone (and in the house it overlaps valid floor cells).
   private enabled: boolean;
 
-  constructor(scene: Phaser.Scene, radius = 54) {
-    this.radius = radius;
-    this.enabled = scene.sys.game.device.input.touch;
+  constructor(scene: Phaser.Scene) {
     const cam = scene.cameras.main;
-    const anchor = joystickAnchor(cam.width, cam.height, radius);
+    const k = sceneUiScale(scene.scale);
+    this.radius = JOYSTICK_RADIUS * k;
+    this.enabled = scene.sys.game.device.input.touch;
+    const anchor = joystickCenter(cam.width, cam.height, k);
     this.cx = anchor.cx;
     this.cy = anchor.cy;
     if (!this.enabled) return;
 
     this.base = scene.add
-      .circle(this.cx, this.cy, radius, 0x1a1a2e, 0.35)
+      .circle(this.cx, this.cy, this.radius, 0x1a1a2e, 0.35)
       .setScrollFactor(0)
       .setDepth(1400)
-      .setStrokeStyle(2, 0xffffff, 0.25);
+      .setStrokeStyle(2 * k, 0xffffff, 0.25);
     this.thumb = scene.add
-      .circle(this.cx, this.cy, 26, 0xffffff, 0.4)
+      .circle(this.cx, this.cy, 26 * k, 0xffffff, 0.4)
       .setScrollFactor(0)
       .setDepth(1401);
     markAsUi(scene, this.base, this.thumb);
 
     const relayout = () => {
       const c = scene.cameras.main;
-      const next = joystickAnchor(c.width, c.height, this.radius);
+      const scale = sceneUiScale(scene.scale);
+      const next = joystickCenter(c.width, c.height, scale);
+      this.radius = JOYSTICK_RADIUS * scale;
+      this.base?.setRadius(this.radius).setStrokeStyle(2 * scale, 0xffffff, 0.25);
+      this.thumb?.setRadius(26 * scale);
       this.cx = next.cx;
       this.cy = next.cy;
       this.base?.setPosition(this.cx, this.cy);
