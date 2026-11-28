@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
 import {
@@ -73,7 +74,6 @@ export class GetScene extends Phaser.Scene {
   private keyRight!: Phaser.Input.Keyboard.Key;
   private keyA!: Phaser.Input.Keyboard.Key;
   private keyD!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super('Get');
@@ -129,9 +129,6 @@ export class GetScene extends Phaser.Scene {
     this.bowl = this.add.image(cx, this.bowlY, 'catch-bowl').setDepth(14);
     this.catcher.play(petAnimKey(State.data.petSpecies, 'bounce'));
 
-    this.titleText = this.add
-      .text(138, 14, 'GET', { ...FONT, fontSize: '20px', color: '#ffe066' })
-      .setScrollFactor(0);
     this.scoreText = this.add.text(18, 48, 'Notes: 0', { ...FONT, fontSize: '16px' }).setScrollFactor(0);
     this.modeText = this.add
       .text(viewW - 52, 16, 'Pick a mode', { ...FONT, color: '#a8e6cf' })
@@ -146,20 +143,16 @@ export class GetScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
-    this.backBtn = this.add
-      .text(12, 8, '[ Back ]', {
-        ...FONT,
-        fontSize: '18px',
-        color: '#ffb3d1',
-        padding: { x: 8, y: 8 },
-      })
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 180;
-      this.requestLeave();
+    const header = addMiniGameHeader(this, {
+      title: 'GET',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
     });
+    this.titleText = header.title;
+    this.backBtn = header.back;
 
     const leftZone = this.add
       .text(24, viewH - 84, '◀ LEFT', { ...FONT, fontSize: '14px', color: '#87ceeb' })
@@ -188,7 +181,6 @@ export class GetScene extends Phaser.Scene {
     this.keyRight = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT);
     this.keyA = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keyEsc = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'game',
@@ -499,10 +491,6 @@ export class GetScene extends Phaser.Scene {
   }
 
   update(_time: number, deltaMs: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc) && !this.menuOpen && !isUiBlocked()) {
-      this.requestLeave();
-      return;
-    }
     if (this.mode !== 'playing' || this.menuOpen || isUiBlocked()) return;
 
     this.moveCatcher(deltaMs);

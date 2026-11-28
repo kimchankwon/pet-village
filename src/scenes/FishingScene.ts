@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { ITEMS, State } from '../systems/GameState';
 import { FISHING_ENERGY_PER_CAST, tooTiredMessage } from '../systems/gameEnergy';
@@ -101,7 +102,6 @@ export class FishingScene extends Phaser.Scene {
   private menuOpen = false;
   private ignoreClicksUntil = 0;
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
   private holding = false;
   /** After hooking, ignore held input until the player releases once. */
   private reelArmed = false;
@@ -183,9 +183,6 @@ export class FishingScene extends Phaser.Scene {
     this.buildKeepItInHud(viewW, viewH);
     this.buildSweepHud(cx, viewH);
 
-    const title = this.add
-      .text(140, 16, 'SHORE FISHING', { ...FONT, fontSize: '18px', color: '#ffe066' })
-      .setScrollFactor(0);
     this.statusText = this.add
       .text(20, 44, '', { ...FONT, color: '#1a1a2e' })
       .setScrollFactor(0);
@@ -208,7 +205,6 @@ export class FishingScene extends Phaser.Scene {
       .setScrollFactor(0);
 
     this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     this.time.addEvent({
       delay: 60_000,
@@ -218,16 +214,16 @@ export class FishingScene extends Phaser.Scene {
       },
     });
 
-    this.backBtn = this.add
-      .text(14, 10, '[ Back ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', backgroundColor: '#1a1a2ecc', padding: { x: 8, y: 6 } })
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 150;
-      this.requestLeave();
+    const header = addMiniGameHeader(this, {
+      title: 'SHORE FISHING',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
     });
+    const title = header.title;
+    this.backBtn = header.back;
     this.keepRoot.setScrollFactor(0);
     this.sweepRoot.setScrollFactor(0);
     markAsUi(
@@ -1030,11 +1026,6 @@ export class FishingScene extends Phaser.Scene {
   update(_time: number, deltaMs: number) {
     if (isUiBlocked() || this.menuOpen) return;
     const dt = deltaMs / 1000;
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc)) {
-      this.requestLeave();
-      return;
-    }
 
     // Aim preview while dragging
     if (this.mode === 'ready' && this.dragStart) {
