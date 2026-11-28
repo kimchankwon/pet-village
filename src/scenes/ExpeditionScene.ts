@@ -180,7 +180,9 @@ export class ExpeditionScene extends Phaser.Scene {
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
     const cx = viewW / 2;
-    this.cameras.main.setBackgroundColor('#0c1420');
+    // The hall colour is the camera's own clear, not a full-screen rectangle:
+    // one less layer of fill on phones, and shake edges match the hall.
+    this.cameras.main.setBackgroundColor('#121c2a');
     // Tall phone canvases: the 600px duel band (fighters, HUDs, banners) sits
     // mid-screen; the tap controls stay at the bottom edge.
     const bandTop = playBandTop(viewH);
@@ -188,7 +190,6 @@ export class ExpeditionScene extends Phaser.Scene {
     const floorTop = bandTop + 420;
 
     // Belle Époque arena — dark canvas hall with gold trim.
-    this.add.rectangle(cx, viewH / 2, viewW, viewH, 0x121c2a).setDepth(0);
     this.add.rectangle(cx, (bandTop + 140) / 2, viewW, bandTop + 140, 0x1a2434).setDepth(0);
     this.add.rectangle(cx, (floorTop + viewH) / 2, viewW, viewH - floorTop, 0x0a1018).setDepth(1);
     // Gold frame rails.

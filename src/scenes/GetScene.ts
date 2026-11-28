@@ -103,8 +103,9 @@ export class GetScene extends Phaser.Scene {
     this.spawnY = Math.max(78, Math.round((viewH - arenaHeight) / 2));
     this.floorY = this.spawnY + arenaHeight;
 
-    this.cameras.main.setBackgroundColor('#152030');
-    this.add.rectangle(cx, viewH / 2, viewW, viewH, 0x1e3348);
+    // The arena colour is the camera's own clear, not a full-screen rectangle:
+    // one less layer of fill on phones, and shake/resize edges match.
+    this.cameras.main.setBackgroundColor('#1e3348');
     this.add.rectangle(cx, 44, viewW, 88, 0x3a5068);
     this.add.rectangle(
       cx,
