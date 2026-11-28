@@ -10,7 +10,7 @@ import {
   type ChipLabel,
   type ChipTier,
 } from './bottomButtonsPolicy';
-import { hudRightEdge } from './hudLayout';
+import { hudRightEdge, sceneUiScale } from './hudLayout';
 
 test('bottom chips stay full-size on a wide desktop canvas', () => {
   assert.equal(isBottomButtonsCompact({ touch: false, width: 800, height: 600 }), false);
@@ -31,7 +31,7 @@ test('desktop shortens the words before it shrinks the type', () => {
   const tiers = chipTiersFor({ touch: false, width: 1000, height: 600 });
   assert.deepEqual(
     tiers.map((t) => chipText(INV, t)),
-    ['[ Inventory · I ]', '[ Inv · I ]', '[Inv]', '[Inv]'],
+    ['[ Inventory · I ]', '[ Inv · I ]', '[Inv]', 'Inv'],
   );
   const sizes = tiers.map((t) => CHIP_STYLE[t].fontSize);
   assert.equal(sizes.at(-1)! < sizes[0]!, true, 'only the last resort is smaller');
@@ -39,8 +39,8 @@ test('desktop shortens the words before it shrinks the type', () => {
 });
 
 test('touch and portrait keep the compact row', () => {
-  assert.deepEqual(chipTiersFor({ touch: true, width: 1100, height: 600 }), ['compact']);
-  assert.deepEqual(chipTiersFor({ touch: false, width: 640, height: 1380 }), ['compact']);
+  assert.deepEqual(chipTiersFor({ touch: true, width: 1100, height: 600 }), ['compact', 'tight']);
+  assert.deepEqual(chipTiersFor({ touch: false, width: 640, height: 1380 }), ['compact', 'tight']);
 });
 
 test('the first tier that fits wins, and the last is the fallback', () => {
@@ -66,5 +66,30 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
     const town = pickChipTier(tiers, (t) => rowFits(TOWN, t, canvas.width));
     assert.equal(CHIP_STYLE[town].fontSize, CHIP_STYLE[house].fontSize);
     assert.notEqual(town, 'compact');
+  });
+}
+
+test('touch chips drop key hints and brackets', () => {
+  const tiers = chipTiersFor({ touch: true, width: 640, height: 1385 });
+  assert.deepEqual(tiers.map((t) => chipText(INV, t)), ['Inv', 'Inv']);
+  assert.deepEqual(TOWN.map((c) => chipText(c, tiers[0]!)), ['Inv', 'Pet', 'Quest', 'Chat', 'Moves']);
+});
+
+for (const [w, h] of [[390, 844], [360, 740]] as const) {
+  test(`all five Town chips fit one legible, tappable row on a ${w}x${h} phone`, () => {
+    const canvas = designSizeForHost(w, h);
+    const k = sceneUiScale({ displaySize: { width: w }, width: canvas.width });
+    const tiers = chipTiersFor({ touch: true, ...canvas });
+    const tier = tiers[0]!;
+    const st = CHIP_STYLE[tier];
+    // Portrait rows span the whole bottom edge, so the limit is the far edge inset.
+    const width = TOWN.reduce(
+      (sum, c) => sum + (chipText(c, tier).length * st.fontSize * 0.6 + st.padX * 2) * k,
+      st.gap * k * (TOWN.length - 1),
+    );
+    assert.ok(width <= canvas.width - 2 * st.edge * k, `${width} fits in ${canvas.width}`);
+    const css = w / canvas.width;
+    assert.ok(Math.round(st.fontSize * k) * css >= 11, 'type reads at 11+ CSS px');
+    assert.ok((st.rowH ?? 0) * k * css >= 40 - 1e-6, 'chips are 40+ CSS px tall');
   });
 }

@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { designSizeForHost } from '../game/viewport';
 import {
   HUD_PANEL_H,
+  HUD_PANEL_W,
+  JOYSTICK_RADIUS,
   PROMPT_BOTTOM_OFFSET,
   bottomClearance,
-  bottomLeftObstacles,
-  hudOrigin,
+  chipBandHeight,
+  hudObstacles,
+  hudPanel,
+  joystickCenter,
   promptCenterY,
+  sceneUiScale,
   type Rect,
 } from './hudLayout';
 
@@ -18,28 +24,59 @@ function overlaps(a: Rect, b: Rect) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
-test('HUD sits bottom-left on desktop and portrait, above the joystick on touch landscape', () => {
-  assert.deepEqual(hudOrigin(1010, 600, false), { x: 10, y: 600 - HUD_PANEL_H - 10 });
-  assert.deepEqual(hudOrigin(640, 1338, true), { x: 10, y: 1338 - HUD_PANEL_H - 10 });
-  assert.deepEqual(hudOrigin(750, 600, true), { x: 10, y: 600 - 22 - 108 - HUD_PANEL_H - 10 });
+/** Canvas size and UI scale a phone (or desktop) host of `w`×`h` CSS px gets. */
+function host(w: number, h: number) {
+  const design = designSizeForHost(w, h);
+  const k = sceneUiScale({ displaySize: { width: w }, width: design.width });
+  return { camW: design.width, camH: design.height, k };
+}
+
+test('desktop layout is the plain design geometry', () => {
+  const { camW, camH, k } = host(1264, 750);
+  assert.equal(k, 1);
+  assert.deepEqual(hudPanel(camW, camH, false, k), { x: 10, y: camH - HUD_PANEL_H - 10, w: HUD_PANEL_W, h: HUD_PANEL_H });
+  assert.equal(promptCenterY(camW, camH, false, 300, 27, k), camH - PROMPT_BOTTOM_OFFSET);
+  assert.equal(chipBandHeight(camW, camH, k), 0);
 });
 
-test('a short prompt on a wide desktop stays just above the buttons', () => {
-  assert.equal(promptCenterY(1010, 600, false, 300, 27), 600 - PROMPT_BOTTOM_OFFSET);
+test('touch landscape stacks the HUD above the corner joystick', () => {
+  assert.deepEqual(joystickCenter(750, 600), { cx: 22 + 54, cy: 600 - 22 - 54 });
+  assert.equal(hudPanel(750, 600, true).y, 600 - 22 - 108 - HUD_PANEL_H - 10);
 });
 
-for (const [label, camW, camH, touch] of [
-  ['desktop 4:3', 800, 600, false],
-  ['touch 5:4 landscape', 750, 600, true],
-  ['touch portrait', 640, 1338, true],
-  ['desktop portrait', 640, 1338, false],
+for (const [w, h] of [[390, 844], [390, 780], [360, 740], [320, 568]] as const) {
+  test(`phone ${w}x${h}: HUD and joystick read at design size and sit above the chip row`, () => {
+    const { camW, camH, k } = host(w, h);
+    const css = (n: number) => (n * w) / camW;
+    const panel = hudPanel(camW, camH, true, k);
+    assert.ok(Math.abs(css(panel.w) - HUD_PANEL_W) < 1e-6, 'panel is its design width in CSS px');
+    assert.ok(css(JOYSTICK_RADIUS * k) * 2 >= 100, 'joystick is thumb-sized');
+
+    const [hud, stick, band] = hudObstacles(camW, camH, true, k);
+    assert.ok(band && band.y + band.h === camH && band.w === camW, 'chip row spans the bottom edge');
+    assert.ok(css(band.h) >= 40 + 8 - 1e-6, 'chip row leaves a 40 CSS px tap target');
+    for (const r of [hud!, stick!]) {
+      assert.ok(r.x >= 0 && r.x + r.w <= camW && r.y >= 0, `${JSON.stringify(r)} on screen`);
+      assert.ok(!overlaps(r, band), `${JSON.stringify(r)} clear of the chip row`);
+    }
+    assert.ok(!overlaps(hud!, stick!), 'HUD and joystick do not overlap');
+  });
+}
+
+for (const [label, camW, camH, touch, k] of [
+  ['desktop 4:3', 800, 600, false, 1],
+  ['touch 5:4 landscape', 750, 600, true, 1],
+  ['touch landscape phone', 1298, 600, true, 1.54],
+  ['touch portrait', 640, 1338, true, 1],
+  ['touch portrait phone', 640, 1385, true, 640 / 390],
+  ['desktop portrait', 640, 1338, false, 1],
 ] as const) {
-  test(`a long prompt clears the HUD and joystick (${label})`, () => {
-    const w = 430;
-    const h = 27;
-    const y = promptCenterY(camW, camH, touch, w, h);
+  test(`a long prompt clears the HUD, joystick and chips (${label})`, () => {
+    const w = 430 * k;
+    const h = 27 * k;
+    const y = promptCenterY(camW, camH, touch, w, h, k);
     const rect = promptRect(camW, y, w, h);
-    for (const obstacle of bottomLeftObstacles(camW, camH, touch)) {
+    for (const obstacle of hudObstacles(camW, camH, touch, k)) {
       assert.equal(overlaps(rect, obstacle), false, `${JSON.stringify(rect)} hits ${JSON.stringify(obstacle)}`);
     }
     assert.ok(rect.y > 0);
@@ -48,10 +85,10 @@ for (const [label, camW, camH, touch] of [
 
 test('a bar wide enough to reach the HUD is lifted above it; a centred desktop bar is not', () => {
   // Phone portrait: the chat line spans nearly the full width.
-  const [camW, camH] = [640, 1338];
-  const lift = bottomClearance(camW, camH, true, 24, camW - 48);
-  for (const obstacle of bottomLeftObstacles(camW, camH, true)) {
-    assert.ok(camH - lift <= obstacle.y, 'bar bottom sits above every bottom-left obstacle');
+  const { camW, camH, k } = host(390, 780);
+  const lift = bottomClearance(camW, camH, true, 24, camW - 48, k);
+  for (const obstacle of hudObstacles(camW, camH, true, k)) {
+    assert.ok(camH - lift <= obstacle.y, 'bar bottom sits above every HUD obstacle');
   }
   // Desktop: a 520-wide bar centred on a 1010-wide camera starts right of the HUD.
   assert.equal(bottomClearance(1010, 600, false, 245, 520), 0);

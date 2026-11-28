@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { State } from './GameState';
 import { blockUi, isPointerUiBlocked, unblockUi } from './nav';
-import { isPortraitDesign, joystickAnchor, uiScaleFor } from '../game/viewport';
+import { isPortraitDesign, uiScaleFor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
 import {
   CHIP_STYLE,
@@ -12,7 +12,7 @@ import {
   type ChipLabel,
   type ChipTier,
 } from './bottomButtonsPolicy';
-import { HUD_PAD, HUD_PANEL_H, HUD_PANEL_W, JOYSTICK_RADIUS, hudRightEdge, promptCenterY } from './hudLayout';
+import { HUD_PANEL_H, HUD_PANEL_W, hudPanel, hudRightEdge, promptCenterY, sceneUiScale } from './hudLayout';
 
 export { isBottomButtonsCompact } from './bottomButtonsPolicy';
 
@@ -28,31 +28,45 @@ const ROW_BACK = 0x59415f;
 /** Max option rows before the menu paginates (fits a 600px-tall bottom sheet). */
 export const DEFAULT_MENU_PAGE_SIZE = 5;
 
-const BUTTONS_CLEAR_OF_HUD = hudRightEdge() + 12;
-
 // Heads-up display: pet name, coins + pet need bars. Fixed to camera,
-// anchored bottom-left (clears the touch joystick / bottom-right pet button).
+// anchored bottom-left (see hudLayout). Sizes scale with the UI scale so the
+// panel reads at its design size on phones; it rebuilds when that changes.
 export class HUD {
   private scene: Phaser.Scene;
   private root!: Phaser.GameObjects.Container;
   private nameText!: Phaser.GameObjects.Text;
   private coinText!: Phaser.GameObjects.Text;
   private bars: { key: 'hunger' | 'happiness' | 'energy'; fill: Phaser.GameObjects.Rectangle }[] = [];
-  private readonly panelW = HUD_PANEL_W;
-  private readonly panelH = HUD_PANEL_H;
+  private k = 0;
+  private barW = 110;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.root = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    markAsUi(scene, this.root);
 
-    const panel = scene.add.rectangle(0, 0, this.panelW, this.panelH, 0x1a1a2e, 0.75).setOrigin(0);
+    this.place();
+    scene.scale.on('resize', this.place);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.scale.off('resize', this.place);
+    });
+  }
+
+  private build(k: number) {
+    const scene = this.scene;
+    const px = (n: number) => `${Math.round(n * k)}px`;
+    this.root.removeAll(true);
+    this.bars = [];
+    this.barW = 110 * k;
+
+    const panel = scene.add.rectangle(0, 0, HUD_PANEL_W * k, HUD_PANEL_H * k, 0x1a1a2e, 0.75).setOrigin(0);
     this.root.add(panel);
 
-    this.nameText = scene.add.text(8, 8, '', { ...FONT, color: '#ffb3d1' });
+    this.nameText = scene.add.text(8 * k, 8 * k, '', { ...FONT, fontSize: px(14), color: '#ffb3d1' });
     this.root.add(this.nameText);
 
-    const coin = scene.add.image(16, 38, 'coin').setScale(0.9);
-    this.coinText = scene.add.text(30, 30, '0', FONT);
+    const coin = scene.add.image(16 * k, 38 * k, 'coin').setScale(0.9 * k);
+    this.coinText = scene.add.text(30 * k, 30 * k, '0', { ...FONT, fontSize: px(14) });
     this.root.add([coin, this.coinText]);
 
     const defs: { key: 'hunger' | 'happiness' | 'energy'; label: string; color: number }[] = [
@@ -61,48 +75,35 @@ export class HUD {
       { key: 'energy', label: 'Energy', color: 0x74b9ff },
     ];
     defs.forEach((d, i) => {
-      const y = 58 + i * 20;
-      this.root.add(scene.add.text(8, y - 6, d.label, { ...FONT_SM, color: '#c8c8dc' }));
-      this.root.add(scene.add.rectangle(68, y, 110, 10, 0x3d3d5c).setOrigin(0, 0.5));
-      const fill = scene.add.rectangle(68, y, 110, 10, d.color).setOrigin(0, 0.5);
+      const y = (58 + i * 20) * k;
+      this.root.add(scene.add.text(8 * k, y - 6 * k, d.label, { ...FONT_SM, fontSize: px(12), color: '#c8c8dc' }));
+      this.root.add(scene.add.rectangle(68 * k, y, this.barW, 10 * k, 0x3d3d5c).setOrigin(0, 0.5));
+      const fill = scene.add.rectangle(68 * k, y, this.barW, 10 * k, d.color).setOrigin(0, 0.5);
       this.root.add(fill);
       this.bars.push({ key: d.key, fill });
     });
-
+    // Children were added after the container was marked; keep them on the UI camera.
     markAsUi(scene, this.root);
-
-    this.place();
-    scene.scale.on('resize', this.place);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      scene.scale.off('resize', this.place);
-    });
-
-    this.refresh();
   }
 
   private place = () => {
     const cam = this.scene.cameras.main;
-    const pad = HUD_PAD;
-    if (!this.scene.sys.game.device.input.touch) {
-      this.root.setPosition(pad, cam.height - this.panelH - pad);
-      return;
+    const k = sceneUiScale(this.scene.scale);
+    if (k !== this.k) {
+      this.k = k;
+      this.build(k);
+      this.refresh();
     }
-    const radius = JOYSTICK_RADIUS;
-    const anchor = joystickAnchor(cam.width, cam.height, radius);
-    if (isPortraitDesign(cam.width, cam.height)) {
-      // Portrait joystick sits higher/right — HUD hugs the very bottom-left.
-      this.root.setPosition(pad, cam.height - this.panelH - pad);
-    } else {
-      // Landscape joystick is bottom-left — stack the HUD above it.
-      this.root.setPosition(pad, anchor.cy - radius - this.panelH - pad);
-    }
+    const touch = Boolean(this.scene.sys.game.device.input.touch);
+    const { x, y } = hudPanel(cam.width, cam.height, touch, k);
+    this.root.setPosition(x, y);
   };
 
   refresh() {
     this.nameText.setText(State.data.petName || 'Your pet');
     this.coinText.setText(String(State.coins));
     for (const b of this.bars) {
-      b.fill.width = Math.max(0, (State.data.pet[b.key] / 100) * 110);
+      b.fill.width = Math.max(0, (State.data.pet[b.key] / 100) * this.barW);
     }
   }
 }
@@ -110,8 +111,15 @@ export class HUD {
 export function toast(scene: Phaser.Scene, x: number, y: number, msg: string, color = '#ffffff') {
   // World-space: callers pass sprite / pointer world positions so the toast
   // stays over the action when the camera scrolls or zooms.
+  const k = sceneUiScale(scene.scale);
   const t = scene.add
-    .text(x, y, msg, { ...FONT, color, stroke: '#1a1a2e', strokeThickness: 4 })
+    .text(x, y, msg, {
+      ...FONT,
+      fontSize: `${Math.round(14 * k)}px`,
+      color,
+      stroke: '#1a1a2e',
+      strokeThickness: Math.round(4 * k),
+    })
     .setOrigin(0.5)
     .setDepth(1500);
   scene.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 1200, onComplete: () => t.destroy() });
@@ -596,10 +604,12 @@ export function bottomButtonsCompact(scene: Phaser.Scene): boolean {
 }
 
 /**
- * Bottom-right action chips (Inventory / Pet / Quest / Chat / Moves).
+ * Bottom action chips (Inventory / Pet / Quest / Chat / Moves).
  * Desktop keeps the full type size and shortens the words until the row clears
  * the HUD (`[ Inventory · I ]` → `[ Inv · I ]` → `[Inv]`); touch, portrait and
- * narrow canvases use the compact row so the chips fit beside the joystick.
+ * narrow canvases use the compact row of tap-sized chips. In landscape the row
+ * sits bottom-right beside the HUD; in portrait it is centred along the bottom
+ * edge, under the HUD and joystick (see hudLayout).
  */
 export function bottomButtons(
   scene: Phaser.Scene,
@@ -626,35 +636,50 @@ export function bottomButtons(
   markAsUi(scene, ...nodes);
 
   /** Lay the row out in `tier`; returns the row's left edge. */
-  const layoutRow = (tier: ChipTier) => {
+  const layoutRow = (tier: ChipTier, k: number) => {
     const c = scene.cameras.main;
     const st = CHIP_STYLE[tier];
-    let rx = c.width - st.edge;
-    const ry = c.height - st.edge - (tier === 'compact' ? 14 : 18);
+    const padX = st.padX * k;
+    let rx = c.width - st.edge * k;
+    const ry = st.rowH ? c.height - (st.edge + st.rowH / 2) * k : c.height - st.edge - 18;
     nodes.forEach((b, i) => {
       b.setStyle({
         ...FONT,
-        fontSize: `${st.fontSize}px`,
+        fontSize: `${Math.round(st.fontSize * k)}px`,
         color: '#ffe066',
         backgroundColor: '#1a1a2ecc',
       });
-      // setStyle ignores `padding`; it has to go through setPadding.
-      b.setPadding(st.padX, st.padY);
       b.setText(chipText(buttons[i]!, tier));
+      // setStyle ignores `padding`; it has to go through setPadding.
+      if (st.rowH) {
+        // Fixed-height chip: centre the measured line in a tap-sized box.
+        b.setPadding(padX, 0);
+        b.setPadding(padX, Math.max(0, (st.rowH * k - b.height) / 2));
+      } else {
+        b.setPadding(padX, st.padY * k);
+      }
       b.setPosition(rx, ry);
-      rx -= b.width + st.gap;
+      rx -= b.width + st.gap * k;
     });
-    return rx + st.gap;
+    return rx + st.gap * k;
   };
   const relayout = () => {
     const cam = scene.cameras.main;
+    const k = sceneUiScale(scene.scale);
+    const portrait = isPortraitDesign(cam.width, cam.height);
+    // Portrait rows span the bottom edge; landscape rows must clear the HUD.
+    const leftLimit = (tier: ChipTier) => (portrait ? CHIP_STYLE[tier].edge * k : hudRightEdge(k) + 12 * k);
     const tiers = chipTiersFor({
       touch: Boolean(scene.sys.game.device.input.touch),
       width: cam.width,
       height: cam.height,
     });
-    const tier = pickChipTier(tiers, (t) => layoutRow(t) >= BUTTONS_CLEAR_OF_HUD);
-    layoutRow(tier);
+    const tier = pickChipTier(tiers, (t) => layoutRow(t, k) >= leftLimit(t));
+    const left = layoutRow(tier, k);
+    if (portrait) {
+      const shift = Math.max(0, (left - leftLimit(tier)) / 2);
+      for (const b of nodes) b.x -= shift;
+    }
   };
   relayout();
   scene.scale.on('resize', relayout);
@@ -663,9 +688,13 @@ export function bottomButtons(
   });
 }
 
+/** Leading keyboard hint on interaction prompts ("E / Space / click — Enter house"). */
+const TOUCH_PROMPT_KEYS = /^E \/ Space \/ click — /;
+
 export class Prompt {
   private text: Phaser.GameObjects.Text;
   private scene: Phaser.Scene;
+  private k = 0;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -691,13 +720,22 @@ export class Prompt {
   private place = () => {
     const cam = this.scene.cameras.main;
     const touch = Boolean(this.scene.sys.game.device.input.touch);
-    const y = promptCenterY(cam.width, cam.height, touch, this.text.width, this.text.height);
+    const k = sceneUiScale(this.scene.scale);
+    if (k !== this.k) {
+      this.k = k;
+      this.text.setFontSize(Math.round(14 * k)).setPadding(10 * k, 5 * k);
+    }
+    // Desktop keeps its unwrapped single line; scaled-up text may need two.
+    if (k > 1) this.text.setWordWrapWidth(cam.width - 24 * k);
+    const y = promptCenterY(cam.width, cam.height, touch, this.text.width, this.text.height, k);
     this.text.setPosition(cam.width / 2, y);
   };
 
   show(msg: string) {
-    if (this.text.text !== msg) {
-      this.text.setText(msg);
+    // Key hints mean nothing on a phone; the tap target is the thing itself.
+    const text = this.scene.sys.game.device.input.touch ? msg.replace(TOUCH_PROMPT_KEYS, 'Tap — ') : msg;
+    if (this.text.text !== text) {
+      this.text.setText(text);
       this.place();
     }
     this.text.setVisible(true);
