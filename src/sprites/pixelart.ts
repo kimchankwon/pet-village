@@ -1572,6 +1572,12 @@ function drawGrid(ctx: CanvasRenderingContext2D, grid: Grid, ox = 0, oy = 0) {
   }
 }
 
+// Every canvas here is a scratch surface that gets read back: by our own
+// getImageData passes, and by Phaser, which snapshots a canvas texture's
+// pixels when it is registered. A CPU-backed context makes those reads cheap
+// instead of a GPU readback per texture.
+const READBACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 function makeTexture(scene: Phaser.Scene, key: string, grids: Grid[]) {
   // All frames laid out horizontally in one texture; registered as a
   // spritesheet when there is more than one frame.
@@ -1580,7 +1586,7 @@ function makeTexture(scene: Phaser.Scene, key: string, grids: Grid[]) {
   const canvas = document.createElement('canvas');
   canvas.width = fw * grids.length * SCALE;
   canvas.height = fh * SCALE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', READBACK)!;
   grids.forEach((g, i) => drawGrid(ctx, g, i * fw, 0));
   if (grids.length > 1) {
     scene.textures.addSpriteSheet(key, canvas as unknown as HTMLImageElement, {
@@ -1598,7 +1604,7 @@ function makeTile(scene: Phaser.Scene, key: string, base: string, speck: string,
   const canvas = document.createElement('canvas');
   canvas.width = size * SCALE;
   canvas.height = size * SCALE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', READBACK)!;
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = speck;
@@ -1625,7 +1631,7 @@ function makeCobbleTile(scene: Phaser.Scene, key: string, size = 16) {
   const canvas = document.createElement('canvas');
   canvas.width = size * SCALE;
   canvas.height = size * SCALE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', READBACK)!;
   const stones = ['#a8a090', '#9a9a92', '#b0a898', '#8e8e86', '#aba498'];
   let seed = 42;
   const rand = () => {
@@ -1985,7 +1991,7 @@ function stampClothesPngOnFrame(
       const tmp = document.createElement('canvas');
       tmp.width = pw;
       tmp.height = ph;
-      const tctx = tmp.getContext('2d')!;
+      const tctx = tmp.getContext('2d', READBACK)!;
       tctx.drawImage(plate as CanvasImageSource, 0, 0);
       srcBBox = contentBBoxFromImageData(tctx.getImageData(0, 0, pw, ph).data, pw, ph);
     }
@@ -1993,7 +1999,7 @@ function stampClothesPngOnFrame(
       const tmp = document.createElement('canvas');
       tmp.width = srcW;
       tmp.height = srcH;
-      const tctx = tmp.getContext('2d')!;
+      const tctx = tmp.getContext('2d', READBACK)!;
       tctx.drawImage(srcImg as CanvasImageSource, 0, 0);
       srcBBox = contentBBoxFromImageData(tctx.getImageData(0, 0, srcW, srcH).data, srcW, srcH);
     }
@@ -2002,7 +2008,7 @@ function stampClothesPngOnFrame(
     const sample = document.createElement('canvas');
     sample.width = srcW;
     sample.height = srcH;
-    const sctx = sample.getContext('2d')!;
+    const sctx = sample.getContext('2d', READBACK)!;
     sctx.drawImage(srcImg as CanvasImageSource, 0, 0);
     cached = {
       srcBBox,
@@ -2142,7 +2148,7 @@ function makePenguinFromPlates(scene: Phaser.Scene) {
     const sheet = document.createElement('canvas');
     sheet.width = fw * PENGUIN_FRAME_COUNT;
     sheet.height = fh;
-    const sctx = sheet.getContext('2d')!;
+    const sctx = sheet.getContext('2d', READBACK)!;
 
     for (let frame = 0; frame < PENGUIN_FRAME_COUNT; frame++) {
       const srcKey = PENGUIN_PLATE_KEY(facing, frame);
@@ -2150,7 +2156,7 @@ function makePenguinFromPlates(scene: Phaser.Scene) {
       const tmp = document.createElement('canvas');
       tmp.width = fw;
       tmp.height = fh;
-      const tctx = tmp.getContext('2d')!;
+      const tctx = tmp.getContext('2d', READBACK)!;
       tctx.drawImage(srcImg as CanvasImageSource, 0, 0, fw, fh);
       const imgData = tctx.getImageData(0, 0, fw, fh);
       recolorPenguinPlateData(imgData.data, body, shade, hi);
@@ -2213,7 +2219,7 @@ function makeEmoteTextureFromSheet(scene: Phaser.Scene, emote: PenguinEmote, key
   const canvas = document.createElement('canvas');
   canvas.width = sheetW;
   canvas.height = sheetH;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', READBACK)!;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(source as CanvasImageSource, 0, 0, sheetW, sheetH);
   const image = ctx.getImageData(0, 0, sheetW, sheetH);
@@ -2256,7 +2262,7 @@ function makeAuthoredWaveTexture(
   const canvas = document.createElement('canvas');
   canvas.width = frameW * PENGUIN_WAVE_GRIDS.length;
   canvas.height = frameH;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', READBACK)!;
   ctx.imageSmoothingEnabled = false;
   const previous = { v: PALETTE.v!, V: PALETTE.V!, u: PALETTE.u! };
   setPenguinPalette(color);
@@ -2310,7 +2316,7 @@ export function ensureRemotePenguinTextures(scene: Phaser.Scene, requestedColor:
       const canvas = document.createElement('canvas');
       canvas.width = width * PENGUIN_FRAME_COUNT;
       canvas.height = height;
-      const ctx = canvas.getContext('2d')!;
+      const ctx = canvas.getContext('2d', READBACK)!;
       for (let index = 0; index < PENGUIN_FRAME_COUNT; index++) {
         const frameSource = scene.textures
           .get(PENGUIN_PLATE_KEY(facing, index))
