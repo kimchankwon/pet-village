@@ -192,11 +192,11 @@ export class ShopScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { label: '[ Inventory · I ]', shortLabel: '[Inv]', onTap: () => this.openInventory() },
-        { label: '[ Pet · P ]', shortLabel: '[Pet]', onTap: () => this.openPetMenu() },
-        { label: '[ Quest · Q ]', shortLabel: '[Quest]', onTap: () => this.openQuests() },
-        { label: '[ Chat · T ]', shortLabel: '[Chat]', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { label: '[ Moves · N ]', shortLabel: '[Moves]', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => this.openInventory() },
+        { name: 'Pet', key: 'P', onTap: () => this.openPetMenu() },
+        { name: 'Quest', key: 'Q', onTap: () => this.openQuests() },
+        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;

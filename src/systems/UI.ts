@@ -3,7 +3,15 @@ import { State } from './GameState';
 import { blockUi, isPointerUiBlocked, unblockUi } from './nav';
 import { isPortraitDesign, joystickAnchor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
-import { isBottomButtonsCompact } from './bottomButtonsPolicy';
+import {
+  CHIP_STYLE,
+  chipText,
+  chipTiersFor,
+  isBottomButtonsCompact,
+  pickChipTier,
+  type ChipLabel,
+  type ChipTier,
+} from './bottomButtonsPolicy';
 import { HUD_PAD, HUD_PANEL_H, HUD_PANEL_W, JOYSTICK_RADIUS, hudRightEdge, promptCenterY } from './hudLayout';
 
 export { isBottomButtonsCompact } from './bottomButtonsPolicy';
@@ -538,16 +546,7 @@ export class Menu {
   }
 }
 
-export type BottomButtonDef = {
-  /** Full desktop label, e.g. `[ Inventory · I ]`. */
-  label: string;
-  /**
-   * Compact label for phones / narrow canvases. When omitted, `label` is used
-   * and only the type size shrinks.
-   */
-  shortLabel?: string;
-  onTap: () => void;
-};
+export type BottomButtonDef = ChipLabel & { onTap: () => void };
 
 export function bottomButtonsCompact(scene: Phaser.Scene): boolean {
   const cam = scene.cameras.main;
@@ -559,9 +558,10 @@ export function bottomButtonsCompact(scene: Phaser.Scene): boolean {
 }
 
 /**
- * Bottom-right action chips (Inventory / Pet / Chat / Moves).
- * Desktop: full labels. Mobile/narrow: shorter labels + smaller type so four
- * chips still fit beside the left-hand joystick.
+ * Bottom-right action chips (Inventory / Pet / Quest / Chat / Moves).
+ * Desktop keeps the full type size and shortens the words until the row clears
+ * the HUD (`[ Inventory · I ]` → `[ Inv · I ]` → `[Inv]`); touch, portrait and
+ * narrow canvases use the compact row so the chips fit beside the joystick.
  */
 export function bottomButtons(
   scene: Phaser.Scene,
@@ -571,13 +571,7 @@ export function bottomButtons(
   const nodes: Phaser.GameObjects.Text[] = [];
   for (const def of buttons) {
     const b = scene.add
-      .text(0, 0, def.label, {
-        ...FONT,
-        fontSize: '17px',
-        color: '#ffe066',
-        backgroundColor: '#1a1a2ecc',
-        padding: { x: 12, y: 9 },
-      })
+      .text(0, 0, chipText(def, 'full'), FONT)
       .setOrigin(1, 0.5)
       .setScrollFactor(0)
       .setDepth(1450)
@@ -593,28 +587,36 @@ export function bottomButtons(
   }
   markAsUi(scene, ...nodes);
 
-  const layoutRow = (compact: boolean) => {
+  /** Lay the row out in `tier`; returns the row's left edge. */
+  const layoutRow = (tier: ChipTier) => {
     const c = scene.cameras.main;
-    const pad = compact ? 10 : 16;
-    const gap = compact ? 6 : 12;
-    const fontSize = compact ? '12px' : '17px';
-    const padding = compact ? { x: 7, y: 6 } : { x: 12, y: 9 };
-    let rx = c.width - pad;
-    const ry = c.height - pad - (compact ? 14 : 18);
+    const st = CHIP_STYLE[tier];
+    let rx = c.width - st.edge;
+    const ry = c.height - st.edge - (tier === 'compact' ? 14 : 18);
     nodes.forEach((b, i) => {
-      const def = buttons[i]!;
-      const text = compact && def.shortLabel ? def.shortLabel : def.label;
-      b.setStyle({ ...FONT, fontSize, color: '#ffe066', backgroundColor: '#1a1a2ecc', padding });
-      b.setText(text);
+      b.setStyle({
+        ...FONT,
+        fontSize: `${st.fontSize}px`,
+        color: '#ffe066',
+        backgroundColor: '#1a1a2ecc',
+      });
+      // setStyle ignores `padding`; it has to go through setPadding.
+      b.setPadding(st.padX, st.padY);
+      b.setText(chipText(buttons[i]!, tier));
       b.setPosition(rx, ry);
-      rx -= b.width + gap;
+      rx -= b.width + st.gap;
     });
-    return rx + gap;
+    return rx + st.gap;
   };
   const relayout = () => {
-    const compact = bottomButtonsCompact(scene);
-    const rowLeft = layoutRow(compact);
-    if (!compact && rowLeft < BUTTONS_CLEAR_OF_HUD) layoutRow(true);
+    const cam = scene.cameras.main;
+    const tiers = chipTiersFor({
+      touch: Boolean(scene.sys.game.device.input.touch),
+      width: cam.width,
+      height: cam.height,
+    });
+    const tier = pickChipTier(tiers, (t) => layoutRow(t) >= BUTTONS_CLEAR_OF_HUD);
+    layoutRow(tier);
   };
   relayout();
   scene.scale.on('resize', relayout);
