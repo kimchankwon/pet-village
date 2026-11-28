@@ -21,6 +21,11 @@ const PUFFLE_DISPLAY_H = 50; // was 32×1.55
 /** Selected cards grow relative to base (not +fixed) so plate pets stay sane. */
 const SELECTED_SCALE_MULT = 1.2;
 
+/** Reads as a suggestion, not a pre-filled value; the field itself starts empty. */
+function nameHint(species: PetSpecies): string {
+  return `e.g. ${PET_SPECIES[species].defaultName}`;
+}
+
 /**
  * First-run screen: pick a Tamagotchi or Club Penguin Puffle and name them.
  */
@@ -94,7 +99,7 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.maxLength = 16;
     // Empty on open — only a soft placeholder hint. Pre-filling species defaults
     // made two friends hit the same name and get stuck on adopt.
-    this.nameInput.placeholder = PET_SPECIES.mametchi.defaultName;
+    this.nameInput.placeholder = nameHint('mametchi');
     this.nameInput.value = data?.name ?? '';
     this.nameInput.autocomplete = 'off';
     this.nameInput.spellcheck = false;
@@ -176,13 +181,17 @@ export class AdoptScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
       sprite.play(petAnimKey(def.id, 'bounce'));
 
-      this.add
+      const label = this.add
         .text(x, centerY + cardH / 2 - 13, def.label.replace(' Puffle', ''), {
           ...FONT,
           fontSize: def.group === 'puffle' ? '11px' : '12px',
           color: '#ffe066',
         })
         .setOrigin(0.5);
+      // Long names (Kuchipatchi, Mame Kitty) ran past narrow cards on the 7-wide row.
+      for (let size = parseInt(label.style.fontSize as string, 10); label.width > cardW - 6 && size > 8; ) {
+        label.setFontSize(--size);
+      }
 
       const pick = () => this.selectSpecies(def.id);
       ring.on('pointerdown', pick);
@@ -218,7 +227,7 @@ export class AdoptScene extends Phaser.Scene {
     }
     if (this.nameInput) {
       // Placeholder only — never overwrite a typed name when browsing pets.
-      this.nameInput.placeholder = PET_SPECIES[species].defaultName;
+      this.nameInput.placeholder = nameHint(species);
     }
   }
 
