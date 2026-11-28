@@ -17,6 +17,7 @@ import { ExpeditionScene } from '../scenes/ExpeditionScene';
 import { State } from '../systems/GameState';
 import { isTextEntryOpen, registerKeyboardCapture, syncKeyboardCapture } from '../systems/textEntry';
 import { BASE_HEIGHT, BASE_WIDTH, designSizeForHost } from './viewport';
+import { installFastCameraClear } from './fastCameraClear';
 
 function applyHostAspect(game: Phaser.Game, parent: HTMLElement) {
   const { width, height } = designSizeForHost(parent.clientWidth, parent.clientHeight);
@@ -92,6 +93,8 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
   // global key capture; the manager only exists once the game has booted.
   game.events.once(Phaser.Core.Events.READY, () => {
     registerKeyboardCapture(game.input.keyboard ?? null);
+    // READY lands before the first frame is drawn.
+    installFastCameraClear(game);
   });
 
   // Releasing the capture once is not enough: Phaser recomputes preventDefault
