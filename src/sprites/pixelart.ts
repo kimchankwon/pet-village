@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { PENGUIN_COLOUR_LIST } from '../embed/penguinColours';
 import {
   ACCESSORIES,
   isPenguinAccessoryId,
@@ -91,25 +92,11 @@ function shadeHex(hex: string, f: number): string {
   );
 }
 
-const CP_COLOURS: [string, string, string][] = [
-  // Default blue sampled toward the classic CP sticker / Tenor gif look
-  ['blue', 'Blue', '#0090d0'],
-  ['green', 'Green', '#009000'],
-  ['pink', 'Pink', '#f03090'],
-  ['black', 'Black', '#303030'],
-  ['red', 'Red', '#c00000'],
-  ['purple', 'Purple', '#9000f0'],
-  ['orange', 'Orange', '#f06000'],
-  ['darkpurple', 'Dark Purple', '#600090'],
-  ['brown', 'Brown', '#906000'],
-  ['peach', 'Peach', '#f06060'],
-  ['darkgreen', 'Dark Green', '#006000'],
-  ['lightblue', 'Light Blue', '#40b0e8'],
-];
+
 
 export const PENGUIN_COLORS: Record<string, { label: string; v: string; V: string; u: string }> =
   Object.fromEntries(
-    CP_COLOURS.map(([id, label, base]) => [
+    PENGUIN_COLOUR_LIST.map(({ id, label, base }) => [
       id,
       { label, v: base, V: shadeHex(base, -0.4), u: shadeHex(base, 0.25) },
     ]),

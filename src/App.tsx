@@ -183,16 +183,23 @@ function PlayChrome({
   actionsRef.current = { onPenguinColor, onChangePet, onRename, initialPlayerName };
   useEffect(() => {
     if (!embedded) return;
-    const sendProfile = () =>
-      postToNative({
-        type: 'profile',
-        profile: {
-          petName: State.data.petName,
-          displayName: actionsRef.current.initialPlayerName,
-          penguinColor: State.data.penguinColor ?? 'blue',
-          coins: State.data.coins,
-        },
-      });
+    const currentProfile = () => ({
+      petName: State.data.petName,
+      displayName: actionsRef.current.initialPlayerName,
+      penguinColor: State.data.penguinColor ?? 'blue',
+      coins: State.data.coins,
+    });
+    let lastSent = '';
+    const sendProfile = () => {
+      const profile = currentProfile();
+      lastSent = JSON.stringify(profile);
+      postToNative({ type: 'profile', profile });
+    };
+    // Coins and names change all over the game; a once-a-second check keeps
+    // the native top bar current without threading events through every scene.
+    const watch = window.setInterval(() => {
+      if (JSON.stringify(currentProfile()) !== lastSent) sendProfile();
+    }, 1000);
     let menuBlocked = false;
     const off = onNativeMessage((message) => {
       const actions = actionsRef.current;
@@ -240,6 +247,7 @@ function PlayChrome({
     sendProfile();
     return () => {
       off();
+      window.clearInterval(watch);
       if (menuBlocked) unblockUi();
     };
   }, [embedded]);
