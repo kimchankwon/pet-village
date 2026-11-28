@@ -18,7 +18,7 @@ import { setSledServerSnapshot } from './systems/sledRunClient';
 import { validateProfileNames } from './systems/profileNameRules';
 import { setLocalDisplayName } from './systems/localProfile';
 import { beginTextEntry, endTextEntry, textEntryKeyAction } from './systems/textEntry';
-import { getEmbedSession, isEmbedded, onNativeMessage, postToNative, subscribeEmbedSession } from './embed/nativeBridge';
+import { getEmbedSession, hapticFeedback, isEmbedded, onNativeMessage, postToNative, subscribeEmbedSession } from './embed/nativeBridge';
 
 // Game-styled confirmation dialog. ESC cancels via a capture-phase listener
 // with stopPropagation so Phaser's own window keydown listener doesn't also
@@ -190,16 +190,22 @@ function PlayChrome({
       coins: State.data.coins,
     });
     let lastSent = '';
+    let lastCoins = State.data.coins;
     const sendProfile = () => {
       const profile = currentProfile();
       lastSent = JSON.stringify(profile);
       postToNative({ type: 'profile', profile });
     };
-    // Coins and names change all over the game; a once-a-second check keeps
-    // the native top bar current without threading events through every scene.
+    // Coins and names change all over the game; a quick poll keeps the native
+    // top bar current, and buzzes the phone on a win or a purchase, without
+    // threading events through every scene.
     const watch = window.setInterval(() => {
+      const coins = State.data.coins;
+      if (coins > lastCoins) hapticFeedback('success');
+      else if (coins < lastCoins) hapticFeedback('light');
+      lastCoins = coins;
       if (JSON.stringify(currentProfile()) !== lastSent) sendProfile();
-    }, 1000);
+    }, 250);
     let menuBlocked = false;
     const off = onNativeMessage((message) => {
       const actions = actionsRef.current;
