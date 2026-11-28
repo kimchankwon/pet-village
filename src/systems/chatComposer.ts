@@ -33,6 +33,7 @@ import {
   CHAT_MAX_LENGTH,
 } from './chat';
 import { markAsUi } from './cameraZoom';
+import { bottomClearance } from './hudLayout';
 import { blockPointerUi, blockUi, unblockPointerUi, unblockUi } from './nav';
 import { beginTextEntry, endTextEntry } from './textEntry';
 
@@ -144,8 +145,15 @@ export class ChatComposer {
     const camera = this.scene.cameras.main;
     const insetCss = softKeyboardInset(window.visualViewport, window.innerHeight);
     // displayScale is game units per CSS pixel — the canvas is scaled to fit.
-    const bottom = composerBottomOffset(insetCss * (this.scene.scale.displayScale.y || 1), camera.height);
-    this.line.setFixedSize(composerWidth(camera.width), 0);
+    const width = composerWidth(camera.width);
+    // On narrow screens the line is nearly full width and would cover the pet HUD.
+    const touch = Boolean(this.scene.sys.game.device.input.touch);
+    const clearance = bottomClearance(camera.width, camera.height, touch, (camera.width - width) / 2, width);
+    const bottom = Math.max(
+      clearance,
+      composerBottomOffset(insetCss * (this.scene.scale.displayScale.y || 1), camera.height),
+    );
+    this.line.setFixedSize(width, 0);
     this.line.setPosition(camera.width / 2, camera.height - bottom);
     this.hint.setPosition(camera.width / 2, this.line.y - this.line.height - 4);
     this.placeField();

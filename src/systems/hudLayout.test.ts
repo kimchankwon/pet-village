@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   HUD_PANEL_H,
   PROMPT_BOTTOM_OFFSET,
+  bottomClearance,
   bottomLeftObstacles,
   hudOrigin,
   promptCenterY,
@@ -44,3 +45,14 @@ for (const [label, camW, camH, touch] of [
     assert.ok(rect.y > 0);
   });
 }
+
+test('a bar wide enough to reach the HUD is lifted above it; a centred desktop bar is not', () => {
+  // Phone portrait: the chat line spans nearly the full width.
+  const [camW, camH] = [640, 1338];
+  const lift = bottomClearance(camW, camH, true, 24, camW - 48);
+  for (const obstacle of bottomLeftObstacles(camW, camH, true)) {
+    assert.ok(camH - lift <= obstacle.y, 'bar bottom sits above every bottom-left obstacle');
+  }
+  // Desktop: a 520-wide bar centred on a 1010-wide camera starts right of the HUD.
+  assert.equal(bottomClearance(1010, 600, false, 245, 520), 0);
+});

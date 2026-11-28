@@ -62,3 +62,17 @@ export function promptCenterY(
   }
   return centerY;
 }
+
+/**
+ * Smallest distance from the bottom edge that keeps a bar spanning [x, x + w]
+ * above every bottom-left obstacle it would run into (HUD panel, joystick).
+ * Zero when the bar clears them sideways.
+ */
+export function bottomClearance(camW: number, camH: number, touch: boolean, x: number, w: number): number {
+  let clearance = 0;
+  for (const obstacle of bottomLeftObstacles(camW, camH, touch)) {
+    if (x >= obstacle.x + obstacle.w || obstacle.x >= x + w) continue;
+    clearance = Math.max(clearance, camH - obstacle.y + PROMPT_GAP);
+  }
+  return clearance;
+}
