@@ -174,6 +174,9 @@ function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, k: numbe
     if (label.width <= maxWidth) return;
   }
   // Still too long: wrap and let the row grow, rather than shrinking further.
+  // Scaled-up (phone) menus wrap at 13 so the text stays readable; desktop
+  // keeps its long-standing 11px wrap.
+  if (k > 1) label.setFontSize(Math.round(13 * k));
   label.setWordWrapWidth(maxWidth, true);
   label.setLineSpacing(-2);
 }
