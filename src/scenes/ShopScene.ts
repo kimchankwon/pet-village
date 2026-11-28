@@ -14,6 +14,7 @@ import { placeDoorMat } from '../systems/doorMat';
 import { isInteractSuppressed, isPointerUiBlocked, isUiBlocked } from '../systems/nav';
 import { Joystick } from '../systems/Joystick';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { addRoomHint } from '../systems/roomHint';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
@@ -108,15 +109,11 @@ export class ShopScene extends Phaser.Scene {
       img.setDepth(img.y);
     }
 
-    const shopHint = this.add
-      .text(this.cameras.main.width / 2, 40, "Daniel's Shop — E / Space / tap Daniel to browse · ESC / door to leave", {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#c8c8dc',
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(1000);
+    const shopHint = addRoomHint(this, {
+      desktop: "Daniel's Shop — E / Space / tap Daniel to browse · ESC / door to leave",
+      touch: "Daniel's Shop · tap Daniel to browse · door:\u00a0leave",
+      color: '#c8c8dc',
+    });
     markAsUi(this, shopHint);
 
     const approvedSpawn = worldSceneSpawn('daniels-shop');

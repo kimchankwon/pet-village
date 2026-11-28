@@ -11,6 +11,8 @@ import { placeDoorMat, isDoorMatCell } from '../systems/doorMat';
 import { blockUi, isInteractSuppressed, isUiBlocked, unblockUi } from '../systems/nav';
 import { Joystick } from '../systems/Joystick';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { addRoomHint } from '../systems/roomHint';
+import { sceneUiScale } from '../systems/hudLayout';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
 import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
@@ -144,27 +146,18 @@ export class HouseScene extends Phaser.Scene {
       },
     );
 
-    const houseHint = this.add
-      .text(this.cameras.main.width / 2, 40, 'Your House — I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#c8c8dc',
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(1000);
-
-    // Clickable Decorate button.
+    // Clickable Decorate button (scaled with the HUD on phones).
+    const uiK = sceneUiScale(this.scale);
     const decorateBtn = this.add
       .text(this.cameras.main.width - 10, 10, '[ Decorate ]', {
         fontFamily: 'monospace',
-        fontSize: '18px',
+        fontSize: `${Math.round(18 * uiK)}px`,
         color: '#a8e6cf',
         // Same dark chip as the bottom action buttons so they
         // in-scene action buttons read as one family (and stay legible on
         // the bright wall band behind them).
         backgroundColor: '#1a1a2ecc',
-        padding: { x: 8, y: 8 },
+        padding: { x: Math.round(8 * uiK), y: Math.round(8 * uiK) },
       })
       .setOrigin(1, 0)
       .setScrollFactor(0)
@@ -176,6 +169,13 @@ export class HouseScene extends Phaser.Scene {
       // Swallow this click so the scene handler doesn't also walk/pick up.
       this.ignoreClicksUntil = this.time.now + 150;
       if (!this.menuOpen && !this.placing) this.openDecorateMenu();
+    });
+    // On phones the hint wraps under the Decorate button instead of running into it.
+    const houseHint = addRoomHint(this, {
+      desktop: 'Your House — I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave',
+      touch: 'Your House · Inv for items · Pet for care · Decorate to arrange · door:\u00a0leave',
+      color: '#c8c8dc',
+      top: decorateBtn.y + decorateBtn.height + 6,
     });
     markAsUi(this, houseHint, decorateBtn);
 
