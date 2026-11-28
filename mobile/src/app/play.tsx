@@ -19,6 +19,7 @@ import { colors, fonts } from "@/theme";
 
 const URI = gameUrl();
 const ORIGIN = gameOrigin();
+const READY_TIMEOUT_MS = 20_000;
 
 export default function Play() {
   useKeepAwake();
@@ -47,6 +48,12 @@ export default function Play() {
   useEffect(() => {
     if (ready && session) game.current?.send({ type: "session", session });
   }, [ready, session]);
+
+  useEffect(() => {
+    if (ready || loadError) return;
+    const timer = setTimeout(() => setLoadError("The village didn't answer"), READY_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [ready, loadError]);
 
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
