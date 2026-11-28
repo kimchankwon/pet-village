@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
 import { GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
@@ -75,7 +76,6 @@ export class ExpeditionScene extends Phaser.Scene {
   private ignoreClicksUntil = 0;
 
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
   private keyX!: Phaser.Input.Keyboard.Key;
   private keyC!: Phaser.Input.Keyboard.Key;
 
@@ -209,17 +209,17 @@ export class ExpeditionScene extends Phaser.Scene {
       .setDepth(8)
       .setScale(petDrawScale(this, State.data.petSpecies) * 1.5);
 
-    // ── Boss HUD ──
-    this.bossNameText = this.add.text(20, 18, '', { ...FONT_LG, color: '#ffb3d1' }).setDepth(30);
-    this.bossPhaseText = this.add.text(20, 44, '', { ...FONT_SM, color: '#a8e6cf' }).setDepth(30);
-    this.add.rectangle(20, 74, 260, 14, 0x2a2030).setOrigin(0, 0.5).setDepth(30).setStrokeStyle(1, 0x5a4060);
-    this.bossHpFill = this.add.rectangle(20, 74, 260, 14, 0xe74c5c).setOrigin(0, 0.5).setDepth(31);
-    this.bossHpLabel = this.add.text(288, 66, '', { ...FONT_SM, color: '#ffb3d1' }).setDepth(30);
+    // ── Boss HUD ── (under the shared mini-game header; name and act share a line)
+    this.bossNameText = this.add.text(20, 52, '', { ...FONT_LG, fontSize: '16px', color: '#ffb3d1' }).setDepth(30);
+    this.bossPhaseText = this.add.text(20, 55, '', { ...FONT_SM, color: '#a8e6cf' }).setDepth(30);
+    this.add.rectangle(20, 86, 260, 14, 0x2a2030).setOrigin(0, 0.5).setDepth(30).setStrokeStyle(1, 0x5a4060);
+    this.bossHpFill = this.add.rectangle(20, 86, 260, 14, 0xe74c5c).setOrigin(0, 0.5).setDepth(31);
+    this.bossHpLabel = this.add.text(288, 78, '', { ...FONT_SM, color: '#ffb3d1' }).setDepth(30);
     // Phase pips.
     this.phasePips = [];
     for (let i = 0; i < 3; i++) {
       const pip = this.add
-        .rectangle(22 + i * 18, 92, 12, 8, 0x3d3d5c)
+        .rectangle(22 + i * 18, 104, 12, 8, 0x3d3d5c)
         .setOrigin(0, 0.5)
         .setDepth(30)
         .setStrokeStyle(1, 0xc9a227);
@@ -442,18 +442,15 @@ export class ExpeditionScene extends Phaser.Scene {
     this.dodgeZone.on('pointerdown', () => this.tryDefense('dodge'));
     this.parryZone.on('pointerdown', () => this.tryDefense('parry'));
 
-    // Back chip.
-    const back = this.add
-      .text(viewW - 20, 18, '← Back', { ...FONT_SM, color: '#a89bc4' })
-      .setOrigin(1, 0)
-      .setDepth(50)
-      .setInteractive({ useHandCursor: true });
-    markAsUi(this, back);
-    back.on('pointerdown', () => this.leave());
+    const header = addMiniGameHeader(this, {
+      title: 'EXPEDITION',
+      onBack: () => this.leave(),
+      isBlocked: () => this.menuOpen,
+    });
+    markAsUi(this, header.back, header.title);
 
     const kb = this.input.keyboard!;
     this.keySpace = kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = kb.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.keyX = kb.addKey(Phaser.Input.Keyboard.KeyCodes.X);
     this.keyC = kb.addKey(Phaser.Input.Keyboard.KeyCodes.C);
 
@@ -1545,6 +1542,7 @@ export class ExpeditionScene extends Phaser.Scene {
     const c = this.combat;
     const boss = BOSSES[c.bossId];
     this.bossNameText.setText(boss.name.toUpperCase());
+    this.bossPhaseText.setX(this.bossNameText.x + this.bossNameText.width + 12);
     const phaseDef = boss.phases.find((p) => p.phase === c.phase);
     this.bossPhaseText.setText(
       `Act ${['I', 'II', 'III'][c.phase - 1]} — ${phaseDef?.title ?? ''}`,
@@ -1635,10 +1633,7 @@ export class ExpeditionScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.mode !== 'battle' || !this.combat) {
-      if (Phaser.Input.Keyboard.JustDown(this.keyEsc) && !this.menuOpen) this.leave();
-      return;
-    }
+    if (this.mode !== 'battle' || !this.combat) return;
 
     if (this.sweepActive && this.sweepLayout) {
       this.sweepElapsed += delta;
@@ -1676,7 +1671,5 @@ export class ExpeditionScene extends Phaser.Scene {
       if (Phaser.Input.Keyboard.JustDown(this.keyX)) this.tryDefense('dodge');
       if (Phaser.Input.Keyboard.JustDown(this.keyC)) this.tryDefense('parry');
     }
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc) && !this.menuOpen) this.leave();
   }
 }

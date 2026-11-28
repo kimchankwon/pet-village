@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { State, type BumpDifficulty } from '../systems/GameState';
 import { BUMP_ENERGY_COST, GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
@@ -92,7 +93,6 @@ export class BumpScene extends Phaser.Scene {
   private reopeningPicker = false;
   private ignoreClicksUntil = 0;
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
 
   private petSprite!: Phaser.GameObjects.Sprite;
   private oppSprite!: Phaser.GameObjects.Sprite;
@@ -164,9 +164,6 @@ export class BumpScene extends Phaser.Scene {
     this.spawnOpponent();
     this.spawnSpectators();
 
-    const title = this.add
-      .text(140, 16, 'BUMP!', { ...FONT, fontSize: '18px', color: '#ffe066' })
-      .setScrollFactor(0);
     this.diffText = this.add
       .text(20, 44, '', { ...FONT, fontSize: '14px', color: '#a8e6cf' })
       .setScrollFactor(0);
@@ -192,7 +189,6 @@ export class BumpScene extends Phaser.Scene {
     this.buildTugBar(cx);
 
     this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     this.time.addEvent({
       delay: 60_000,
@@ -202,16 +198,16 @@ export class BumpScene extends Phaser.Scene {
       },
     });
 
-    this.backBtn = this.add
-      .text(14, 10, '[ Back ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', padding: { x: 8, y: 8 } })
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 150;
-      this.requestLeave();
+    const header = addMiniGameHeader(this, {
+      title: 'BUMP!',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
     });
+    const title = header.title;
+    this.backBtn = header.back;
     markAsUi(this, title, this.diffText, this.vsText, this.feedbackText, this.hintText, this.backBtn);
 
     this.cameraZoom = attachCameraZoom(this, {
@@ -712,11 +708,6 @@ export class BumpScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number) {
     if (isUiBlocked() || this.menuOpen) return;
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc)) {
-      this.requestLeave();
-      return;
-    }
 
     if (this.mode === 'won' || this.mode === 'lost' || this.mode === 'done') return;
 

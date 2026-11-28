@@ -135,9 +135,9 @@ export class HouseScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { label: '[ Inventory · I ]', shortLabel: '[Inv]', onTap: () => { if (!this.menuOpen && !this.placing) this.openInventory(); } },
-        { label: '[ Pet · P ]', shortLabel: '[Pet]', onTap: () => { if (!this.menuOpen && !this.placing) this.openPetMenuInHouse(); } },
-        { label: '[ Quest · Q ]', shortLabel: '[Quest]', onTap: () => { if (!this.menuOpen && !this.placing) this.openQuests(); } },
+        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => { if (!this.menuOpen && !this.placing) this.openInventory(); } },
+        { name: 'Pet', key: 'P', onTap: () => { if (!this.menuOpen && !this.placing) this.openPetMenuInHouse(); } },
+        { name: 'Quest', key: 'Q', onTap: () => { if (!this.menuOpen && !this.placing) this.openQuests(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;

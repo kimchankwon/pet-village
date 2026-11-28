@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import {
   SLED_DIFFICULTIES,
   SLED_COUNTDOWN_MS,
@@ -69,7 +70,6 @@ export class SledRunScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyA!: Phaser.Input.Keyboard.Key;
   private keyD!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
   private previousSteering: -1 | 0 | 1 = 0;
   private lastSteerSentAt = 0;
   private localCountdownEnd = 0;
@@ -126,7 +126,6 @@ export class SledRunScene extends Phaser.Scene {
     this.cursors = keyboard.createCursorKeys();
     this.keyA = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keyEsc = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     let cleaned = false;
     const cleanup = () => {
@@ -441,14 +440,13 @@ export class SledRunScene extends Phaser.Scene {
 
   private buildUi() {
     const center = this.scale.width / 2;
-    this.add.rectangle(center, 31, 300, 48, 0x173a57, 0.92).setStrokeStyle(2, 0xeaf7ff).setDepth(100);
-    this.add.text(center, 30, 'SLED RUN', {
-      fontFamily: 'monospace', fontSize: '26px', color: '#ffffff', fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(101);
-    this.queueText = this.add.text(16, 16, '', {
+    // Back is shown only between runs (see acceptSnapshot); ESC leaves any time.
+    this.parkButton = addMiniGameHeader(this, { title: 'SLED RUN', onBack: () => this.leave() }).back;
+    // Bottom-left, above the steering hint: the header owns the top-left corner.
+    this.queueText = this.add.text(16, this.scale.height - 44, '', {
       fontFamily: 'monospace', fontSize: '13px', color: '#ffffff',
       backgroundColor: '#173a57dd', padding: { x: 8, y: 6 },
-    }).setDepth(101);
+    }).setOrigin(0, 1).setDepth(101);
     this.statusText = this.add.text(center, 70, '', {
       fontFamily: 'monospace', fontSize: '14px', color: '#173a57',
       backgroundColor: '#ffffffdd', padding: { x: 9, y: 5 }, align: 'center',
@@ -464,7 +462,6 @@ export class SledRunScene extends Phaser.Scene {
       return button;
     });
     this.startButton = this.makeButton(center, 158, 'START RUN', () => this.startRace()).setStyle({ fontSize: '18px' });
-    this.parkButton = this.makeButton(62, this.scale.height - 32, '← PARK', () => this.leave()).setScrollFactor(0);
     this.add.text(center, this.scale.height - 26, '← / → or A / D  •  tap either side to steer', {
       fontFamily: 'monospace', fontSize: '12px', color: '#173a57',
       backgroundColor: '#ffffffcc', padding: { x: 7, y: 4 },
@@ -776,10 +773,6 @@ export class SledRunScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc)) {
-      this.leave();
-      return;
-    }
     // Sitting the run out — no steering to send, no sled of ours to simulate.
     if (this.tooTired || !this.snapshot) return;
     const pointer = this.input.activePointer;

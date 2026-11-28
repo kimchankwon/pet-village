@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import {
   State,
@@ -130,7 +131,6 @@ export class PaperTossScene extends Phaser.Scene {
   private thrower!: Phaser.GameObjects.Sprite;
   private keyE!: Phaser.Input.Keyboard.Key;
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super('PaperToss');
@@ -172,9 +172,6 @@ export class PaperTossScene extends Phaser.Scene {
     this.aimGfx = this.add.graphics().setDepth(20);
     this.windArrow = this.add.graphics().setScrollFactor(0).setDepth(20);
 
-    const title = this.add
-      .text(140, 16, 'PAPER TOSS', { ...FONT, fontSize: '18px', color: '#ffe066' })
-      .setScrollFactor(0);
     this.statusText = this.add.text(20, 44, '', FONT).setScrollFactor(0);
     // Wind readout lives at the bottom, over the pale floor — dark stroke so
     // soft strength colours stay legible (same trick as toasts / park labels).
@@ -215,7 +212,6 @@ export class PaperTossScene extends Phaser.Scene {
 
     this.keyE = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.E);
     this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     // The pet keeps living while you're at the arcade — same tamagotchi
     // tick as Town/House. Without it, coin saves refresh lastSeen and the
@@ -230,16 +226,16 @@ export class PaperTossScene extends Phaser.Scene {
 
     // Leave control — top-left, confirms before leaving mid-round. Hidden
     // while the end panel shows its own [ Back outside ].
-    this.backBtn = this.add
-      .text(14, 10, '[ Back ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', padding: { x: 8, y: 8 } })
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 150;
-      this.requestLeave();
+    const header = addMiniGameHeader(this, {
+      title: 'PAPER TOSS',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
     });
+    const title = header.title;
+    this.backBtn = header.back;
 
     this.buildSwatches();
     markAsUi(
@@ -919,10 +915,6 @@ export class PaperTossScene extends Phaser.Scene {
       (Phaser.Input.Keyboard.JustDown(this.keyE) || Phaser.Input.Keyboard.JustDown(this.keySpace))
     ) {
       this.leaveToPark();
-    }
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc) && !this.menuOpen && !isUiBlocked()) {
-      this.requestLeave();
     }
   }
 }
