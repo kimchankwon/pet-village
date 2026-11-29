@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader } from '../systems/miniGameHeader';
+import { addMiniGameHeader, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
 import { GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
@@ -88,6 +88,11 @@ export class ExpeditionScene extends Phaser.Scene {
   private bossHomeY = 0;
   /** Top of the centred 600px duel band (0 unless the canvas is taller). */
   private bandTop = 0;
+  /** Boss HP bar width (narrower on phones so its label fits). */
+  private bossBarW = 260;
+  /** UI scale (1 on desktop) and touch wording; see addMiniGameHeader. */
+  private k = 1;
+  private touch = false;
 
   private bossNameText!: Phaser.GameObjects.Text;
   private bossPhaseText!: Phaser.GameObjects.Text;
@@ -218,17 +223,56 @@ export class ExpeditionScene extends Phaser.Scene {
       .setDepth(8)
       .setScale(petDrawScale(this, State.data.petSpecies) * 1.5);
 
-    // ── Boss HUD ── (under the shared mini-game header; name and act share a line)
-    this.bossNameText = this.add.text(20, bandTop + 52, '', { ...FONT_LG, fontSize: '16px', color: '#ffb3d1' }).setDepth(30);
-    this.bossPhaseText = this.add.text(20, bandTop + 55, '', { ...FONT_SM, color: '#a8e6cf' }).setDepth(30);
-    this.add.rectangle(20, bandTop + 86, 260, 14, 0x2a2030).setOrigin(0, 0.5).setDepth(30).setStrokeStyle(1, 0x5a4060);
-    this.bossHpFill = this.add.rectangle(20, bandTop + 86, 260, 14, 0xe74c5c).setOrigin(0, 0.5).setDepth(31);
-    this.bossHpLabel = this.add.text(288, bandTop + 78, '', { ...FONT_SM, color: '#ffb3d1' }).setDepth(30);
-    // Phase pips.
+    const header = addMiniGameHeader(this, {
+      title: 'EXPEDITION',
+      onBack: () => this.leave(),
+      isBlocked: () => this.menuOpen,
+    });
+    markAsUi(this, header.back, header.title);
+    const { k, touch } = header;
+    this.k = k;
+    this.touch = touch;
+    const phone = k > 1;
+
+    // Desktop keeps the authored band layout. Phones scale every label by k and,
+    // with the boss now near mid-width, move things off it: the boss HUD and
+    // attack plate stack in the hall above the boss (phase pips ride on the act
+    // line); the status line and turn banner sit just above the skill buttons,
+    // by the controls they describe.
+    const bossTopY = this.bossHomeY - BOSS_DISPLAY_H;
+    const plateH = phone ? 36 * k : 42;
+    /** Phone boss HUD: name row, act row, HP bar. */
+    const bossHudH = 60 * k;
+    const bossTop = Math.max(header.bottom + 8 * k, bossTopY - 22 * k - plateH - 10 * k - bossHudH);
+    const plateY = phone ? Math.max(bossTopY - 22 * k - plateH / 2, bossTop + bossHudH + 10 * k + plateH / 2) : bandTop + 168;
+    const pipsY = phone ? plateY + plateH / 2 + 10 * k : bandTop + 198;
+    const controlsTop = viewH - 124 * k;
+    const bannerY = phone ? controlsTop - 28 * k : bandTop + 118;
+    const statusBottom = bannerY - 26 * k;
+    const nameY = phone ? bossTop : bandTop + 52;
+    const phaseY = phone ? bossTop + 24 * k : bandTop + 55;
+    const bossBarY = phone ? phaseY + 22 * k + 7 * k : bandTop + 86;
+    // Phones narrow the bar so its "460 / 460" label stays inside the frame.
+    this.bossBarW = Math.min(260 * k, viewW - 40 - 78 * k);
+
+    // ── Boss HUD ── (under the shared mini-game header; name and act share a
+    // line on desktop, the act gets its own line on phones)
+    this.bossNameText = this.add.text(20, nameY, '', { ...FONT_LG, fontSize: uiPx(16, k), color: '#ffb3d1' }).setDepth(30);
+    this.bossPhaseText = this.add.text(20, phaseY, '', { ...FONT_SM, fontSize: uiPx(12, k), color: '#a8e6cf' }).setDepth(30);
+    this.add
+      .rectangle(20, bossBarY, this.bossBarW, 14 * k, 0x2a2030)
+      .setOrigin(0, 0.5)
+      .setDepth(30)
+      .setStrokeStyle(1, 0x5a4060);
+    this.bossHpFill = this.add.rectangle(20, bossBarY, this.bossBarW, 14 * k, 0xe74c5c).setOrigin(0, 0.5).setDepth(31);
+    this.bossHpLabel = this.add
+      .text(20 + this.bossBarW + 8 * k, bossBarY - 8 * k, '', { ...FONT_SM, fontSize: uiPx(12, k), color: '#ffb3d1' })
+      .setDepth(30);
+    // Phase pips (phones: x is set beside the act text in refreshHud).
     this.phasePips = [];
     for (let i = 0; i < 3; i++) {
       const pip = this.add
-        .rectangle(22 + i * 18, bandTop + 104, 12, 8, 0x3d3d5c)
+        .rectangle(20 + (2 + i * 18) * k, phone ? phaseY + 8 * k : bossBarY + 18, 12 * k, 8 * k, 0x3d3d5c)
         .setOrigin(0, 0.5)
         .setDepth(30)
         .setStrokeStyle(1, 0xc9a227);
@@ -236,56 +280,98 @@ export class ExpeditionScene extends Phaser.Scene {
     }
 
     // ── Pet HUD ──
+    // Phones put mana on the name row (right-aligned) so the pet HUD is two
+    // rows tall and leaves room for the status line and banner below it.
     this.petNameText = this.add
-      .text(20, floorTop + 42, State.data.petName || 'Pet', { ...FONT, color: '#a8e6cf' })
+      .text(20, floorTop + 42, State.data.petName || 'Pet', { ...FONT, fontSize: uiPx(14, k), color: '#a8e6cf' })
       .setDepth(30);
-    this.add.rectangle(20, floorTop + 66, 220, 14, 0x1a2a28).setOrigin(0, 0.5).setDepth(30).setStrokeStyle(1, 0x3a6058);
-    this.petHpFill = this.add.rectangle(20, floorTop + 66, 220, 14, 0x5ed6a0).setOrigin(0, 0.5).setDepth(31);
-    this.petHpLabel = this.add.text(248, floorTop + 58, '', { ...FONT_SM, color: '#a8e6cf' }).setDepth(30);
-    this.manaText = this.add.text(20, floorTop + 84, '', { ...FONT_SM, color: '#74b9ff' }).setDepth(30);
-    this.chargeText = this.add.text(viewW - 210, bandTop + 44, '', { ...FONT_SM, color: '#ffe066' }).setDepth(30);
-    this.stanceText = this.add.text(viewW - 210, bandTop + 62, '', { ...FONT_SM, color: '#ffb3d1' }).setDepth(30);
+    const petBarY = floorTop + 42 + 24 * k;
+    this.add
+      .rectangle(20, petBarY, 220 * k, 14 * k, 0x1a2a28)
+      .setOrigin(0, 0.5)
+      .setDepth(30)
+      .setStrokeStyle(1, 0x3a6058);
+    this.petHpFill = this.add.rectangle(20, petBarY, 220 * k, 14 * k, 0x5ed6a0).setOrigin(0, 0.5).setDepth(31);
+    this.petHpLabel = this.add
+      .text(20 + 228 * k, petBarY - 8 * k, '', { ...FONT_SM, fontSize: uiPx(12, k), color: '#a8e6cf' })
+      .setDepth(30);
+    this.manaText = this.add
+      .text(phone ? viewW - 20 * k : 20, phone ? floorTop + 44 : floorTop + 84, '', {
+        ...FONT_SM,
+        fontSize: uiPx(12, k),
+        color: '#74b9ff',
+      })
+      .setOrigin(phone ? 1 : 0, 0)
+      .setDepth(30);
+    // Phones: the boss's charge / stance (only one shows at a time) sits
+    // right-aligned on the name line.
+    this.chargeText = this.add
+      .text(phone ? viewW - 20 * k : viewW - 210, phone ? nameY : bandTop + 44, '', {
+        ...FONT_SM,
+        fontSize: uiPx(12, k),
+        color: '#ffe066',
+      })
+      .setOrigin(phone ? 1 : 0, 0)
+      .setDepth(30);
+    this.stanceText = this.add
+      .text(phone ? viewW - 20 * k : viewW - 210, phone ? nameY : bandTop + 62, '', {
+        ...FONT_SM,
+        fontSize: uiPx(12, k),
+        color: '#ffb3d1',
+      })
+      .setOrigin(phone ? 1 : 0, 0)
+      .setDepth(30);
 
     // ── Turn banner ──
     this.turnBannerBg = this.add
-      .rectangle(cx, bandTop + 118, 320, 36, 0x0a1018, 0.88)
+      .rectangle(cx, bannerY, 320, 36 * k, 0x0a1018, 0.88)
       .setStrokeStyle(2, 0xc9a227)
       .setDepth(35)
       .setVisible(false);
     this.turnBanner = this.add
-      .text(cx, bandTop + 118, '', { ...FONT_XL, fontSize: '22px', color: '#ffe066' })
+      .text(cx, bannerY, '', { ...FONT_XL, fontSize: uiPx(22, k), color: '#ffe066' })
       .setOrigin(0.5)
       .setDepth(36)
       .setVisible(false);
     this.statusText = this.add
-      .text(cx, bandTop + 150, '', { ...FONT, color: '#efe8ff' })
-      .setOrigin(0.5)
+      .text(cx, phone ? statusBottom : bandTop + 150, '', {
+        ...FONT,
+        fontSize: uiPx(14, k),
+        color: '#efe8ff',
+        ...(phone ? { align: 'center', wordWrap: { width: viewW - 48 * k } } : {}),
+      })
+      .setOrigin(0.5, phone ? 1 : 0.5)
       .setDepth(35);
     this.hitCounterText = this.add
-      .text(cx, viewH / 2 - 118, '', { ...FONT_LG, color: '#efe8ff' })
+      .text(cx, viewH / 2 - 78 - 40 * k, '', { ...FONT_LG, fontSize: uiPx(20, k), color: '#efe8ff' })
       .setOrigin(0.5)
       .setDepth(36)
       .setVisible(false);
     this.hitTypeText = this.add
-      .text(cx, viewH / 2 - 78, '', { ...FONT_XL, fontSize: '28px', color: '#ffffff' })
+      .text(cx, viewH / 2 - 78, '', { ...FONT_XL, fontSize: uiPx(28, k), color: '#ffffff' })
       .setOrigin(0.5)
       .setDepth(36)
       .setVisible(false);
 
     // Attack name plate — huge so the boss move is unmissable.
     this.attackNameBg = this.add
-      .rectangle(cx, bandTop + 168, 380, 42, 0x1a0a12, 0.92)
+      .rectangle(cx, plateY, Math.min(380 * k, viewW - 40), plateH, 0x1a0a12, 0.92)
       .setStrokeStyle(3, 0xff7fab)
       .setDepth(34)
       .setVisible(false);
     this.attackNameText = this.add
-      .text(cx, bandTop + 168, '', { ...FONT_XL, fontSize: '20px', color: '#ffb3d1' })
+      .text(cx, plateY, '', { ...FONT_XL, fontSize: uiPx(20, k), color: '#ffb3d1' })
       .setOrigin(0.5)
       .setDepth(35)
       .setVisible(false);
 
     // Chain pips under the attack name.
-    this.chainPipRow = this.add.container(cx, bandTop + 198).setDepth(35).setVisible(false);
+    this.chainPipRow = this.add
+      .container(cx, pipsY)
+
+      .setScale(k)
+      .setDepth(35)
+      .setVisible(false);
     this.chainPips = [];
 
     // Full-screen impact flash + side edge warnings.
@@ -302,14 +388,14 @@ export class ExpeditionScene extends Phaser.Scene {
       .setDepth(37)
       .setVisible(false);
     this.countdownText = this.add
-      .text(cx, viewH / 2 + 36, '', { ...FONT_XL, fontSize: '32px', color: '#ffe066' })
+      .text(cx, viewH / 2 + 36, '', { ...FONT_XL, fontSize: uiPx(32, k), color: '#ffe066' })
       .setOrigin(0.5)
       .setDepth(36)
       .setVisible(false);
 
     this.ringGfx = this.add.graphics().setDepth(20);
     this.ringHint = this.add
-      .text(cx, viewH / 2 + 70, '', { ...FONT_LG, color: '#ffe066' })
+      .text(cx, viewH / 2 + 70, '', { ...FONT_LG, fontSize: uiPx(20, k), color: '#ffe066' })
       .setOrigin(0.5)
       .setDepth(21)
       .setVisible(false);
@@ -347,12 +433,12 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     // Parry / dodge success bursts (UI).
     this.dodgeBurst = this.add
-      .circle(viewW * 0.25, viewH - 52, 20, 0x5dade2, 0)
+      .circle(viewW * 0.25, viewH - 52 * k, 20, 0x5dade2, 0)
       .setStrokeStyle(4, 0x5dade2, 1)
       .setDepth(41)
       .setVisible(false);
     this.parryBurst = this.add
-      .circle(viewW * 0.75, viewH - 52, 20, 0xffe066, 0)
+      .circle(viewW * 0.75, viewH - 52 * k, 20, 0xffe066, 0)
       .setStrokeStyle(4, 0xffe066, 1)
       .setDepth(41)
       .setVisible(false);
@@ -372,15 +458,19 @@ export class ExpeditionScene extends Phaser.Scene {
     // Full skill roster (all six) — unaffordable ones stay visible but dimmed.
     this.abilityRow = this.add.container(0, 0).setDepth(40);
     this.abilityButtons = [];
+    // Phones: k-sized buttons, narrowed if three would not fit across.
+    const abilityW = Math.min(128 * k, (viewW - 40 - 2 * 10 * k) / 3);
     for (let i = 0; i < ABILITIES.length; i++) {
       const bg = this.add
-        .rectangle(0, 0, 128, 48, 0x243448)
+        .rectangle(0, 0, abilityW, 48 * k, 0x243448)
         .setStrokeStyle(2, 0xc9a227)
         .setInteractive({ useHandCursor: true });
-      const costBadge = this.add.rectangle(0, 0, 34, 16, 0x0a1018).setStrokeStyle(1, 0x74b9ff);
-      const costText = this.add.text(0, 0, '', { ...FONT_SM, fontSize: '11px', color: '#74b9ff' }).setOrigin(0.5);
+      const costBadge = this.add.rectangle(0, 0, 34 * k, 16 * k, 0x0a1018).setStrokeStyle(1, 0x74b9ff);
+      const costText = this.add
+        .text(0, 0, '', { ...FONT_SM, fontSize: uiPx(11, k), color: '#74b9ff' })
+        .setOrigin(0.5);
       const label = this.add
-        .text(0, 0, '', { ...FONT_SM, fontSize: '12px', color: '#efe8ff', align: 'center' })
+        .text(0, 0, '', { ...FONT_SM, fontSize: uiPx(12, k), color: '#efe8ff', align: 'center' })
         .setOrigin(0.5);
       this.abilityRow.add([bg, costBadge, costText, label]);
       const slot = { bg, costBadge, costText, label, ability: null as AbilityDef | null };
@@ -402,7 +492,7 @@ export class ExpeditionScene extends Phaser.Scene {
           toast(
             this,
             this.cameras.main.width / 2,
-            this.cameras.main.height - 130,
+            this.cameras.main.height - 130 * this.k,
             `Need ${slot.ability.mana} mana`,
             '#ffb3d1',
           );
@@ -414,8 +504,8 @@ export class ExpeditionScene extends Phaser.Scene {
     markAsUi(this, this.abilityRow);
 
     // Dodge / parry — large left/right halves.
-    const zoneH = 88;
-    const zoneY = viewH - 52;
+    const zoneH = 88 * k;
+    const zoneY = viewH - 52 * k;
     this.dodgeZone = this.add
       .rectangle(viewW * 0.25, zoneY, viewW * 0.46, zoneH, 0x0d3a55, 0.82)
       .setStrokeStyle(3, 0x5dade2)
@@ -429,34 +519,35 @@ export class ExpeditionScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setVisible(false);
     this.dodgeLabel = this.add
-      .text(viewW * 0.25, zoneY - 12, '←  DODGE', { ...FONT_XL, fontSize: '22px', color: '#5dade2' })
+      .text(viewW * 0.25, zoneY - 12 * k, '←  DODGE', { ...FONT_XL, fontSize: uiPx(22, k), color: '#5dade2' })
       .setOrigin(0.5)
       .setDepth(39)
       .setVisible(false);
     this.dodgeSub = this.add
-      .text(viewW * 0.25, zoneY + 14, 'X  ·  wide window  ·  safe', { ...FONT_SM, color: '#8ecae6' })
+      .text(viewW * 0.25, zoneY + 14 * k, touch ? 'wide window · safe' : 'X  ·  wide window  ·  safe', {
+        ...FONT_SM,
+        fontSize: uiPx(12, k),
+        color: '#8ecae6',
+      })
       .setOrigin(0.5)
       .setDepth(39)
       .setVisible(false);
     this.parryLabel = this.add
-      .text(viewW * 0.75, zoneY - 12, 'PARRY  →', { ...FONT_XL, fontSize: '22px', color: '#ff7fab' })
+      .text(viewW * 0.75, zoneY - 12 * k, 'PARRY  →', { ...FONT_XL, fontSize: uiPx(22, k), color: '#ff7fab' })
       .setOrigin(0.5)
       .setDepth(39)
       .setVisible(false);
     this.parrySub = this.add
-      .text(viewW * 0.75, zoneY + 14, 'C  ·  tight  ·  +mana  ·  counter', { ...FONT_SM, color: '#ffb3d1' })
+      .text(viewW * 0.75, zoneY + 14 * k, touch ? 'tight · +mana · counter' : 'C  ·  tight  ·  +mana  ·  counter', {
+        ...FONT_SM,
+        fontSize: uiPx(12, k),
+        color: '#ffb3d1',
+      })
       .setOrigin(0.5)
       .setDepth(39)
       .setVisible(false);
     this.dodgeZone.on('pointerdown', () => this.tryDefense('dodge'));
     this.parryZone.on('pointerdown', () => this.tryDefense('parry'));
-
-    const header = addMiniGameHeader(this, {
-      title: 'EXPEDITION',
-      onBack: () => this.leave(),
-      isBlocked: () => this.menuOpen,
-    });
-    markAsUi(this, header.back, header.title);
 
     const kb = this.input.keyboard!;
     this.keySpace = kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
@@ -668,23 +759,24 @@ export class ExpeditionScene extends Phaser.Scene {
   private layoutAbilityRow() {
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
-    // Two rows of three so every skill stays readable.
+    // Two rows of three so every skill stays readable. Phones scale by k.
+    const k = this.k;
     const cols = 3;
-    const gapX = 10;
-    const w = 128;
+    const gapX = 10 * k;
+    const w = this.abilityButtons[0]?.bg.width ?? 128;
     const totalW = cols * w + (cols - 1) * gapX;
     const startX = (viewW - totalW) / 2 + w / 2;
-    const row0Y = viewH - 100;
-    const row1Y = viewH - 48;
+    const row0Y = viewH - 100 * k;
+    const row1Y = viewH - 48 * k;
     this.abilityButtons.forEach((slot, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
       const x = startX + col * (w + gapX);
       const y = row === 0 ? row0Y : row1Y;
       slot.bg.setPosition(x, y);
-      slot.label.setPosition(x, y + 6);
-      slot.costBadge.setPosition(x, y - 14);
-      slot.costText.setPosition(x, y - 14);
+      slot.label.setPosition(x, y + 6 * k);
+      slot.costBadge.setPosition(x, y - 14 * k);
+      slot.costText.setPosition(x, y - 14 * k);
     });
   }
 
@@ -958,7 +1050,11 @@ export class ExpeditionScene extends Phaser.Scene {
     this.showAbilityRow(false);
     this.hideAttackPreview();
     this.setTurnBanner('TAP THE ARCS!', '#ffe066', true);
-    this.statusText.setText(`${ability.name} — Space / click when the needle is in a blue arc`);
+    this.statusText.setText(
+      this.touch
+        ? `${ability.name} — tap when the needle is in a blue arc`
+        : `${ability.name} — Space / click when the needle is in a blue arc`,
+    );
     this.ringHint.setText('TAP!').setVisible(true);
     // Announce the skill so the cast is obvious.
     this.attackNameBg.setVisible(true).setStrokeStyle(3, 0xc9a227);
@@ -1079,7 +1175,11 @@ export class ExpeditionScene extends Phaser.Scene {
       startChainHits(this.combat);
       this.chainStartAt = this.time.now;
       this.setTurnBanner('NOW!', '#ffe066', true);
-      this.statusText.setText('← X DODGE (wide)    C PARRY → (tight, +mana)    RED = dodge only');
+      this.statusText.setText(
+        this.touch
+          ? 'Left: DODGE (wide) · Right: PARRY (tight, +mana) · RED = dodge only'
+          : '← X DODGE (wide)    C PARRY → (tight, +mana)    RED = dodge only',
+      );
       this.showDefenseHalves(true);
       this.scheduleHits();
     });
@@ -1551,13 +1651,19 @@ export class ExpeditionScene extends Phaser.Scene {
     const c = this.combat;
     const boss = BOSSES[c.bossId];
     this.bossNameText.setText(boss.name.toUpperCase());
-    this.bossPhaseText.setX(this.bossNameText.x + this.bossNameText.width + 12);
+    if (!(this.k > 1)) this.bossPhaseText.setX(this.bossNameText.x + this.bossNameText.width + 12);
     const phaseDef = boss.phases.find((p) => p.phase === c.phase);
     this.bossPhaseText.setText(
       `Act ${['I', 'II', 'III'][c.phase - 1]} — ${phaseDef?.title ?? ''}`,
     );
+    if (this.k > 1) {
+      // Phones: the act has its own line, with the phase pips after it.
+      const right = this.bossPhaseText.x + this.bossPhaseText.width + 10 * this.k;
+      this.phasePips.forEach((pip, i) => pip.setX(right + i * 18 * this.k));
+    }
+
     const bossFrac = c.bossMaxHp > 0 ? c.bossHp / c.bossMaxHp : 0;
-    this.bossHpFill.width = 260 * bossFrac;
+    this.bossHpFill.width = this.bossBarW * bossFrac;
     this.bossHpLabel.setText(`${c.bossHp} / ${c.bossMaxHp}`);
     // Phase pips: lit for current and past.
     this.phasePips.forEach((pip, i) => {
@@ -1565,7 +1671,8 @@ export class ExpeditionScene extends Phaser.Scene {
       pip.setFillStyle(c.phase >= phase ? 0xc9a227 : 0x3d3d5c);
     });
     const petFrac = c.petMaxHp > 0 ? c.petHp / c.petMaxHp : 0;
-    this.petHpFill.width = 220 * petFrac;
+    this.petHpFill.width = 220 * this.k * petFrac;
+
     this.petHpLabel.setText(`${c.petHp} / ${c.petMaxHp}`);
     const filled = '◆'.repeat(c.mana);
     const empty = '◇'.repeat(MANA_CAP - c.mana);
