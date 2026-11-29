@@ -59,9 +59,17 @@ returns to the `petvillage://` scheme.
 2. **Deploy Convex.** `convex/auth.ts` now accepts the app's `petvillage://`
    redirect. Push it to both deployments (`npx convex deploy`), or native Google
    sign-in fails with "Invalid redirectTo".
-3. **EAS.** Run `eas init` to link a project. That adds `extra.eas.projectId`
-   and the updates URL to `app.json`. Then build:
-   `eas build --profile preview`.
+3. **TestFlight.** The EAS project is `@xtectra/pet-village`. The first iOS
+   build needs an interactive Apple login, so EAS can create the distribution
+   certificate, the provisioning profile and the App Store Connect app:
+
+   ```sh
+   cd mobile
+   npx eas-cli@latest build --platform ios --profile production --auto-submit
+   ```
+
+   After that first run, the credentials live on EAS, so later builds can run
+   non-interactively (`--non-interactive`).
 
 ## Check it
 

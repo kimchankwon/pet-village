@@ -50,6 +50,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "xtectra",
+    "extra": {
+      "eas": {
+        "projectId": "5a2db430-11f3-498b-be40-9ead4f26a54a"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5a2db430-11f3-498b-be40-9ead4f26a54a",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
