@@ -21,9 +21,9 @@ export interface RowPlan {
 
 export interface AdoptPlan {
   k: number;
-  title: number;
+  /** Null when the host already shows the game's name (the app's top bar). */
+  title: number | null;
   choose: number;
-  sub: number;
   groups: Record<AdoptGroup, RowPlan>;
   nameLabel: number;
   nameInput: number;
@@ -62,7 +62,6 @@ function landscape(width: number, height: number): AdoptPlan {
     k: 1,
     title: oy + 36,
     choose: oy + 68,
-    sub: oy + 90,
     groups: {
       classic: row(width, n.classic, BASE.classic.spacing, BASE.classic.cardH, 1, oy + 113, oy + 168, n.classic),
       mascot: row(width, n.mascot, BASE.mascot.spacing, BASE.mascot.cardH, 1, oy + 232, oy + 288, n.mascot),
@@ -75,13 +74,14 @@ function landscape(width: number, height: number): AdoptPlan {
   };
 }
 
-function portraitAt(width: number, k: number): { plan: AdoptPlan; height: number } {
+function portraitAt(width: number, k: number, hostTitled: boolean): { plan: AdoptPlan; height: number } {
   const n = ADOPT_GROUP_SIZES;
   const fit = (spacing: number) => Math.max(1, Math.floor((width - 16) / (spacing * k)));
-  let y = 36 * k;
-  const title = y;
-  const choose = (y += 32 * k);
-  const sub = (y += 24 * k);
+  // Every line dropped here buys a bigger k: the whole screen has to fit
+  // without scrolling, so on a short phone the pets and their names grow.
+  let y = hostTitled ? 0 : 36 * k;
+  const title = hostTitled ? null : y;
+  const choose = (y += (hostTitled ? 26 : 32) * k);
 
   const group = (count: number, spacing: number, cardH: number, cap: number) => {
     const heading = (y += 30 * k);
@@ -94,21 +94,21 @@ function portraitAt(width: number, k: number): { plan: AdoptPlan; height: number
   const mascot = group(n.mascot, BASE.mascot.portraitSpacing, BASE.mascot.cardH, fit(BASE.mascot.portraitSpacing));
   const puffle = group(n.puffle, BASE.puffle.spacing, BASE.puffle.cardH, Math.min(5, fit(BASE.puffle.spacing)));
 
-  const nameLabel = (y += 32 * k);
-  const nameInput = (y += 32 * k);
-  const error = (y += 34 * k);
-  const start = (y += 34 * k);
-  y += 26 * k;
-  return { plan: { k, title, choose, sub, groups: { classic, mascot, puffle }, nameLabel, nameInput, error, start }, height: y };
+  const nameLabel = (y += 30 * k);
+  // Room for a 40pt field, a line of error text and a 44pt button.
+  const nameInput = (y += 42 * k);
+  const error = (y += 36 * k);
+  const start = (y += 40 * k);
+  y += 30 * k;
+  return { plan: { k, title, choose, groups: { classic, mascot, puffle }, nameLabel, nameInput, error, start }, height: y };
 }
 
 function shift(plan: AdoptPlan, dy: number): AdoptPlan {
   const g = (r: RowPlan): RowPlan => ({ ...r, heading: r.heading + dy, rows: r.rows.map((v) => v + dy) });
   return {
     ...plan,
-    title: plan.title + dy,
+    title: plan.title === null ? null : plan.title + dy,
     choose: plan.choose + dy,
-    sub: plan.sub + dy,
     groups: { classic: g(plan.groups.classic), mascot: g(plan.groups.mascot), puffle: g(plan.groups.puffle) },
     nameLabel: plan.nameLabel + dy,
     nameInput: plan.nameInput + dy,
@@ -120,14 +120,15 @@ function shift(plan: AdoptPlan, dy: number): AdoptPlan {
 /**
  * @param portrait whether the canvas is a portrait design (isPortraitDesign)
  * @param uiScale how much bigger UI should be to read at CSS size (uiScaleFor)
+ * @param hostTitled the host shows "Pet Village" itself (the app), so the portrait layout skips its own title
  */
-export function adoptLayout(width: number, height: number, portrait: boolean, uiScale: number): AdoptPlan {
+export function adoptLayout(width: number, height: number, portrait: boolean, uiScale: number, hostTitled = false): AdoptPlan {
   if (!portrait) return landscape(width, height);
   let k = Math.max(1, uiScale);
-  let result = portraitAt(width, k);
+  let result = portraitAt(width, k, hostTitled);
   while (k > 1 && result.height > height - 16) {
     k = Math.max(1, k - 0.05);
-    result = portraitAt(width, k);
+    result = portraitAt(width, k, hostTitled);
   }
   // Barely-portrait canvases (a squarish window) can't fit the wrapped layout
   // even at 1×; the original single-row layout always fits 600px.

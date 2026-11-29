@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isEmbedded } from '../embed/nativeBridge';
 import { State } from '../systems/GameState';
 import {
   CLASSIC_PETS,
@@ -25,6 +26,11 @@ const PUFFLE_DISPLAY_H = 50; // was 32×1.55
 const SELECTED_SCALE_MULT = 1.2;
 
 /** Reads as a suggestion, not a pre-filled value; the field itself starts empty. */
+/** The name field's height in CSS px. */
+const NAME_FIELD_H = 40;
+/** Smallest comfortable tap target, in CSS px (= iOS pt). */
+const MIN_TAP_CSS = 44;
+
 function nameHint(species: PetSpecies): string {
   return `e.g. ${PET_SPECIES[species].defaultName}`;
 }
@@ -55,29 +61,24 @@ export class AdoptScene extends Phaser.Scene {
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
     this.add.rectangle(cx, cy, w, h, 0x152030).setDepth(-10);
-    const plan = adoptLayout(w, h, isPortraitDesign(w, h), uiScaleFor(this.scale.displaySize.width, w));
+    const plan = adoptLayout(w, h, isPortraitDesign(w, h), uiScaleFor(this.scale.displaySize.width, w), isEmbedded());
     this.plan = plan;
     const k = plan.k;
     const px = (size: number) => `${Math.round(size * k)}px`;
 
-    this.add
-      .text(cx, plan.title, 'Pet Village', {
-        fontFamily: '"Press Start 2P", monospace',
-        fontSize: px(16),
-        color: '#7ed6a8',
-      })
-      .setOrigin(0.5);
+    // The app's own top bar already says "Pet Village".
+    if (plan.title !== null) {
+      this.add
+        .text(cx, plan.title, 'Pet Village', {
+          fontFamily: '"Press Start 2P", monospace',
+          fontSize: px(16),
+          color: '#7ed6a8',
+        })
+        .setOrigin(0.5);
+    }
 
     this.add
       .text(cx, plan.choose, 'Choose your pet', { ...FONT, fontSize: px(20), color: '#ffb3d1' })
-      .setOrigin(0.5);
-
-    this.add
-      .text(cx, plan.sub, 'Pick a companion, then give them a name.', {
-        ...FONT,
-        fontSize: px(12),
-        color: '#a89bc4',
-      })
       .setOrigin(0.5);
 
     const heading = (y: number, label: string) =>
@@ -92,7 +93,7 @@ export class AdoptScene extends Phaser.Scene {
     this.selectSpecies(data?.species ?? 'mametchi');
 
     this.add
-      .text(cx, plan.nameLabel, 'Pet name', { ...FONT, fontSize: px(13), color: '#c8c8dc' })
+      .text(cx, plan.nameLabel, 'Name your pet', { ...FONT, fontSize: px(13), color: '#c8c8dc' })
       .setOrigin(0.5);
 
     this.nameInput = document.createElement('input');
@@ -110,7 +111,7 @@ export class AdoptScene extends Phaser.Scene {
     Object.assign(this.nameInput.style, {
       position: 'absolute',
       width: '220px',
-      height: '34px',
+      height: `${NAME_FIELD_H}px`,
       border: '3px solid #3a3352',
       borderRadius: '0',
       background: '#161225',
@@ -128,25 +129,28 @@ export class AdoptScene extends Phaser.Scene {
     const builtFor = { w, h, k: plan.k };
     bindSceneResize(this.scale, this.events, () => {
       const cam = this.cameras.main;
-      const k = adoptLayout(cam.width, cam.height, isPortraitDesign(cam.width, cam.height), uiScaleFor(this.scale.displaySize.width, cam.width)).k;
+      const k = adoptLayout(cam.width, cam.height, isPortraitDesign(cam.width, cam.height), uiScaleFor(this.scale.displaySize.width, cam.width), isEmbedded()).k;
       if (cam.width === builtFor.w && cam.height === builtFor.h && k === builtFor.k) return;
       this.scene.restart({ species: this.selected, name: this.nameInput.value });
     });
 
     this.errorText = this.add
-      .text(cx, plan.error, '', { ...FONT, fontSize: px(13), color: '#ff6b6b' })
+      .text(cx, plan.error, '', { ...FONT, fontSize: px(13), color: '#ff8f8f', align: 'center', wordWrap: { width: w - 32 * k } })
       .setOrigin(0.5);
 
     const start = this.add
-      .text(cx, plan.start, '[ Start adventure ]', {
+      .text(cx, plan.start, 'Start adventure', {
         ...FONT,
         fontSize: px(18),
         color: '#7ed6a8',
         backgroundColor: '#0d3d2a',
-        padding: { x: Math.round(16 * k), y: Math.round(10 * k) },
+        padding: { x: Math.round(20 * k), y: Math.round(10 * k) },
       })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
+      .setOrigin(0.5);
+    // Phones: a full 44pt target, however far the layout had to shrink.
+    const cssPerPx = this.scale.displaySize.width / w;
+    if (k > 1) start.setPadding(Math.round(20 * k), Math.max(Math.round(10 * k), (MIN_TAP_CSS / cssPerPx - (start.height - 2 * Math.round(10 * k))) / 2));
+    start.setInteractive({ useHandCursor: true });
 
     start.on('pointerover', () => start.setColor('#a8e6cf'));
     start.on('pointerout', () => start.setColor('#7ed6a8'));
@@ -232,7 +236,7 @@ export class AdoptScene extends Phaser.Scene {
     const scaleX = canvasRect.width / this.scale.width;
     const scaleY = canvasRect.height / this.scale.height;
     const left = canvasRect.left - parentRect.left + (this.scale.width / 2) * scaleX - 110;
-    const top = canvasRect.top - parentRect.top + this.plan.nameInput * scaleY - 17;
+    const top = canvasRect.top - parentRect.top + this.plan.nameInput * scaleY - NAME_FIELD_H / 2;
     this.nameInput.style.left = `${left}px`;
     this.nameInput.style.top = `${top}px`;
   };
@@ -284,14 +288,15 @@ export class AdoptScene extends Phaser.Scene {
     if (this.confirming) return;
     let name: string;
     if (!this.nameInput.value.trim()) {
-      this.errorText.setText('Give your pet a name!');
+      this.errorText.setText('Name your pet first.');
       this.nameInput.focus();
       return;
     }
     try {
       name = validatePetName(this.nameInput.value);
     } catch (error) {
-      this.errorText.setText(error instanceof Error ? error.message : 'Give your pet a name!');
+      // The rule's own wording runs to 80 characters; this fits a phone.
+      this.errorText.setText('Use up to 16 letters, numbers or spaces.');
       this.nameInput.focus();
       return;
     }
@@ -303,8 +308,8 @@ export class AdoptScene extends Phaser.Scene {
       const message = err instanceof Error ? err.message : '';
       this.errorText.setText(
         /pet name is already taken/i.test(message)
-          ? 'That pet name is already taken'
-          : 'Could not adopt. Please try again.',
+          ? 'That name is taken. Try another.'
+          : 'Couldn’t save your pet. Try again.',
       );
       return;
     }
