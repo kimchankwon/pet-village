@@ -35,3 +35,14 @@ export function waitsForReady(state: LoadingState): boolean {
 export function startsReload(event: LoadingEvent): boolean {
   return event.type === "recover" || event.type === "retry";
 }
+
+/**
+ * Arms the ready timeout for a load that is still waiting. Returns the cancel
+ * function (a no-op when nothing was armed), so it drops straight into an
+ * effect cleanup.
+ */
+export function scheduleReadyTimeout(state: LoadingState, onTimeout: () => void, ms = READY_TIMEOUT_MS): () => void {
+  if (!waitsForReady(state)) return () => {};
+  const timer = setTimeout(onTimeout, ms);
+  return () => clearTimeout(timer);
+}

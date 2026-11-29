@@ -11,7 +11,7 @@ import { GameView } from "@/components/game/game-view";
 import type { GameToNative, GameViewHandle } from "@/components/game/types";
 import { Panel } from "@/components/ui/panel";
 import { PixelButton } from "@/components/ui/pixel-button";
-import { initialLoading, loadingReducer, READY_TIMEOUT_MS, startsReload, waitsForReady, type LoadingEvent } from "@/lib/game-loading";
+import { initialLoading, loadingReducer, scheduleReadyTimeout, startsReload, type LoadingEvent } from "@/lib/game-loading";
 import { attachGame, clearProfile, setProfile, settleRename, useGameProfile } from "@/lib/game-session";
 import { gameOrigin, gameUrl } from "@/lib/game-url";
 import { haptic, hapticSelect } from "@/lib/haptics";
@@ -56,12 +56,7 @@ export default function Play() {
     if (ready && session) game.current?.send({ type: "session", session });
   }, [ready, session]);
 
-  const waiting = waitsForReady(loading);
-  useEffect(() => {
-    if (!waiting) return;
-    const timer = setTimeout(() => loadingEvent({ type: "timeout" }), READY_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [waiting, loadingEvent]);
+  useEffect(() => scheduleReadyTimeout(loading, () => loadingEvent({ type: "timeout" })), [loading, loadingEvent]);
 
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
