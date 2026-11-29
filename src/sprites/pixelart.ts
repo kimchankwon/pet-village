@@ -1341,6 +1341,46 @@ const EXPEDITION_BOOTH: Grid = [
   '................',
 ];
 
+/** Pet Flap booth: two ice pillars with a gap, a winged sign between them. */
+const FLAP_BOOTH: Grid = [
+  '................',
+  '.kkkk......kkkk.',
+  '.kWWk.kkkk.kWWk.',
+  '.ksWk.kppk.ksWk.',
+  '.kssk.kPPk.kssk.',
+  '.kkkkWkppkWkkkk.',
+  '......kkkk......',
+  '................',
+  '.......yy.......',
+  '.kkkk.yyyy.kkkk.',
+  '.kWWk.kyyk.kWWk.',
+  '.ksWk......ksWk.',
+  '.kssk......kssk.',
+  '.ksskkkkkkkkssk.',
+  '.kttttttttttttk.',
+  '.kkkkkkkkkkkkkk.',
+];
+
+/** Cafe game table: a wooden table with a little disc board on top. */
+const GAME_TABLE: Grid = [
+  '................',
+  '..kkkkkkkkkkkk..',
+  '..kBBBBBBBBBBk..',
+  '..kBrByByBrBBk..',
+  '..kByBrBrByBBk..',
+  '..kBrByByBrByk..',
+  '..kkkkkkkkkkkk..',
+  '.kCCCCCCCCCCCCk.',
+  '.knnnnnnnnnnnnk.',
+  '.kkkkkkkkkkkkkk.',
+  '...kNk....kNk...',
+  '...kNk....kNk...',
+  '...kNk....kNk...',
+  '...kkk....kkk...',
+  '................',
+  '................',
+];
+
 // ---- Minigame + misc ----
 const PAPERBALL: Grid = [
   '........',
@@ -2437,6 +2477,8 @@ export function generateTextures(scene: Phaser.Scene) {
     if (!scene.textures.exists('skiprope-booth')) makeTexture(scene, 'skiprope-booth', [SKIPROPE_BOOTH]);
     if (!scene.textures.exists('sled-hill')) makeTexture(scene, 'sled-hill', [SLED_HILL]);
     if (!scene.textures.exists('expedition-booth')) makeTexture(scene, 'expedition-booth', [EXPEDITION_BOOTH]);
+    if (!scene.textures.exists('flap-booth')) makeTexture(scene, 'flap-booth', [FLAP_BOOTH]);
+    if (!scene.textures.exists('game-table')) makeTexture(scene, 'game-table', [GAME_TABLE]);
     makeTexture(scene, 'paperball', [PAPERBALL]);
     makeTexture(scene, 'bin', [BIN]);
     makeTexture(scene, 'music-note-crotchet', [MUSIC_NOTE_CROTCHET]);
@@ -2550,6 +2592,8 @@ export function generateTextures(scene: Phaser.Scene) {
     ['clothes-rack', CLOTHES_RACK],
     ['bump-arena', BUMP_ARENA],
     ['expedition-booth', EXPEDITION_BOOTH],
+    ['flap-booth', FLAP_BOOTH],
+    ['game-table', GAME_TABLE],
   ];
   for (const [key, grid] of outdoor) {
     if (!scene.textures.exists(key)) makeTexture(scene, key, [grid]);

@@ -3,6 +3,7 @@ import { worldSceneSpawn } from '@pet-village/multiplayer-protocol';
 import { configurePlayerPenguin, generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
+import { GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
 import { Pet } from '../systems/Pet';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
@@ -26,6 +27,9 @@ const COLS = 12;
 const ROWS = 9;
 const ROOM_Y = 90;
 const WALL_ROWS = 2;
+/** Game table, left of the path to the door. */
+const GAME_TABLE_GX = 3.2;
+const GAME_TABLE_GY = 6.6;
 
 /**
  * Cafe Cinnamon interior — soft cream boutique.
@@ -36,6 +40,7 @@ export class ClothesShopScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private pet!: Pet;
   private cinna!: CinnamorollNpc;
+  private gameTable!: Phaser.GameObjects.Image;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
   private keyE!: Phaser.Input.Keyboard.Key;
@@ -119,9 +124,13 @@ export class ClothesShopScene extends Phaser.Scene {
       img.setDepth(tex === 'item-flower' ? feetDepth(img) : img.y);
     }
 
+    // Game table: Four in a Row and Tic-tac-toe against Cinna (CafeBoardScene).
+    this.gameTable = this.add.image(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE, 'game-table').setScale(1.45);
+    this.gameTable.setDepth(this.gameTable.y + this.gameTable.displayHeight / 2);
+
     const cafeHint = addRoomHint(this, {
-      desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · ESC / door to leave',
-      touch: 'Cafe Cinnamon · tap Cinna to browse · door:\u00a0leave',
+      desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · table for games · ESC / door to leave',
+      touch: 'Cafe Cinnamon · tap Cinna to browse · table:\u00a0games · door:\u00a0leave',
       color: '#ffe6f2',
     });
     markAsUi(this, cafeHint);
@@ -162,6 +171,7 @@ export class ClothesShopScene extends Phaser.Scene {
     addSolid(this.roomX + 9.8 * TILE, ROOM_Y + 4 * TILE, 40, 28);
     addSolid(this.roomX + 1.5 * TILE, ROOM_Y + 5.6 * TILE, 36, 26);
     addSolid(this.roomX + 10.5 * TILE, ROOM_Y + 5.6 * TILE, 36, 26);
+    addSolid(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE + 14, 62, 26);
     this.physics.add.collider(this.player, solids);
 
     const kb = this.input.keyboard!;
@@ -282,6 +292,25 @@ export class ClothesShopScene extends Phaser.Scene {
           });
         },
         targets: [this.cinna.sprite],
+      };
+    }
+    if (
+      Phaser.Math.Distance.Between(this.player.x, this.player.y, this.gameTable.x, this.gameTable.y + 20) < 80
+    ) {
+      return {
+        x: this.gameTable.x,
+        y: this.gameTable.y,
+        radius: 80,
+        label: 'E / Space / click — Play a table game with Cinna',
+        action: () => {
+          const cost = GAME_MIN_ENERGY.CafeBoard;
+          if (!State.hasEnergy(cost)) {
+            toast(this, this.player.x, this.player.y - 56, tooTiredMessage(State.data.petName, cost), '#ffb3d1');
+            return;
+          }
+          this.scene.start('CafeBoard');
+        },
+        targets: [this.gameTable],
       };
     }
     if (

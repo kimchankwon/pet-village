@@ -15,6 +15,8 @@ import type { SledDifficulty } from '@pet-village/multiplayer-protocol';
 import type { BumpDifficulty, PaperTossDifficulty } from './GameState';
 import type { GetDifficulty } from './getGameRules';
 import { expeditionMinEnergy } from './expeditionRules';
+import type { PetFlapDifficulty } from './petFlapRules';
+import type { BoardDifficulty, BoardGame } from './cafeBoardRules';
 
 /** A bout is short and win-or-lose; paid up front, walking away doesn't refund. */
 export const BUMP_ENERGY_COST: Record<BumpDifficulty, number> = {
@@ -63,6 +65,22 @@ export function paperTossEnergyCost(
 /** One rope run, 25 jumps to clear — a long stretch at one fixed difficulty. */
 export const SKIP_ROPE_ENERGY_COST = 10;
 
+/** One Pet Flap run: 10 / 15 / 20 pillars, about as long as a Get track. */
+export const PET_FLAP_ENERGY_COST: Record<PetFlapDifficulty, number> = {
+  easy: 5,
+  normal: 8,
+  hard: 12,
+};
+
+/**
+ * One game at Cafe Cinnamon's table. Four in a Row takes about as long as a
+ * Bump bout; Tic-tac-toe is over in a few moves, so it sits on a lower ladder.
+ */
+export const BOARD_GAME_ENERGY_COST: Record<BoardGame, Record<BoardDifficulty, number>> = {
+  fourInARow: { easy: 5, normal: 8, hard: 12 },
+  ticTacToe: { easy: 3, normal: 4, hard: 6 },
+};
+
 /**
  * Fishing charges per cast rather than per visit, because casts are short and
  * a visit is as many as the bait lasts.
@@ -84,6 +102,8 @@ export const MINI_GAME_KEYS = [
   'SkipRope',
   'Fishing',
   'Expedition',
+  'PetFlap',
+  'CafeBoard',
 ] as const;
 export type MiniGameKey = (typeof MINI_GAME_KEYS)[number];
 
@@ -103,6 +123,8 @@ export const GAME_MIN_ENERGY: Record<MiniGameKey, number> = {
   SkipRope: SKIP_ROPE_ENERGY_COST,
   Fishing: FISHING_ENERGY_PER_CAST,
   Expedition: expeditionMinEnergy(),
+  PetFlap: cheapest(PET_FLAP_ENERGY_COST),
+  CafeBoard: Math.min(...Object.values(BOARD_GAME_ENERGY_COST).map(cheapest)),
 };
 
 /** One wording for every refusal, so being tired always reads the same way. */

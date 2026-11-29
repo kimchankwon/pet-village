@@ -12,7 +12,11 @@ import {
   expeditionMinEnergy,
   paperTossEnergyCost,
   tooTiredMessage,
+  PET_FLAP_ENERGY_COST,
+  BOARD_GAME_ENERGY_COST,
 } from './gameEnergy';
+import { PET_FLAP_WIN_REWARDS } from './petFlapRules';
+import { BOARD_REWARDS } from './cafeBoardRules';
 import { BOSS_ORDER, EXPEDITION_REWARDS } from './expeditionRules';
 import {
   PAPER_TOSS_COINS_PER_BASKET,
@@ -39,6 +43,8 @@ test('the walk-in gate is the cheapest run each booth sells', () => {
   assert.equal(GAME_MIN_ENERGY.Fishing, FISHING_ENERGY_PER_CAST);
   assert.equal(GAME_MIN_ENERGY.Expedition, expeditionMinEnergy());
   assert.equal(GAME_MIN_ENERGY.Expedition, 8);
+  assert.equal(GAME_MIN_ENERGY.PetFlap, PET_FLAP_ENERGY_COST.easy);
+  assert.equal(GAME_MIN_ENERGY.CafeBoard, BOARD_GAME_ENERGY_COST.ticTacToe.easy);
 });
 
 test('every game that charges energy has a gate', () => {
@@ -56,6 +62,12 @@ test('harder tiers always cost more than easier ones', () => {
   assert.ok(SLED_RUN_ENERGY_COST.medium < SLED_RUN_ENERGY_COST.hard);
   assert.ok(PAPER_TOSS_ENERGY_COST.easy < PAPER_TOSS_ENERGY_COST.medium);
   assert.ok(PAPER_TOSS_ENERGY_COST.medium < PAPER_TOSS_ENERGY_COST.hard);
+  assert.ok(PET_FLAP_ENERGY_COST.easy < PET_FLAP_ENERGY_COST.normal);
+  assert.ok(PET_FLAP_ENERGY_COST.normal < PET_FLAP_ENERGY_COST.hard);
+  for (const game of ['fourInARow', 'ticTacToe'] as const) {
+    assert.ok(BOARD_GAME_ENERGY_COST[game].easy < BOARD_GAME_ENERGY_COST[game].normal);
+    assert.ok(BOARD_GAME_ENERGY_COST[game].normal < BOARD_GAME_ENERGY_COST[game].hard);
+  }
 });
 
 test('a Paper Toss retry only pays for the level it replays', () => {
@@ -103,6 +115,13 @@ test('a winning run pays a comparable rate at every booth', () => {
   }
 
   assertInBand('Skip Rope', SKIP_ROPE_WIN_COINS, SKIP_ROPE_ENERGY_COST);
+
+  for (const difficulty of ['easy', 'normal', 'hard'] as const) {
+    assertInBand(`Pet Flap ${difficulty}`, PET_FLAP_WIN_REWARDS[difficulty].coins, PET_FLAP_ENERGY_COST[difficulty]);
+    for (const game of ['fourInARow', 'ticTacToe'] as const) {
+      assertInBand(`${game} ${difficulty}`, BOARD_REWARDS[game][difficulty].coins, BOARD_GAME_ENERGY_COST[game][difficulty]);
+    }
+  }
 
   // A cleared Paper Toss run is two levels of three baskets, and a basket earns
   // about one bonus coin on top of its base rate (swish / bank / streak).
