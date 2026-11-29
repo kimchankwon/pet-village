@@ -453,7 +453,10 @@ export class Menu {
       .text(
         cx,
         cy + panelH / 2 - 14 * k,
-        `↑↓ / WASD  ·  Space / E select  ·  ESC ${layout.back ? 'back' : 'close'}`,
+        // Phones have no keyboard: tell them what a tap outside the panel does.
+        scene.sys.game.device.input.touch
+          ? `Tap outside to ${layout.back ? 'go back' : 'close'}`
+          : `↑↓ / WASD  ·  Space / E select  ·  ESC ${layout.back ? 'back' : 'close'}`,
         {
           ...FONT_SM,
           fontSize: px(10),
