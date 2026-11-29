@@ -2,6 +2,8 @@
 // Pet needs decay is computed from timestamps, so the pet keeps "living"
 // while the game is closed — the Tamagotchi mechanic.
 
+import { PET_FLAP_WIN_REWARDS, petFlapConsolationCoins, type PetFlapDifficulty } from './petFlapRules';
+import { boardReward, type BoardDifficulty, type BoardGame, type Winner as BoardWinner } from './cafeBoardRules';
 import {
   ACCESSORIES,
   ACCESSORY_LIST,
@@ -679,6 +681,30 @@ export class GameStateStore {
       const have = counters[questId] ?? 0;
       if (have < def.itemCount) counters[questId] = have + 1;
     }
+  }
+
+  /** Pet Flap result (energy was paid at the start of the run). A crash still banks a little. */
+  rewardPetFlap(difficulty: PetFlapDifficulty, won: boolean, passed: number): { coins: number; happiness: number } {
+    const reward = won
+      ? PET_FLAP_WIN_REWARDS[difficulty]
+      : { coins: petFlapConsolationCoins(difficulty, passed), happiness: 0 };
+    if (reward.coins > 0 || reward.happiness > 0) {
+      this.data.coins += reward.coins;
+      this.data.pet.happiness = clamp(this.data.pet.happiness + reward.happiness);
+      this.save();
+    }
+    return reward;
+  }
+
+  /** Cafe table result (energy was paid when the game started). */
+  rewardBoardGame(game: BoardGame, difficulty: BoardDifficulty, winner: BoardWinner): { coins: number; happiness: number } {
+    const reward = boardReward(game, difficulty, winner);
+    if (reward.coins > 0 || reward.happiness > 0) {
+      this.data.coins += reward.coins;
+      this.data.pet.happiness = clamp(this.data.pet.happiness + reward.happiness);
+      this.save();
+    }
+    return reward;
   }
 
   rewardSledRun(coins: number, happiness: number) {

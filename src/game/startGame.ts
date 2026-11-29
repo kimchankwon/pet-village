@@ -14,6 +14,8 @@ import { EastParkScene, WestParkScene } from '../scenes/ParkScene';
 import { BumpScene } from '../scenes/BumpScene';
 import { SledRunScene } from '../scenes/SledRunScene';
 import { ExpeditionScene } from '../scenes/ExpeditionScene';
+import { PetFlapScene } from '../scenes/PetFlapScene';
+import { CafeBoardScene } from '../scenes/CafeBoardScene';
 import { State } from '../systems/GameState';
 import { isTextEntryOpen, registerKeyboardCapture, syncKeyboardCapture } from '../systems/textEntry';
 import { BASE_HEIGHT, BASE_WIDTH, designSizeForHost } from './viewport';
@@ -82,6 +84,8 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
       BumpScene,
       SledRunScene,
       ExpeditionScene,
+      PetFlapScene,
+      CafeBoardScene,
     ],
   });
 

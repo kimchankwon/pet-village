@@ -642,7 +642,7 @@ export class ParkScene extends Phaser.Scene {
   }
 }
 
-/** West Green — left of town: Skip Rope booth + the Bump arena. */
+/** West Green — left of town: Skip Rope, the Bump arena, Sled Run and Pet Flap. */
 export class WestParkScene extends ParkScene {
   constructor() {
     super({
@@ -677,6 +677,20 @@ export class WestParkScene extends ParkScene {
           solid: [170, 100, 24],
         },
         {
+          // Lower row, across the path from Bump. It returns you to Bump's
+          // spawn: a new named spawn would need a server-side protocol change.
+          texture: 'flap-booth',
+          label: 'Pet Flap',
+          prompt: 'E / Space / click — Play Pet Flap',
+          sceneKey: 'PetFlap',
+          spawnId: 'bump',
+          tx: 12,
+          ty: 12.2,
+          displayH: 130,
+          radius: 100,
+          solid: [120, 70, 26],
+        },
+        {
           texture: 'sled-hill',
           label: 'Sled Run',
           prompt: 'E / Space / click — Sled Run',
@@ -696,7 +710,7 @@ export class WestParkScene extends ParkScene {
         { tex: 'bush', tx: 8.5, ty: 1.7, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
         { tex: 'bush', tx: 15.5, ty: 1.7, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
         { tex: 'wildflower', tx: 3.2, ty: 5.4, displayH: 48 },
-        { tex: 'wildflower', tx: 11.5, ty: 11.6, displayH: 48 },
+        { tex: 'wildflower', tx: 9.2, ty: 13.6, displayH: 48 },
         { tex: 'bench', tx: 7.5, ty: 10.6, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
         { tex: 'bench', tx: 16.5, ty: 10.6, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
         { tex: 'streetlamp', tx: 10.5, ty: 6.2, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
