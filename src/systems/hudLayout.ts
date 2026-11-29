@@ -19,8 +19,8 @@ export const PROMPT_BOTTOM_OFFSET = 76;
 const PROMPT_GAP = 8;
 /** Landscape joystick inset from the bottom-left corner. */
 const JOYSTICK_PAD = 22;
-/** Compact (touch / portrait) chip row: chip height and inset from the bottom edge. */
-export const CHIP_ROW_H = 40;
+/** Compact (touch / portrait) chip row: chip height (44 = the minimum comfortable tap target in CSS px / pt) and inset from the bottom edge. */
+export const CHIP_ROW_H = 44;
 export const CHIP_ROW_EDGE = 8;
 
 export type Rect = { x: number; y: number; w: number; h: number };
