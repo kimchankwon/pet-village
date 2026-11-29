@@ -12,6 +12,7 @@ import {
   type PetSpecies,
 } from '../systems/pets';
 import { bindSceneResize } from '../systems/sceneResize';
+import { keyboardLift, softKeyboardInset } from '../systems/chat';
 import { validatePetName } from '../systems/profileNameRules';
 import { adoptLayout, type AdoptPlan, type RowPlan } from '../systems/adoptLayout';
 import { isPortraitDesign, uiScaleFor } from '../game/viewport';
@@ -39,6 +40,9 @@ export class AdoptScene extends Phaser.Scene {
   private nameInput!: HTMLInputElement;
   private errorText!: Phaser.GameObjects.Text;
   private plan!: AdoptPlan;
+  private startButton!: Phaser.GameObjects.Text;
+  /** CSS px the game is slid up by while the keyboard covers the name field. */
+  private lift = 0;
 
   constructor() {
     super('Adopt');
@@ -100,6 +104,9 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.value = data?.name ?? '';
     this.nameInput.autocomplete = 'off';
     this.nameInput.spellcheck = false;
+    // iOS would "fix" a pet's name into a dictionary word.
+    this.nameInput.setAttribute('autocorrect', 'off');
+    this.nameInput.setAttribute('autocapitalize', 'words');
     Object.assign(this.nameInput.style, {
       position: 'absolute',
       width: '220px',
@@ -144,6 +151,20 @@ export class AdoptScene extends Phaser.Scene {
     start.on('pointerover', () => start.setColor('#a8e6cf'));
     start.on('pointerout', () => start.setColor('#7ed6a8'));
     start.on('pointerdown', () => this.confirm());
+    this.startButton = start;
+
+    // iOS slides its keyboard over the page without resizing it, and the app's
+    // WebView can't scroll, so the field and Start vanished under it. Slide the
+    // game up while the keyboard is open instead.
+    const viewport = window.visualViewport;
+    this.nameInput.addEventListener('focus', this.liftForKeyboard);
+    this.nameInput.addEventListener('blur', this.liftForKeyboard);
+    viewport?.addEventListener('resize', this.liftForKeyboard);
+    viewport?.addEventListener('scroll', this.liftForKeyboard);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      viewport?.removeEventListener('resize', this.liftForKeyboard);
+      viewport?.removeEventListener('scroll', this.liftForKeyboard);
+    });
 
     this.nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') this.confirm();
@@ -210,6 +231,29 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.style.top = `${top}px`;
   };
 
+  private liftForKeyboard = () => {
+    const host = this.game.canvas.parentElement;
+    if (!host || !this.startButton) return;
+    let next = 0;
+    if (document.activeElement === this.nameInput) {
+      const canvasRect = this.game.canvas.getBoundingClientRect();
+      const scaleY = canvasRect.height / this.scale.height;
+      // Undo the current slide so the maths starts from the resting layout.
+      const startBottom = canvasRect.top + this.lift + this.startButton.getBounds().bottom * scaleY;
+      next = keyboardLift(startBottom, softKeyboardInset(window.visualViewport, window.innerHeight), window.innerHeight);
+    }
+    this.setLift(next);
+  };
+
+  private setLift(px: number) {
+    if (px === this.lift) return;
+    this.lift = px;
+    const host = this.game.canvas.parentElement;
+    if (host) host.style.transform = px ? `translateY(${-px}px)` : '';
+    // Phaser maps touches through the canvas's cached bounds.
+    this.scale.updateBounds();
+  }
+
   private selectSpecies(species: PetSpecies) {
     this.selected = species;
     for (const def of PET_SPECIES_LIST) {
@@ -263,6 +307,7 @@ export class AdoptScene extends Phaser.Scene {
   }
 
   private teardownDom() {
+    this.setLift(0);
     this.nameInput?.remove();
   }
 }

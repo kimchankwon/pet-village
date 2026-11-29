@@ -11,6 +11,7 @@ import {
   clipChatDraft,
   composerBottomOffset,
   isNewChat,
+  keyboardLift,
   softKeyboardInset,
   CHAT_COMPOSER_BOTTOM_PAD,
   CHAT_BUBBLE_FADE_MS,
@@ -118,4 +119,11 @@ test('the client waits longer than the server between messages', () => {
   // seen their own bubble — so the client must never send on the exact boundary.
   assert.ok(CHAT_SEND_INTERVAL_MS > CHAT_COOLDOWN_MS);
   assert.ok(CHAT_BUBBLE_MIN_MS > CHAT_SEND_INTERVAL_MS);
+});
+
+test('keyboardLift slides just enough to clear the keyboard, and no further', () => {
+  assert.equal(keyboardLift(700, 0, 800), 0, 'no keyboard, no slide');
+  assert.equal(keyboardLift(400, 300, 800), 0, 'already above the keyboard');
+  assert.equal(keyboardLift(700, 300, 800), 212, 'bottom 700 + 12 margin must reach 500');
+  assert.equal(keyboardLift(790, 300, 800), 300, 'never more than the keyboard is tall');
 });
