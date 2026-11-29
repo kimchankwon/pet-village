@@ -6,6 +6,11 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.7] - 2026-11-29
+
+### Fixed
+- **iOS app: going back from the email sign-in form no longer asks "Save Password?".** iOS offered to save whatever was typed in the password box even though nobody had signed in. *(Needs a new app build.)*
+
 ## [1.41.6] - 2026-11-29
 
 ### Changed
