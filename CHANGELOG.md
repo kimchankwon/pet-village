@@ -6,6 +6,11 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.3] - 2026-11-29
+
+### Fixed
+- **Phones no longer see keyboard shortcuts in the Moves, Quests, Inventory and chat hints.** They said "N ·", "Q opens the quest log", "I opens your items" and "Enter send · Esc"; on a phone they now say what a tap or Return does.
+
 ## [1.41.2] - 2026-11-29
 
 ### Fixed
