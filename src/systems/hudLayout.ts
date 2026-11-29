@@ -73,6 +73,20 @@ export function joystickCenter(camW: number, camH: number, k = 1): { cx: number;
   return { cx: pad + r, cy: camH - chipBandHeight(camW, camH, k) - pad - r };
 }
 
+/** Joystick touches reach a little past the ring, so a thumb need not be exact. */
+export const JOYSTICK_CAPTURE = 1.4;
+
+/**
+ * Whether a touch at (x, y) camera px belongs to the joystick: inside its
+ * capture ring, and never in the portrait chip row below it, whose buttons
+ * own those touches.
+ */
+export function joystickCaptures(x: number, y: number, camW: number, camH: number, k = 1): boolean {
+  if (y >= camH - chipBandHeight(camW, camH, k)) return false;
+  const { cx, cy } = joystickCenter(camW, camH, k);
+  return Math.hypot(x - cx, y - cy) <= JOYSTICK_RADIUS * k * JOYSTICK_CAPTURE;
+}
+
 /** HUD panel, joystick (touch) and the portrait chip band: what prompts and the chat line must clear. */
 export function hudObstacles(camW: number, camH: number, touch: boolean, k = 1): Rect[] {
   const rects: Rect[] = [hudPanel(camW, camH, touch, k)];

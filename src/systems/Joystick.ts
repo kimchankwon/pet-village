@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { markAsUi } from './cameraZoom';
-import { JOYSTICK_RADIUS, joystickCenter, sceneUiScale } from './hudLayout';
+import { JOYSTICK_RADIUS, joystickCaptures, joystickCenter, sceneUiScale } from './hudLayout';
 
 /**
  * Fixed on-screen joystick for touch play. Captures its own pointer, so a
@@ -23,7 +23,10 @@ export class Joystick {
   // dead zone (and in the house it overlaps valid floor cells).
   private enabled: boolean;
 
+  private scene: Phaser.Scene;
+
   constructor(scene: Phaser.Scene) {
+    this.scene = scene;
     const cam = scene.cameras.main;
     const k = sceneUiScale(scene.scale);
     this.radius = JOYSTICK_RADIUS * k;
@@ -66,7 +69,7 @@ export class Joystick {
       // Claim touches only — mouse clicks (even on touch laptops) pass
       // through to normal click-to-walk / interact handling.
       if (!p.wasTouch) return;
-      if (Phaser.Math.Distance.Between(p.x, p.y, this.cx, this.cy) <= this.radius * 1.4) {
+      if (this.captures(p)) {
         this.pointerId = p.id;
         this.track(p);
       }
@@ -93,7 +96,12 @@ export class Joystick {
   owns(p: Phaser.Input.Pointer): boolean {
     if (p.id === this.pointerId) return true;
     if (!this.enabled || !p.wasTouch) return false;
-    return Phaser.Math.Distance.Between(p.x, p.y, this.cx, this.cy) <= this.radius * 1.4;
+    return this.captures(p);
+  }
+
+  private captures(p: Phaser.Input.Pointer): boolean {
+    const cam = this.scene.cameras.main;
+    return joystickCaptures(p.x, p.y, cam.width, cam.height, sceneUiScale(this.scene.scale));
   }
 
   private track(p: Phaser.Input.Pointer) {

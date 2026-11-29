@@ -10,6 +10,7 @@ import {
   chipBandHeight,
   hudObstacles,
   hudPanel,
+  joystickCaptures,
   joystickCenter,
   promptCenterY,
   sceneUiScale,
@@ -123,4 +124,19 @@ test('short touch landscape puts the HUD beside the joystick instead of off the 
   const tall = hudPanel(750, 600, true, 1);
   assert.equal(tall.x, 10);
   assert.ok(tall.y + tall.h <= joystickCenter(750, 600, 1).cy - 54);
+});
+
+test('touches in the portrait chip row never go to the joystick', () => {
+  const { camW, camH, k } = host(390, 844);
+  const { cx, cy } = joystickCenter(camW, camH, k);
+  const bandTop = camH - chipBandHeight(camW, camH, k);
+  assert.ok(joystickCaptures(cx, cy, camW, camH, k), 'centre is captured');
+  // Straight down from the centre, still inside the 1.4x ring but in the chip row.
+  const inBand = bandTop + 2 * k;
+  assert.ok(Math.hypot(0, inBand - cy) <= JOYSTICK_RADIUS * k * 1.4, 'the ring does reach the chip row');
+  assert.equal(joystickCaptures(cx, inBand, camW, camH, k), false);
+  assert.ok(joystickCaptures(cx, bandTop - 1, camW, camH, k), 'just above the row is still the joystick');
+  // Landscape has no chip band under the joystick.
+  const stick = joystickCenter(750, 600);
+  assert.ok(joystickCaptures(stick.cx, stick.cy + 54 * 1.3, 750, 600));
 });

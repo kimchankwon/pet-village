@@ -161,10 +161,16 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.addEventListener('blur', this.liftForKeyboard);
     viewport?.addEventListener('resize', this.liftForKeyboard);
     viewport?.addEventListener('scroll', this.liftForKeyboard);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    // game.destroy() (guest -> sign in) skips SHUTDOWN, so clean up on either.
+    let unbound = false;
+    const unbindViewport = () => {
+      if (unbound) return;
+      unbound = true;
       viewport?.removeEventListener('resize', this.liftForKeyboard);
       viewport?.removeEventListener('scroll', this.liftForKeyboard);
-    });
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unbindViewport);
+    this.events.once(Phaser.Scenes.Events.DESTROY, unbindViewport);
 
     this.nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') this.confirm();
@@ -250,8 +256,8 @@ export class AdoptScene extends Phaser.Scene {
     this.lift = px;
     const host = this.game.canvas.parentElement;
     if (host) host.style.transform = px ? `translateY(${-px}px)` : '';
-    // Phaser maps touches through the canvas's cached bounds.
-    this.scale.updateBounds();
+    // Phaser maps touches through the canvas's cached bounds (gone mid-destroy).
+    this.scale?.updateBounds();
   }
 
   private selectSpecies(species: PetSpecies) {
