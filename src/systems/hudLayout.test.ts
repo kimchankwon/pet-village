@@ -61,6 +61,22 @@ for (const [w, h] of [[390, 844], [390, 780], [360, 740], [320, 568]] as const) 
     }
     assert.ok(!overlaps(hud!, stick!), 'HUD and joystick do not overlap');
   });
+
+  test(`phone ${w}x${h}: the joystick sits in the bottom-left corner, just above the chip row`, () => {
+    const { camW, camH, k } = host(w, h);
+    const css = (n: number) => (n * w) / camW;
+    const [, stick, band] = hudObstacles(camW, camH, true, k);
+    assert.ok(css(stick!.x) <= 12, `left edge at ${css(stick!.x)} CSS px`);
+    assert.ok(band!.y - (stick!.y + stick!.h) <= 12 * k, 'bottom edge hugs the chip row');
+    const hud = hudPanel(camW, camH, true, k);
+    // Wide enough phones keep the HUD on the same row, to the joystick's right.
+    if (w >= 360) {
+      assert.ok(hud.x >= stick!.x + stick!.w, 'HUD is right of the joystick');
+      assert.ok(Math.abs(hud.y + hud.h - (stick!.y + stick!.h)) < 1e-6, 'HUD and joystick share a bottom edge');
+    } else {
+      assert.ok(hud.y + hud.h <= stick!.y, 'narrow phone: HUD stacks above the joystick');
+    }
+  });
 }
 
 for (const [label, camW, camH, touch, k] of [
