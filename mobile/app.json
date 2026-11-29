@@ -15,7 +15,8 @@
       "bundleIdentifier": "com.kimchankwon.petvillage",
       "supportsTablet": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleName": "Pet Village"
       }
     },
     "android": {
