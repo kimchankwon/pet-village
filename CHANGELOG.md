@@ -6,6 +6,26 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.4] - 2026-11-29
+
+### Changed
+- **iOS app: three ways in, one button each.** The first screen is "Continue with Google", "Continue with email" and "Play as guest", all on one screen on an iPhone SE. The email and password fields open when you ask for them. *(Needs a new app build.)*
+- **iOS app: sign-in errors say what to do next.** "Sign-in failed. Try again." is now "That didn't work. Check your email and password, then try again." *(Needs a new app build.)*
+- **iOS app: the menu is a bottom sheet.** It slides up from the bottom, with "Back to game" lowest and every button in reach of a thumb. It stays still when Reduce Motion is on. *(Needs a new app build.)*
+- **iOS app: shorter, plainer menu.** "Guest. Saved on this phone only." or "Saved to your account." replaces the two-sentence note; "Change penguin colour"; "Keep Mochi" or "Change pet" when you ask to change pets; a tick on your current penguin colour. *(Needs a new app build.)*
+- **iOS app: no coins in the top bar until you have a pet.** *(Needs a new app build.)*
+- **Phones: the "you can do this here" line is a button.** Walk up to a door, a villager or a game booth and a green bar says what you can do ("Enter house", "Talk to Bongbongee", "Play Bump"). Tap it. It used to say "Tap — Enter house" and do nothing when tapped.
+- **In the app, the pet panel is the three bars only.** The bar at the top of the screen already shows your pet's name and coins, so the panel is shorter and covers less of the village.
+- **The pet panel and the bottom buttons are solid.** Bushes, signs and villagers no longer show through the words, and the buttons keep their shape over the dark edge of a small room.
+- **The bottom buttons say "Inventory", not "Inv".**
+- **Phone menus are easier to read.** "Tap outside to close" is larger, and a long menu row wraps before it shrinks.
+- **Rooms show their name only on phones.** "Your House", "Daniel's Shop", "Cafe Cinnamon": the buttons say the rest.
+- **The chat line is full size on phones.** It was drawn at about 8 pt; it now matches the rest of the game's text, and its hint has a backing so it reads over the snow.
+- **Clearer words:** "Play Skip Rope", "Play Sled Run", "Start an Expedition", "Go fishing · 5 bait", "Talk to Cinna", "Pet clothes · sold at Cafe Cinnamon", "No quests yet. Talk to Bongbongee in Town."
+
+### Fixed
+- **iOS app: the "PET VILLAGE" title no longer slides under the Dynamic Island** when the keyboard opens on the sign-in screen. *(Needs a new app build.)*
+
 ## [1.41.3] - 2026-11-29
 
 ### Fixed
