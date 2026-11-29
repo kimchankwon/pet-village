@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
@@ -306,11 +306,11 @@ export class PetFlapScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const retry = this.add
-      .text(cx - 118 * s, cy + 62 * s, `[ ${retryLabel} ]`, { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx - 118 * s, cy + 62 * s, retryLabel, { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(retry, this.k);
+    cardButton(retry, this.k, 'go');
     retry.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.PetFlap)) {
         toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.PetFlap), '#ffb3d1');
@@ -319,11 +319,11 @@ export class PetFlapScene extends Phaser.Scene {
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 128 * s, cy + 62 * s, '[ Back outside ]', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx + 128 * s, cy + 62 * s, 'Back outside', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
     leave.on('pointerdown', () => this.leave());
     markAsUi(this, panel, heading, detail, retry, leave);
   }

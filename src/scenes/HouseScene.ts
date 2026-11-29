@@ -149,7 +149,7 @@ export class HouseScene extends Phaser.Scene {
     // Clickable Decorate button (scaled with the HUD on phones).
     const uiK = sceneUiScale(this.scale);
     const decorateBtn = this.add
-      .text(this.cameras.main.width - 10, 10, '[ Decorate ]', {
+      .text(this.cameras.main.width - 10, 10, 'Decorate', {
         fontFamily: 'monospace',
         fontSize: `${Math.round(18 * uiK)}px`,
         color: '#a8e6cf',

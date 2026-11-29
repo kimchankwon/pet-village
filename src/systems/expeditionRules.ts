@@ -248,7 +248,7 @@ export const MAELLE_STANCE_EFFECTS: Record<
 const GUSTAVE: BossDef = {
   id: 'gustave',
   name: 'Gustave',
-  blurb: 'Engineer with a charged mechanical arm — read the pips.',
+  blurb: 'Engineer with a charged mechanical arm. Read the pips.',
   baseHp: 260,
   signature: 'charge',
   phases: [
@@ -335,7 +335,7 @@ const GUSTAVE: BossDef = {
 const MAELLE: BossDef = {
   id: 'maelle',
   name: 'Maelle',
-  blurb: 'Fencer who swaps stances — punish Offensive, bank on Defensive.',
+  blurb: 'Fencer who swaps stances. Punish Offensive, bank on Defensive.',
   baseHp: 340,
   signature: 'stance',
   phases: [
@@ -419,7 +419,7 @@ const MAELLE: BossDef = {
 const RENOIR: BossDef = {
   id: 'renoir',
   name: 'Renoir',
-  blurb: 'The canvas paints and erases — full parries stop his heal.',
+  blurb: 'The canvas paints and erases. Full parries stop his heal.',
   baseHp: 460,
   signature: 'canvas',
   phases: [

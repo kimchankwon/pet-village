@@ -144,7 +144,7 @@ export class SledRunScene extends Phaser.Scene {
       this.statusText.setText('Connecting to the mountain…');
       void this.connect(epoch);
     } else {
-      this.startSolo('Solo practice • multiplayer unavailable');
+      this.startSolo('Solo run');
     }
   }
 
@@ -199,7 +199,7 @@ export class SledRunScene extends Phaser.Scene {
             this.disconnected = true;
             this.refreshUi();
           } else {
-            this.startSolo('Solo practice • multiplayer disconnected');
+            this.startSolo('Connection lost. Solo run.');
           }
         }
       });
@@ -210,12 +210,12 @@ export class SledRunScene extends Phaser.Scene {
         ? Number((error as { code?: unknown }).code)
         : undefined;
       const reason = code === 426
-        ? 'Update required for multiplayer • solo practice'
+        ? 'Update the game to race others. Solo run.'
         : code === 409
-          ? 'Already racing in another tab • solo practice'
+          ? 'You are already racing somewhere else. Solo run.'
           : code === 403
-            ? 'Online races are busy • solo practice'
-            : 'Connection unavailable • solo practice';
+            ? 'Online races are full. Solo run.'
+            : "Can't reach the mountain. Solo run.";
       this.startSolo(reason);
     }
   }
@@ -558,7 +558,10 @@ export class SledRunScene extends Phaser.Scene {
     // Sitting a run out: bailTooTired owns the screen until the park comes back.
     if (this.tooTired) return;
     const leader = snapshot.leader === snapshot.localSessionId;
-    this.queueText.setText(`${snapshot.racers.length}/${SLED_MAX_PLAYERS} RACERS\n${leader ? '★ You are leader' : 'Waiting for leader'}`);
+    // A solo run has no queue: "1/4 racers, you are leader" beside "solo" read like a fault.
+    this.queueText
+      .setVisible(!this.solo)
+      .setText(`${snapshot.racers.length}/${SLED_MAX_PLAYERS} racers\n${leader ? '★ You start the race' : 'Waiting for the leader'}`);
     const local = snapshot.racers.find((racer) => racer.sessionId === snapshot.localSessionId);
     const config = sledDifficultyConfig(snapshot.difficulty);
     // Read from our own sled: the snapshot's copy of it is a round trip behind, so
@@ -581,10 +584,10 @@ export class SledRunScene extends Phaser.Scene {
       button.setVisible(snapshot.phase === 'lobby' && !this.disconnected).setAlpha(active ? 1 : 0.55);
     });
     if (this.disconnected) {
-      this.statusText.setText('Connection lost • this run ended • return to Park');
+      this.statusText.setText('Connection lost. This run is over.');
     } else if (snapshot.phase === 'lobby') {
       const ready = leader
-        ? 'Choose a difficulty • start when everyone is ready'
+        ? 'Pick a difficulty. Start when everyone is ready.'
         : 'Waiting at the top for the leader to start…';
       // The cost rides on its own line, so a solo-practice note can't hide it.
       this.statusText.setText(
