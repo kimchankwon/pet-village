@@ -7,6 +7,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Keyboard,
   Platform,
   Pressable,
   ScrollView,
@@ -82,6 +83,17 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"google" | "password" | null>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const passwordFocused = useRef(false);
+
+  // The ScrollView only scrolls the focused field into view; while typing the
+  // password, scroll on to the end so Sign in clears the keyboard too.
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      if (passwordFocused.current) scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   if (isAuthenticated) return <Redirect href="/play" />;
 
@@ -106,6 +118,7 @@ export default function SignIn() {
           focused field into view; a KeyboardAvoidingView around it left the
           password field and Sign in under the keyboard. */}
       <ScrollView
+        ref={scrollRef}
         automaticallyAdjustKeyboardInsets
         keyboardDismissMode="interactive"
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
@@ -150,6 +163,13 @@ export default function SignIn() {
           />
           <TextInput
             ref={passwordRef}
+            onFocus={() => {
+              passwordFocused.current = true;
+              if (Keyboard.isVisible()) scrollRef.current?.scrollToEnd({ animated: true });
+            }}
+            onBlur={() => {
+              passwordFocused.current = false;
+            }}
             style={styles.input}
             value={password}
             onChangeText={setPassword}
