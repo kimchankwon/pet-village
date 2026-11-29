@@ -75,7 +75,14 @@ async function openGame(browser, save) {
     };
   }, save);
   await page.goto(`${base}?embed=native`, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game?.isBooted, null, { timeout: 60_000 });
+  // Wait for Boot to finish loading and hand over (Adopt or Town). Jumping to
+  // another scene while Boot is still loading makes that scene draw fallback
+  // textures that Boot's loader then collides with, which a player can't do.
+  await page.waitForFunction(
+    () => window.__game?.isBooted && (window.__game.scene.isActive('Adopt') || window.__game.scene.isActive('Town')),
+    null,
+    { timeout: 60_000 },
+  );
   return { context, page, problems };
 }
 
