@@ -111,7 +111,13 @@ const output = (values) => {
   for (const [key, value] of Object.entries(values)) console.log(`${key}=${value}`);
 };
 
-const subjectOf = (sha) => git("log", "-1", "--format=%s", sha).trim();
+// GitHub's merge commits read "Merge pull request #N from owner/branch", with
+// the PR's title as the first line of the body; use "<title> (#N)" for those.
+const subjectOf = (sha) => {
+  const [subject, , title] = git("log", "-1", "--format=%s%n%n%b", sha).split("\n");
+  const merge = /^Merge pull request #(\d+) from /.exec(subject.trim());
+  return merge && title?.trim() ? `${title.trim()} (#${merge[1]})` : subject.trim();
+};
 
 const release = (date) => {
   const fragments = fragmentFiles().map((file) => ({ file, ...parseFragment(readFileSync(file, "utf8"), file) }));

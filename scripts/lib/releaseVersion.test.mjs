@@ -183,3 +183,17 @@ test('two merges waiting for a number share one release', () => {
     s.done();
   }
 });
+
+test('a merge commit without a note is listed by its pull request title', () => {
+  const s = sandbox();
+  try {
+    s.write('src.txt', 'x');
+    s.git('add', '-A');
+    s.git('commit', '--quiet', '-m', 'Merge pull request #154 from kimchankwon/fix/pet', '-m', 'fix: keep the pet on screen');
+    const out = s.release();
+    assert.equal(out.version, '1.41.1');
+    assert.ok(s.read('CHANGELOG.md').includes('### Changed\n- fix: keep the pet on screen (#154)'));
+  } finally {
+    s.done();
+  }
+});
