@@ -137,7 +137,7 @@ export default function Play() {
           <View style={styles.overlay}>
             <Panel style={styles.errorPanel}>
               <Text style={styles.errorTitle}>Can&apos;t reach the village</Text>
-              <Text style={styles.errorBody}>Check your connection and try again. Your pet is safe.</Text>
+              <Text style={styles.errorBody}>Your pet is safe. Check your connection, then try again.</Text>
               <PixelButton
                 label="Try again"
                 tone="primary"
@@ -174,8 +174,9 @@ const TopBar = memo(function TopBar({ left, right, onMenu }: { left: number; rig
       <Text style={styles.title} numberOfLines={1}>
         {profile?.petName ? profile.petName : "Pet Village"}
       </Text>
-      {profile ? (
-        <View style={styles.coins} accessibilityLabel={`${profile.coins} coins`}>
+      {/* No pet yet (the adoption screen): coins mean nothing until there is one. */}
+      {profile?.petName ? (
+        <View style={styles.coins} accessible accessibilityLabel={`${profile.coins} coins`}>
           <View style={styles.coinIcon} />
           <Text style={styles.coinText}>{profile.coins}</Text>
         </View>
@@ -187,7 +188,8 @@ const TopBar = memo(function TopBar({ left, right, onMenu }: { left: number; rig
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
   bar: { height: 48, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.night, borderBottomWidth: 2, borderColor: colors.line },
-  menuChip: { backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.mintSoft, paddingHorizontal: 12, paddingVertical: 6 },
+  // 36 tall in a 48 bar; hitSlop takes the tap target past 44 each way.
+  menuChip: { minHeight: 36, justifyContent: "center", backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.mintSoft, paddingHorizontal: 14 },
   menuChipPressed: { transform: [{ translateY: 1 }], opacity: 0.85 },
   menuChipText: { fontFamily: fonts.pixel, fontSize: 11, color: colors.mintDeep },
   title: { flex: 1, fontFamily: fonts.pixel, fontSize: 11, color: colors.mint },

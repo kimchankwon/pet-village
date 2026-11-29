@@ -3,17 +3,47 @@ import { useConvexAuth } from "convex/react";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PENGUIN_COLOUR_LIST } from "../../../src/embed/penguinColours";
-import { Panel } from "@/components/ui/panel";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { renameInGame, sendToGame, useGameProfile } from "@/lib/game-session";
 import { haptic, hapticSelect } from "@/lib/haptics";
 import { visibleMenuView, type MenuView } from "@/lib/menu-view";
 import { setPlayMode, usePlayMode } from "@/lib/play-mode";
 import { colors, fonts } from "@/theme";
+
+/** The sheet rises a little as the scrim fades in; still when Reduce Motion is on. */
+function useRise() {
+  const [value] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (cancelled) return;
+        if (reduce) value.setValue(1);
+        else Animated.timing(value, { toValue: 1, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== "web" }).start();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [value]);
+  return value;
+}
 
 export default function Menu() {
   const insets = useSafeAreaInsets();
@@ -24,6 +54,7 @@ export default function Menu() {
   const [chosenView, setView] = useState<MenuView>("root");
   const view = visibleMenuView(chosenView, profile !== null);
   const guest = !isAuthenticated && mode === "guest";
+  const rise = useRise();
 
   useEffect(() => {
     sendToGame({ type: "menu", open: true });
@@ -39,34 +70,40 @@ export default function Menu() {
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/play"));
   const back = () => (view === "root" ? close() : setView("root"));
+  const petName = profile?.petName || "your pet";
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={styles.root}>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel="Close menu" />
-      <ScrollView
-        contentContainerStyle={[styles.center, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
-        keyboardShouldPersistTaps="handled"
-        pointerEvents="box-none"
-      >
-        <Panel style={styles.card}>
-          {view === "root" ? (
-            <>
-              <Text style={styles.title} accessibilityRole="header">
-                Menu
-              </Text>
-              <Text style={styles.body}>
-                {profile?.petName || "Your pet"} keeps living while you&apos;re away.{" "}
-                {guest ? "Your village is saved on this phone." : "Your village is synced to the cloud."}
-              </Text>
-              <View style={styles.list}>
-                <PixelButton label="Back to game" tone="primary" onPress={close} />
+      {/* A bottom sheet: every button within reach of a thumb, and the
+          keyboard pushes the whole sheet up instead of covering its fields. */}
+      <KeyboardAvoidingView style={styles.dock} behavior={Platform.OS === "ios" ? "padding" : undefined} pointerEvents="box-none">
+        <Animated.View
+          style={[
+            styles.sheet,
+            { marginLeft: insets.left, marginRight: insets.right, marginTop: insets.top + 12 },
+            { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] },
+          ]}
+        >
+          <View style={styles.grabber} />
+          <ScrollView
+            contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+          >
+            {view === "root" ? (
+              <>
+                <Text style={styles.title} accessibilityRole="header">
+                  Menu
+                </Text>
+                <Text style={styles.body}>
+                  {!profile ? "Still loading your village…" : guest ? "Guest. Saved on this phone only." : "Saved to your account."}
+                </Text>
                 {!guest ? <PixelButton label="Change names" disabled={!profile} onPress={() => setView("names")} /> : null}
-                <PixelButton label="Penguin colour" disabled={!profile} onPress={() => setView("colour")} />
+                <PixelButton label="Change penguin colour" disabled={!profile} onPress={() => setView("colour")} />
                 <PixelButton label="Change pet" disabled={!profile} onPress={() => setView("pet")} />
-                {!profile ? <Text style={styles.body}>Your village is still loading.</Text> : null}
                 <PixelButton
-                  label={guest ? "Sign in to sync" : "Sign out"}
-                  tone="danger"
+                  label={guest ? "Sign in" : "Sign out"}
                   onPress={() => {
                     void (async () => {
                       sendToGame({ type: "background" });
@@ -76,56 +113,56 @@ export default function Menu() {
                     })();
                   }}
                 />
-              </View>
-              <Text style={styles.version}>v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
-            </>
-          ) : null}
+                <PixelButton label="Back to game" tone="primary" onPress={close} />
+                <Text style={styles.version}>Pet Village {Constants.expoConfig?.version ?? "1.0.0"}</Text>
+              </>
+            ) : null}
 
-          {view === "colour" ? (
-            <>
-              <Text style={styles.title} accessibilityRole="header">
-                Penguin colour
-              </Text>
-              <View style={styles.swatches}>
-                {PENGUIN_COLOUR_LIST.map((colour) => {
-                  const current = colour.id === (profile?.penguinColor ?? "blue");
-                  return (
-                    <Pressable
-                      key={colour.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={colour.label}
-                      accessibilityState={{ selected: current }}
-                      onPress={() => {
-                        hapticSelect();
-                        sendToGame({ type: "penguinColor", id: colour.id });
-                        close();
-                      }}
-                      style={({ pressed }) => [
-                        styles.swatch,
-                        { backgroundColor: colour.base },
-                        current && styles.swatchCurrent,
-                        pressed && styles.swatchPressed,
-                      ]}
-                    />
-                  );
-                })}
-              </View>
-              <PixelButton label="Back" onPress={back} />
-            </>
-          ) : null}
-
-          {view === "names" ? <NamesForm initialDisplayName={profile?.displayName ?? ""} initialPetName={profile?.petName ?? ""} onDone={close} onBack={back} /> : null}
-
-          {view === "pet" ? (
-            <>
-              <Text style={styles.title} accessibilityRole="header">
-                Change pet?
-              </Text>
-              <Text style={styles.body}>
-                You&apos;ll pick a new pet and name. Your coins, house, inventory, scores, and clothes stay.
-              </Text>
-              <View style={styles.list}>
+            {view === "colour" ? (
+              <>
+                <Text style={styles.title} accessibilityRole="header">
+                  Penguin colour
+                </Text>
+                <View style={styles.swatches}>
+                  {PENGUIN_COLOUR_LIST.map((colour) => {
+                    const current = colour.id === (profile?.penguinColor ?? "blue");
+                    return (
+                      <Pressable
+                        key={colour.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={colour.label}
+                        accessibilityState={{ selected: current }}
+                        onPress={() => {
+                          hapticSelect();
+                          sendToGame({ type: "penguinColor", id: colour.id });
+                          close();
+                        }}
+                        style={({ pressed }) => [
+                          styles.swatch,
+                          { backgroundColor: colour.base },
+                          current && styles.swatchCurrent,
+                          pressed && styles.swatchPressed,
+                        ]}
+                      >
+                        {current ? <Text style={styles.swatchTick}>✓</Text> : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
                 <PixelButton label="Back" onPress={back} />
+              </>
+            ) : null}
+
+            {view === "names" ? (
+              <NamesForm initialDisplayName={profile?.displayName ?? ""} initialPetName={profile?.petName ?? ""} onDone={close} onBack={back} />
+            ) : null}
+
+            {view === "pet" ? (
+              <>
+                <Text style={styles.title} accessibilityRole="header">
+                  Change pet?
+                </Text>
+                <Text style={styles.body}>You&apos;ll choose a new pet and name it. Your coins, house, items and clothes stay.</Text>
                 <PixelButton
                   label="Change pet"
                   tone="danger"
@@ -135,12 +172,13 @@ export default function Menu() {
                     close();
                   }}
                 />
-              </View>
-            </>
-          ) : null}
-        </Panel>
-      </ScrollView>
-    </KeyboardAvoidingView>
+                <PixelButton label={`Keep ${petName}`} tone="primary" onPress={back} />
+              </>
+            ) : null}
+          </ScrollView>
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -173,7 +211,7 @@ function NamesForm({
       haptic("success");
       onDone();
     } catch (cause) {
-      if (active.current) setError(cause instanceof Error ? cause.message : "Could not save names");
+      if (active.current) setError(cause instanceof Error ? cause.message : "Couldn't save. Try again.");
     } finally {
       if (active.current) setSaving(false);
     }
@@ -184,7 +222,7 @@ function NamesForm({
       <Text style={styles.title} accessibilityRole="header">
         Change names
       </Text>
-      <Text style={styles.label}>Your player name</Text>
+      <Text style={styles.label}>Your name</Text>
       <TextInput
         style={styles.input}
         value={displayName}
@@ -193,9 +231,9 @@ function NamesForm({
         autoFocus
         autoCorrect={false}
         returnKeyType="next"
-        accessibilityLabel="Your player name"
+        accessibilityLabel="Your name"
       />
-      <Text style={styles.label}>Your pet&apos;s name</Text>
+      <Text style={styles.label}>Pet&apos;s name</Text>
       <TextInput
         style={styles.input}
         value={petName}
@@ -204,33 +242,43 @@ function NamesForm({
         autoCorrect={false}
         returnKeyType="done"
         onSubmitEditing={() => void save()}
-        accessibilityLabel="Your pet's name"
+        accessibilityLabel="Pet's name"
       />
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
-      <View style={styles.list}>
-        <PixelButton label="Back" onPress={onBack} />
-        <PixelButton label={saving ? "Saving…" : "Save names"} tone="primary" busy={saving} onPress={() => void save()} />
-      </View>
+      <PixelButton label="Back" disabled={saving} onPress={onBack} />
+      <PixelButton label={saving ? "Saving…" : "Save"} tone="primary" busy={saving} onPress={() => void save()} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.scrim },
-  center: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
-  card: { width: "100%", maxWidth: 400 },
+  dock: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
+  sheet: {
+    width: "100%",
+    maxWidth: 480,
+    flexShrink: 1,
+    backgroundColor: colors.panelRaised,
+    borderTopWidth: 3,
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderColor: colors.rose,
+  },
+  grabber: { alignSelf: "center", width: 44, height: 4, marginTop: 10, backgroundColor: colors.lineSoft },
+  content: { paddingHorizontal: 20, paddingTop: 12, gap: 12 },
   title: { fontFamily: fonts.pixel, fontSize: 14, color: colors.rose, textAlign: "center", lineHeight: 22 },
-  body: { fontFamily: fonts.body, fontSize: 22, color: colors.muted, textAlign: "center" },
-  list: { gap: 10 },
-  version: { fontFamily: fonts.body, fontSize: 20, color: colors.muted, textAlign: "center" },
+  body: { fontFamily: fonts.body, fontSize: 22, lineHeight: 24, color: colors.muted, textAlign: "center" },
+  version: { fontFamily: fonts.body, fontSize: 18, color: colors.muted, textAlign: "center" },
   swatches: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center", paddingVertical: 4 },
-  swatch: { width: 52, height: 52, borderWidth: 3, borderColor: "#05080d" },
+  swatch: { width: 52, height: 52, borderWidth: 3, borderColor: "#05080d", alignItems: "center", justifyContent: "center" },
   swatchCurrent: { borderColor: colors.coin, transform: [{ scale: 1.08 }] },
   swatchPressed: { opacity: 0.8 },
+  // Colour alone doesn't say "this one": the tick does, on every swatch.
+  swatchTick: { fontSize: 24, fontWeight: "900", color: "#ffffff", textShadowColor: "#05080d", textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0 },
   label: { fontFamily: fonts.body, fontSize: 21, color: colors.text },
   input: {
     minHeight: 50,
@@ -242,5 +290,5 @@ const styles = StyleSheet.create({
     fontSize: 24,
     paddingHorizontal: 12,
   },
-  error: { fontFamily: fonts.body, fontSize: 21, color: colors.danger },
+  error: { fontFamily: fonts.body, fontSize: 21, lineHeight: 23, color: colors.danger },
 });
