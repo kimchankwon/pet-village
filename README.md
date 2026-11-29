@@ -103,6 +103,7 @@ MINITEEN residents roam Town, Shore, West Green, and East Green. Their scene ass
 - `public/assets/pet/mametchi/` · `kuchipatchi/` · `mimitchi/` · `puffle-*`. Tamagotchi iD and Club Penguin-style Puffle sprites.
 - `public/assets/npc/`. Wandering town NPCs: Cinnamoroll (Sanrio-inspired), Bongbongee (SEVENTEEN's CARAT mascot), and the 13 MINITEEN villagers (SEVENTEEN's official mini characters). Regenerate from Imagine plates with `npm run sprite:miniteen` or `npm run sprite:miniteen -- doa` for one id. Plates and workflow live under `scripts/reference/miniteen/`.
 - Puffle pets: `npm run sprite:puffles` from `scripts/reference/puffle/`.
+- After regenerating villager plates, run `npm run sprite:shrink-plates`. It cuts MINITEEN and Bongbongee plates to 180 rows (the game shows at most ~120), which keeps first load small. On-screen size is unchanged because scale is read from the texture height.
 - `src/systems/WandererNpc.ts`. Shared waypoint-wander base for NPCs. `CinnamorollNpc` / `BongbongeeNpc` / `miniteen.ts` build dialogue on top. Each MINITEEN villager hands out a small once-per-day coin gift.
 - `src/systems/fishingMinigames.ts`. The two post-bite fights as pure, frame-rate-independent state machines, plus the size→difficulty tuning tables. `fishingSimulation.ts` plays them headlessly against three modelled player skill levels. `fishingMinigames.test.ts` asserts every fish size stays catchable. `npm run sim:fishing` prints the balance table.
 - `src/systems/GameState.ts`. Save data, item catalog, pet-needs decay.

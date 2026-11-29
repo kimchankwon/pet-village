@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, memo, useImperativeHandle, useRef } from "react";
 import { Linking, StyleSheet } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import type { ShouldStartLoadRequest, WebViewErrorEvent, WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
@@ -8,7 +8,9 @@ import { isGameUrl } from "@/lib/game-url";
 import { colors } from "@/theme";
 import type { GameViewHandle, GameViewProps } from "./types";
 
-export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameView(
+// Memoised: the WebView only needs to re-render when its props change, not
+// whenever the play screen around it does.
+export const GameView = memo(forwardRef<GameViewHandle, GameViewProps>(function GameView(
   { uri, origin, onMessage, onLoadError, onRecover },
   ref,
 ) {
@@ -65,7 +67,7 @@ export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameV
       webviewDebuggingEnabled={__DEV__}
     />
   );
-});
+}));
 
 const styles = StyleSheet.create({
   web: { flex: 1, backgroundColor: colors.night },

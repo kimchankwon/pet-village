@@ -2,7 +2,7 @@ import { useAuthActions, useAuthToken } from "@convex-dev/auth/react";
 import { useConvexAuth } from "convex/react";
 import { useKeepAwake } from "expo-keep-awake";
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { ActivityIndicator, AppState, BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,7 +28,6 @@ export default function Play() {
   const token = useAuthToken();
   const { signOut } = useAuthActions();
   const { mode } = usePlayMode();
-  const profile = useGameProfile();
   const game = useRef<GameViewHandle>(null);
   const [loading, dispatchLoading] = useReducer(loadingReducer, initialLoading);
   const loadingEvent = useCallback((event: LoadingEvent) => {
@@ -37,6 +36,8 @@ export default function Play() {
     dispatchLoading(event);
   }, []);
   const ready = loading.phase === "ready";
+  const onLoadError = useCallback((reason: string) => loadingEvent({ type: "error", reason }), [loadingEvent]);
+  const onRecover = useCallback(() => loadingEvent({ type: "recover" }), [loadingEvent]);
 
   const session: EmbedSession | null = useMemo(() => {
     if (isLoading) return null;
@@ -114,26 +115,7 @@ export default function Play() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <View style={[styles.bar, { paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open menu"
-          onPress={openMenu}
-          hitSlop={10}
-          style={({ pressed }) => [styles.menuChip, pressed && styles.menuChipPressed]}
-        >
-          <Text style={styles.menuChipText}>Menu</Text>
-        </Pressable>
-        <Text style={styles.title} numberOfLines={1}>
-          {profile?.petName ? profile.petName : "Pet Village"}
-        </Text>
-        {profile ? (
-          <View style={styles.coins} accessibilityLabel={`${profile.coins} coins`}>
-            <View style={styles.coinIcon} />
-            <Text style={styles.coinText}>{profile.coins}</Text>
-          </View>
-        ) : null}
-      </View>
+      <TopBar left={insets.left} right={insets.right} onMenu={openMenu} />
 
       <View style={styles.stage}>
         <GameView
@@ -141,8 +123,8 @@ export default function Play() {
           uri={URI}
           origin={ORIGIN}
           onMessage={onMessage}
-          onLoadError={(reason) => loadingEvent({ type: "error", reason })}
-          onRecover={() => loadingEvent({ type: "recover" })}
+          onLoadError={onLoadError}
+          onRecover={onRecover}
         />
         {loading.phase === "loading" ? (
           <View style={styles.overlay} pointerEvents="none">
@@ -171,6 +153,36 @@ export default function Play() {
     </View>
   );
 }
+
+/**
+ * The native top bar. It owns the profile subscription so a coin or name
+ * change re-renders this row only, not the screen that holds the WebView.
+ */
+const TopBar = memo(function TopBar({ left, right, onMenu }: { left: number; right: number; onMenu: () => void }) {
+  const profile = useGameProfile();
+  return (
+    <View style={[styles.bar, { paddingLeft: left + 8, paddingRight: right + 8 }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Open menu"
+        onPress={onMenu}
+        hitSlop={10}
+        style={({ pressed }) => [styles.menuChip, pressed && styles.menuChipPressed]}
+      >
+        <Text style={styles.menuChipText}>Menu</Text>
+      </Pressable>
+      <Text style={styles.title} numberOfLines={1}>
+        {profile?.petName ? profile.petName : "Pet Village"}
+      </Text>
+      {profile ? (
+        <View style={styles.coins} accessibilityLabel={`${profile.coins} coins`}>
+          <View style={styles.coinIcon} />
+          <Text style={styles.coinText}>{profile.coins}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
