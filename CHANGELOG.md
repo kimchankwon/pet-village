@@ -6,6 +6,11 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.8] - 2026-11-29
+
+### Changed
+- **TestFlight builds upload on their own.** The iOS app's upload settings now name its App Store Connect app, so new test builds reach TestFlight without anyone answering prompts.
+
 ## [1.41.7] - 2026-11-29
 
 ### Fixed
