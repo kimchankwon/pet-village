@@ -7,7 +7,6 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -102,8 +101,13 @@ export default function SignIn() {
   const canSubmit = email.trim().length > 3 && password.length >= 8;
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={styles.root}>
+      {/* The ScrollView adjusts its own insets for the keyboard and scrolls the
+          focused field into view; a KeyboardAvoidingView around it left the
+          password field and Sign in under the keyboard. */}
       <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="interactive"
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
       >
@@ -196,7 +200,7 @@ export default function SignIn() {
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
