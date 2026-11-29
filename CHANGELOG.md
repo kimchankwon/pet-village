@@ -6,6 +6,11 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.9] - 2026-11-30
+
+### Changed
+- **Convex AI guidelines and agent skills for coding agents.** `npx convex ai-files install` added `convex/_generated/ai/guidelines.md` and 34 Convex agent skills (`.agents/skills`, `.claude/skills`), and a pointer to the guidelines in `AGENTS.md`. Nothing changes in the game.
+
 ## [1.41.8] - 2026-11-29
 
 ### Changed
