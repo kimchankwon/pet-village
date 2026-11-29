@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import {
   State,
@@ -18,6 +19,7 @@ import { Menu, toast } from '../systems/UI';
 import { isUiBlocked } from '../systems/nav';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { playBandTop } from '../game/viewport';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
 import { clampBasketX } from '../systems/paperTossBounds';
 
@@ -84,6 +86,8 @@ export class PaperTossScene extends Phaser.Scene {
   private ball!: Phaser.GameObjects.Image;
   private bin!: Phaser.GameObjects.Image;
   private binX = 560;
+  /** Top of the centred 600px arena (0 unless the canvas is taller). */
+  private bandTop = 0;
   private mode: Mode = 'pick';
   private backBtn!: Phaser.GameObjects.Text;
   private cameraZoom!: CameraZoom;
@@ -106,6 +110,8 @@ export class PaperTossScene extends Phaser.Scene {
   private obstacles: { rect: Phaser.GameObjects.Rectangle; def: ObstacleDef; phase: number }[] = [];
   private windStreaks: { rect: Phaser.GameObjects.Rectangle; baseY: number; seed: number }[] = [];
   private swatches: Phaser.GameObjects.Rectangle[] = [];
+  /** UI scale (1 on desktop); see addMiniGameHeader. */
+  private k = 1;
   private scored = false;
   // Per-flight state for skill bonuses and settle detection.
   private rimTouched = false;
@@ -130,7 +136,6 @@ export class PaperTossScene extends Phaser.Scene {
   private thrower!: Phaser.GameObjects.Sprite;
   private keyE!: Phaser.Input.Keyboard.Key;
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super('PaperToss');
@@ -151,7 +156,14 @@ export class PaperTossScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1a2838');
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
-    this.add.rectangle(cx, 540, viewW, 120, 0xd8e6f2); // snowy floor
+    const viewH = this.cameras.main.height;
+    // Tall phone canvases: scroll the camera so the 600px arena sits
+    // mid-screen. Physics and aiming stay in the same world coordinates
+    // (the drag is measured as a delta), and the floor stretches down.
+    this.bandTop = playBandTop(viewH);
+    this.cameras.main.setScroll(0, -this.bandTop);
+    const floorH = viewH - this.bandTop - GROUND_Y;
+    this.add.rectangle(cx, GROUND_Y + floorH / 2, viewW, floorH, 0xd8e6f2); // snowy floor
     this.add.rectangle(cx, GROUND_Y, viewW, 4, 0x1a1a2e);
     for (let i = 0; i < 8; i++) {
       this.add.rectangle(50 + i * 100, 100, 40, 8, 0x5a7088); // ceiling slats
@@ -172,19 +184,38 @@ export class PaperTossScene extends Phaser.Scene {
     this.aimGfx = this.add.graphics().setDepth(20);
     this.windArrow = this.add.graphics().setScrollFactor(0).setDepth(20);
 
-    const title = this.add
-      .text(140, 16, 'PAPER TOSS', { ...FONT, fontSize: '18px', color: '#ffe066' })
+    // Leave control — top-left, confirms before leaving mid-round. Hidden
+    // while the end panel shows its own [ Back outside ].
+    const header = addMiniGameHeader(this, {
+      title: 'PAPER TOSS',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
+    });
+    const title = header.title;
+    this.backBtn = header.back;
+    const k = header.k;
+    this.k = k;
+
+    // Phones: the status line sits below the bigger header and wraps.
+    this.statusText = this.add
+      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, '', {
+        ...FONT,
+        fontSize: uiPx(14, k),
+        ...(k > 1 ? { wordWrap: { width: viewW - 40 * k } } : {}),
+      })
       .setScrollFactor(0);
-    this.statusText = this.add.text(20, 44, '', FONT).setScrollFactor(0);
     // Wind readout lives at the bottom, over the pale floor — dark stroke so
     // soft strength colours stay legible (same trick as toasts / park labels).
     this.windText = this.add
-      .text(cx, 492, '', {
+      .text(cx, this.bandTop + 492, '', {
         ...FONT,
-        fontSize: '18px',
+        fontSize: uiPx(18, k),
         color: '#ffffff',
         stroke: '#1a1a2e',
-        strokeThickness: 5,
+        strokeThickness: Math.round(5 * k),
       })
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
@@ -200,22 +231,28 @@ export class PaperTossScene extends Phaser.Scene {
         .setDepth(3);
       this.windStreaks.push({ rect, baseY, seed: i * 0.9 });
     }
+    // Phones put Best on the header row's right end.
     this.bestText = this.add
-      .text(viewW - 52, 16, `Best: ${State.data.bestPaperToss}`, { ...FONT, color: '#c8c8dc' })
-      .setOrigin(1, 0)
+      .text(
+        k > 1 ? viewW - 18 * k : viewW - 52,
+        k > 1 ? header.back.y + header.back.height / 2 : 16,
+        `Best: ${State.data.bestPaperToss}`,
+        { ...FONT, fontSize: uiPx(14, k), color: '#c8c8dc' },
+      )
+      .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
     this.rulesText = this.add
-      .text(cx, 574, this.rulesLine(), {
+      .text(cx, viewH - 26 * k, this.rulesLine(), {
         ...FONT,
-        fontSize: '12px',
+        fontSize: uiPx(12, k),
         color: '#1a1a2e',
+        ...(k > 1 ? { align: 'center', wordWrap: { width: viewW - 32 * k } } : {}),
       })
       .setOrigin(0.5)
       .setScrollFactor(0);
 
     this.keyE = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.E);
     this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     // The pet keeps living while you're at the arcade — same tamagotchi
     // tick as Town/House. Without it, coin saves refresh lastSeen and the
@@ -226,19 +263,6 @@ export class PaperTossScene extends Phaser.Scene {
       callback: () => {
         State.tickDecay();
       },
-    });
-
-    // Leave control — top-left, confirms before leaving mid-round. Hidden
-    // while the end panel shows its own [ Back outside ].
-    this.backBtn = this.add
-      .text(14, 10, '[ Back ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', padding: { x: 8, y: 8 } })
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 150;
-      this.requestLeave();
     });
 
     this.buildSwatches();
@@ -397,22 +421,38 @@ export class PaperTossScene extends Phaser.Scene {
 
   // Small colour swatches: tint the paper ball; choice persists via registry.
   private buildSwatches() {
+    const k = this.k;
+    // Phones: the row goes below room for a two-line status (it wraps there),
+    // and each swatch is spaced and padded to a 40 CSS px tap target.
+    const rowY = k > 1 ? this.statusText.y + 58 * k : 80;
+    const step = k > 1 ? 44 * k : 36;
+    const size = 28 * k;
+    const slop = Math.max(0, (40 * k - size) / 2);
     const label = this.add
-      .text(20, 72, 'Ball:', { ...FONT, fontSize: '13px', color: '#c8c8dc' })
+      .text(20 * k, rowY - 8 * k, 'Ball:', { ...FONT, fontSize: uiPx(13, k), color: '#c8c8dc' })
       .setScrollFactor(0);
+    if (k > 1) label.setOrigin(0, 0.5).setY(rowY);
     markAsUi(this, label);
     const current = (this.registry.get(BALL_TINT_KEY) as number | undefined) ?? BALL_TINTS[0];
     BALL_TINTS.forEach((tint, i) => {
       const s = this.add
-        .rectangle(82 + i * 36, 80, 28, 28, tint)
+        .rectangle(82 * k + i * step, rowY, size, size, tint)
         .setScrollFactor(0)
-        .setDepth(30)
-        .setInteractive({ useHandCursor: true });
-      s.setStrokeStyle(2, tint === current ? 0xffffff : 0x1a1a2e);
+        .setDepth(30);
+      if (k > 1) {
+        s.setInteractive({
+          hitArea: new Phaser.Geom.Rectangle(-slop, -slop, size + slop * 2, size + slop * 2),
+          hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+          useHandCursor: true,
+        });
+      } else {
+        s.setInteractive({ useHandCursor: true });
+      }
+      s.setStrokeStyle(2 * k, tint === current ? 0xffffff : 0x1a1a2e);
       s.on('pointerdown', () => {
         this.registry.set(BALL_TINT_KEY, tint);
         this.ball.setTint(tint);
-        this.swatches.forEach((sw, j) => sw.setStrokeStyle(2, BALL_TINTS[j] === tint ? 0xffffff : 0x1a1a2e));
+        this.swatches.forEach((sw, j) => sw.setStrokeStyle(2 * k, BALL_TINTS[j] === tint ? 0xffffff : 0x1a1a2e));
       });
       this.swatches.push(s);
     });
@@ -628,25 +668,29 @@ export class PaperTossScene extends Phaser.Scene {
       .setText(label)
       .setColor(strength > 180 ? '#ff8a8a' : strength > 90 ? '#ffe066' : '#b8f0d8');
     this.windArrow.clear();
-    const len = (strength / windMax) * 70 + 10;
-    const y = 528;
+    // Phones scale the arrow with the (scaled) readout above it.
+    const k = this.k;
+    const len = ((strength / windMax) * 70 + 10) * k;
+    const y = this.bandTop + 492 + 36 * k;
     const cx = this.cameras.main.width / 2;
     // Dark outline under a bright cyan shaft so the arrow pops on pale snow.
-    this.windArrow.lineStyle(7, 0x1a1a2e, 1);
+    this.windArrow.lineStyle(7 * k, 0x1a1a2e, 1);
     this.windArrow.lineBetween(cx - (dir * len) / 2, y, cx + (dir * len) / 2, y);
-    this.windArrow.lineStyle(4, 0x7ed6ff, 1);
+    this.windArrow.lineStyle(4 * k, 0x7ed6ff, 1);
     this.windArrow.lineBetween(cx - (dir * len) / 2, y, cx + (dir * len) / 2, y);
     const tipX = cx + (dir * len) / 2;
     this.windArrow.fillStyle(0x1a1a2e, 1);
-    this.windArrow.fillTriangle(tipX + dir * 12, y, tipX - dir * 2, y - 8, tipX - dir * 2, y + 8);
+    this.windArrow.fillTriangle(tipX + dir * 12 * k, y, tipX - dir * 2 * k, y - 8 * k, tipX - dir * 2 * k, y + 8 * k);
     this.windArrow.fillStyle(0x7ed6ff, 1);
-    this.windArrow.fillTriangle(tipX + dir * 10, y, tipX, y - 6, tipX, y + 6);
+    this.windArrow.fillTriangle(tipX + dir * 10 * k, y, tipX, y - 6 * k, tipX, y + 6 * k);
   }
 
   private updateStatus() {
     const misses = this.stageThrows - this.stageBaskets;
+    // Phones wrap this line, so separate the parts with dots there.
+    const gap = this.k > 1 ? ' · ' : '   ';
     this.statusText.setText(
-      `${DIFFICULTY_LABEL[this.difficulty]} · Level ${this.levelIndex + 1}/2   Baskets: ${this.stageBaskets}/${BASKETS_TO_CLEAR}   Misses: ${misses}/${MAX_MISSES + 1}   Throws left: ${THROWS_PER_STAGE - this.stageThrows}`,
+      `${DIFFICULTY_LABEL[this.difficulty]} · Level ${this.levelIndex + 1}/2${gap}Baskets: ${this.stageBaskets}/${BASKETS_TO_CLEAR}${gap}Misses: ${misses}/${MAX_MISSES + 1}${gap}Throws left: ${THROWS_PER_STAGE - this.stageThrows}`,
     );
   }
 
@@ -755,10 +799,12 @@ export class PaperTossScene extends Phaser.Scene {
     this.updateBest();
     const cx = this.cameras.main.width / 2;
     const cy = this.cameras.main.height / 2;
+    // Phones scale the card by s (k capped to the screen width); 1 on desktop.
+    const s = panelScale(this.k, 460, this.cameras.main.width);
     // Depth above toasts (1500) so lingering "+SWISH!" text can't overlap
     // the buttons; interactive so clicks don't leak to the scene.
     const panel = this.add
-      .rectangle(cx, cy, 460, 236, 0x2a2440, 0.97)
+      .rectangle(cx, cy, 460 * s, 236 * s, 0x2a2440, 0.97)
       // Pink panel border to match every other modal (Menu, confirm-card);
       // yellow stays reserved for selection/highlight accents.
       .setStrokeStyle(3, 0xffb3d1)
@@ -766,45 +812,56 @@ export class PaperTossScene extends Phaser.Scene {
       .setDepth(1600)
       .setInteractive();
     const heading = this.add
-      .text(cx, cy - 68, title, { ...FONT, fontSize: '22px', color: titleColor })
+      .text(cx, cy - 68 * s, title, { ...FONT, fontSize: uiPx(22, s), color: titleColor })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const summary = this.add
-      .text(cx, cy - 22, `${this.baskets} basket${this.baskets === 1 ? '' : 's'} this run · +${this.roundCoins} coins`, {
+      .text(cx, cy - 22 * s, `${this.baskets} basket${this.baskets === 1 ? '' : 's'} this run · +${this.roundCoins} coins`, {
         ...FONT,
-        fontSize: '16px',
+        fontSize: uiPx(16, s),
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const best = this.add
-      .text(cx, cy + 6, `Best: ${State.data.bestPaperToss}`, { ...FONT, color: '#c8c8dc' })
+      .text(cx, cy + 6 * s, `Best: ${State.data.bestPaperToss}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: '#c8c8dc' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const again = this.add
-      .text(cx - 120, cy + 68, `[ ${primaryLabel} ]`, { ...FONT, fontSize: '18px', color: '#a8e6cf', padding: { x: 10, y: 8 } })
+      .text(cx - 120 * s, cy + 68 * s, `[ ${primaryLabel} ]`, {
+        ...FONT,
+        fontSize: uiPx(18, s),
+        color: '#a8e6cf',
+        padding: { x: 10 * s, y: 8 * s },
+      })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(1601);
+    makeTappable(again, this.k);
     const retryCost = restartData.difficulty
       ? paperTossEnergyCost(restartData.difficulty, restartData.levelIndex)
       : GAME_MIN_ENERGY.PaperToss;
     again.on('pointerdown', () => {
       if (!State.hasEnergy(retryCost)) {
-        toast(this, cx, cy - 130, tooTiredMessage(State.data.petName, retryCost), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, retryCost), '#ffb3d1');
         return;
       }
       this.scene.restart(restartData);
     });
     const leave = this.add
-      .text(cx + 135, cy + 68, '[ Back outside ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', padding: { x: 10, y: 8 } })
+      .text(cx + 135 * s, cy + 68 * s, '[ Back outside ]', {
+        ...FONT,
+        fontSize: uiPx(18, s),
+        color: '#ffb3d1',
+        padding: { x: 10 * s, y: 8 * s },
+      })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(1601);
+    makeTappable(leave, this.k);
+
     leave.on('pointerdown', () => this.leaveToPark());
     markAsUi(this, panel, heading, summary, best, again, leave);
   }
@@ -919,10 +976,6 @@ export class PaperTossScene extends Phaser.Scene {
       (Phaser.Input.Keyboard.JustDown(this.keyE) || Phaser.Input.Keyboard.JustDown(this.keySpace))
     ) {
       this.leaveToPark();
-    }
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc) && !this.menuOpen && !isUiBlocked()) {
-      this.requestLeave();
     }
   }
 }

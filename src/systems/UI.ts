@@ -1,10 +1,18 @@
 import Phaser from 'phaser';
 import { State } from './GameState';
 import { blockUi, isPointerUiBlocked, unblockUi } from './nav';
-import { isPortraitDesign, joystickAnchor } from '../game/viewport';
+import { isPortraitDesign, uiScaleFor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
-import { isBottomButtonsCompact } from './bottomButtonsPolicy';
-import { HUD_PAD, HUD_PANEL_H, HUD_PANEL_W, JOYSTICK_RADIUS, hudRightEdge, promptCenterY } from './hudLayout';
+import {
+  CHIP_STYLE,
+  chipText,
+  chipTiersFor,
+  isBottomButtonsCompact,
+  pickChipTier,
+  type ChipLabel,
+  type ChipTier,
+} from './bottomButtonsPolicy';
+import { HUD_PANEL_H, HUD_PANEL_W, hudPanel, hudRightEdge, promptCenterY, sceneUiScale } from './hudLayout';
 
 export { isBottomButtonsCompact } from './bottomButtonsPolicy';
 
@@ -20,31 +28,45 @@ const ROW_BACK = 0x59415f;
 /** Max option rows before the menu paginates (fits a 600px-tall bottom sheet). */
 export const DEFAULT_MENU_PAGE_SIZE = 5;
 
-const BUTTONS_CLEAR_OF_HUD = hudRightEdge() + 12;
-
 // Heads-up display: pet name, coins + pet need bars. Fixed to camera,
-// anchored bottom-left (clears the touch joystick / bottom-right pet button).
+// anchored bottom-left (see hudLayout). Sizes scale with the UI scale so the
+// panel reads at its design size on phones; it rebuilds when that changes.
 export class HUD {
   private scene: Phaser.Scene;
   private root!: Phaser.GameObjects.Container;
   private nameText!: Phaser.GameObjects.Text;
   private coinText!: Phaser.GameObjects.Text;
   private bars: { key: 'hunger' | 'happiness' | 'energy'; fill: Phaser.GameObjects.Rectangle }[] = [];
-  private readonly panelW = HUD_PANEL_W;
-  private readonly panelH = HUD_PANEL_H;
+  private k = 0;
+  private barW = 110;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.root = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    markAsUi(scene, this.root);
 
-    const panel = scene.add.rectangle(0, 0, this.panelW, this.panelH, 0x1a1a2e, 0.75).setOrigin(0);
+    this.place();
+    scene.scale.on('resize', this.place);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.scale.off('resize', this.place);
+    });
+  }
+
+  private build(k: number) {
+    const scene = this.scene;
+    const px = (n: number) => `${Math.round(n * k)}px`;
+    this.root.removeAll(true);
+    this.bars = [];
+    this.barW = 110 * k;
+
+    const panel = scene.add.rectangle(0, 0, HUD_PANEL_W * k, HUD_PANEL_H * k, 0x1a1a2e, 0.75).setOrigin(0);
     this.root.add(panel);
 
-    this.nameText = scene.add.text(8, 8, '', { ...FONT, color: '#ffb3d1' });
+    this.nameText = scene.add.text(8 * k, 8 * k, '', { ...FONT, fontSize: px(14), color: '#ffb3d1' });
     this.root.add(this.nameText);
 
-    const coin = scene.add.image(16, 38, 'coin').setScale(0.9);
-    this.coinText = scene.add.text(30, 30, '0', FONT);
+    const coin = scene.add.image(16 * k, 38 * k, 'coin').setScale(0.9 * k);
+    this.coinText = scene.add.text(30 * k, 30 * k, '0', { ...FONT, fontSize: px(14) });
     this.root.add([coin, this.coinText]);
 
     const defs: { key: 'hunger' | 'happiness' | 'energy'; label: string; color: number }[] = [
@@ -53,48 +75,35 @@ export class HUD {
       { key: 'energy', label: 'Energy', color: 0x74b9ff },
     ];
     defs.forEach((d, i) => {
-      const y = 58 + i * 20;
-      this.root.add(scene.add.text(8, y - 6, d.label, { ...FONT_SM, color: '#c8c8dc' }));
-      this.root.add(scene.add.rectangle(68, y, 110, 10, 0x3d3d5c).setOrigin(0, 0.5));
-      const fill = scene.add.rectangle(68, y, 110, 10, d.color).setOrigin(0, 0.5);
+      const y = (58 + i * 20) * k;
+      this.root.add(scene.add.text(8 * k, y - 6 * k, d.label, { ...FONT_SM, fontSize: px(12), color: '#c8c8dc' }));
+      this.root.add(scene.add.rectangle(68 * k, y, this.barW, 10 * k, 0x3d3d5c).setOrigin(0, 0.5));
+      const fill = scene.add.rectangle(68 * k, y, this.barW, 10 * k, d.color).setOrigin(0, 0.5);
       this.root.add(fill);
       this.bars.push({ key: d.key, fill });
     });
-
+    // Children were added after the container was marked; keep them on the UI camera.
     markAsUi(scene, this.root);
-
-    this.place();
-    scene.scale.on('resize', this.place);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      scene.scale.off('resize', this.place);
-    });
-
-    this.refresh();
   }
 
   private place = () => {
     const cam = this.scene.cameras.main;
-    const pad = HUD_PAD;
-    if (!this.scene.sys.game.device.input.touch) {
-      this.root.setPosition(pad, cam.height - this.panelH - pad);
-      return;
+    const k = sceneUiScale(this.scene.scale);
+    if (k !== this.k) {
+      this.k = k;
+      this.build(k);
+      this.refresh();
     }
-    const radius = JOYSTICK_RADIUS;
-    const anchor = joystickAnchor(cam.width, cam.height, radius);
-    if (isPortraitDesign(cam.width, cam.height)) {
-      // Portrait joystick sits higher/right — HUD hugs the very bottom-left.
-      this.root.setPosition(pad, cam.height - this.panelH - pad);
-    } else {
-      // Landscape joystick is bottom-left — stack the HUD above it.
-      this.root.setPosition(pad, anchor.cy - radius - this.panelH - pad);
-    }
+    const touch = Boolean(this.scene.sys.game.device.input.touch);
+    const { x, y } = hudPanel(cam.width, cam.height, touch, k);
+    this.root.setPosition(x, y);
   };
 
   refresh() {
     this.nameText.setText(State.data.petName || 'Your pet');
     this.coinText.setText(String(State.coins));
     for (const b of this.bars) {
-      b.fill.width = Math.max(0, (State.data.pet[b.key] / 100) * 110);
+      b.fill.width = Math.max(0, (State.data.pet[b.key] / 100) * this.barW);
     }
   }
 }
@@ -102,8 +111,15 @@ export class HUD {
 export function toast(scene: Phaser.Scene, x: number, y: number, msg: string, color = '#ffffff') {
   // World-space: callers pass sprite / pointer world positions so the toast
   // stays over the action when the camera scrolls or zooms.
+  const k = sceneUiScale(scene.scale);
   const t = scene.add
-    .text(x, y, msg, { ...FONT, color, stroke: '#1a1a2e', strokeThickness: 4 })
+    .text(x, y, msg, {
+      ...FONT,
+      fontSize: `${Math.round(14 * k)}px`,
+      color,
+      stroke: '#1a1a2e',
+      strokeThickness: Math.round(4 * k),
+    })
     .setOrigin(0.5)
     .setDepth(1500);
   scene.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 1200, onComplete: () => t.destroy() });
@@ -167,16 +183,23 @@ type MenuRow = {
  * Modal list menu. Long option lists paginate so the panel stays on-screen.
  * Navigate with arrows/WASD; confirm with Space/E; ESC closes.
  */
-function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, maxHeight: number) {
+function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, k: number) {
   if (label.width <= maxWidth) return;
   for (const size of [13, 12, 11]) {
-    label.setFontSize(size);
+    label.setFontSize(Math.round(size * k));
     if (label.width <= maxWidth) return;
   }
+  // Still too long: wrap and let the row grow, rather than shrinking further.
+  // Scaled-up (phone) menus wrap at 13 so the text stays readable; desktop
+  // keeps its long-standing 11px wrap.
+  if (k > 1) label.setFontSize(Math.round(13 * k));
   label.setWordWrapWidth(maxWidth, true);
   label.setLineSpacing(-2);
-  if (label.height <= maxHeight) return;
-  label.setFontSize(10);
+}
+
+/** Factor that keeps menu design px at least as large as CSS px (see uiScaleFor). */
+function menuUiScale(scene: Phaser.Scene): number {
+  return uiScaleFor(scene.scale.displaySize.width, scene.scale.width);
 }
 
 export class Menu {
@@ -199,6 +222,8 @@ export class Menu {
   private keys: Phaser.Input.Keyboard.Key[] = [];
   private closed = false;
   private layout: MenuLayout = {};
+  /** UI scale for this menu (see menuUiScale). */
+  private k = 1;
   onClose?: () => void;
 
   constructor(
@@ -212,7 +237,6 @@ export class Menu {
     this.layout = layout;
     const cam = scene.cameras.main;
     const hasFace = Boolean(layout.face && scene.textures.exists(layout.face));
-    const faceSlot = hasFace ? 78 : 0;
     const pageSize = layout.pageSize ?? DEFAULT_MENU_PAGE_SIZE;
     const page = Math.max(0, layout.page ?? 0);
     const totalPages = Math.max(1, Math.ceil(options.length / pageSize));
@@ -247,13 +271,25 @@ export class Menu {
       : [];
     const visibleOptions = [...pageOptions, ...navOptions, ...backOptions];
 
+    // Portrait phones show the design canvas below 1:1 — scale every size by k
+    // so menu text stays legible there; k is 1 on desktop.
+    // Short canvases (landscape phones) cap k so a full page still fits.
+    const unscaledH =
+      56 + (hasFace ? 36 : 0) + (layout.subtitle ? 26 : 0) + visibleOptions.length * 44 + 28;
+    const k = Math.max(1, Math.min(menuUiScale(scene), (cam.height - 24) / unscaledH));
+    this.k = k;
+    const px = (n: number) => `${Math.round(n * k)}px`;
+    const faceSlot = hasFace ? 78 * k : 0;
     const maxChars = visibleOptions.reduce(
       (m, o) => Math.max(m, o.label.length),
       Math.max(layout.subtitle?.length ?? 0, title.length),
     );
-    const w = Math.min(Phaser.Math.Clamp(110 + Math.min(maxChars, 52) * 8.5 + faceSlot, 380, 640), cam.width - 24);
-    const rowH = 44;
-    const wrapW = w - faceSlot - 36;
+    const w = Math.min(
+      Phaser.Math.Clamp(110 + Math.min(maxChars, 52) * 8.5 + faceSlot / k, 380, 640) * k,
+      cam.width - 24,
+    );
+    const baseRowH = 44 * k;
+    const wrapW = w - faceSlot - 36 * k;
 
     // Measure subtitle for real before sizing the panel (fixes “Wearing: …” wrap).
     let subtitleH = 0;
@@ -262,17 +298,36 @@ export class Menu {
       subtitlePreview = scene.add
         .text(0, -9999, layout.subtitle, {
           ...FONT_SM,
-          fontSize: '13px',
+          fontSize: px(13),
           color: '#ffe066',
           wordWrap: { width: wrapW },
         })
         .setVisible(false);
-      subtitleH = Math.max(26, subtitlePreview.height + 10);
+      subtitleH = Math.max(26 * k, subtitlePreview.height + 10 * k);
     }
 
-    const headerExtra = hasFace ? 36 : 0;
-    const hintH = 28;
-    const h = 56 + headerExtra + subtitleH + visibleOptions.length * rowH + hintH;
+    // Measure option labels too: a label that has to wrap makes its row taller.
+    const labelLeft = 24 * k;
+    const iconW = 26 * k;
+    const labels = visibleOptions.map((opt) => {
+      const label = scene.add
+        .text(0, -9999, opt.label, {
+          ...FONT,
+          fontSize: px(14),
+          color: opt.disabled ? '#8a8a9e' : '#ffffff',
+        })
+        .setOrigin(0, 0.5)
+        .setScrollFactor(0)
+        .setDepth(2003);
+      fitMenuLabel(label, w - labelLeft - 18 * k - (opt.icon ? iconW : 0), k);
+      return label;
+    });
+    const rowHeights = labels.map((label) => Math.max(baseRowH, label.height + 14 * k));
+    const rowsH = rowHeights.reduce((sum, rh) => sum + rh, 0);
+
+    const headerExtra = hasFace ? 36 * k : 0;
+    const hintH = 28 * k;
+    const h = 56 * k + headerExtra + subtitleH + rowsH + hintH;
     const maxH = cam.height - 24;
     const panelH = Math.min(h, maxH);
     const cx = cam.width / 2;
@@ -296,33 +351,35 @@ export class Menu {
       .rectangle(cx, cy, w, panelH, 0x2a2440, 0.97)
       .setScrollFactor(0)
       .setDepth(2001)
-      .setStrokeStyle(3, 0xffb3d1)
+      .setStrokeStyle(3 * k, 0xffb3d1)
       .setInteractive();
     panel.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, event?: Phaser.Types.Input.EventData) => {
       event?.stopPropagation();
     });
 
     const headerLeft = cx - w / 2 + faceSlot;
-    const titleX = hasFace ? headerLeft + 12 : cx;
+    const titleX = hasFace ? headerLeft + 12 * k : cx;
     const titleOrigin = hasFace ? 0 : 0.5;
-    const titleY = cy - panelH / 2 + (hasFace ? 28 : 20);
+    const titleY = cy - panelH / 2 + (hasFace ? 28 : 20) * k;
 
     if (hasFace && layout.face) {
+      const faceX = cx - w / 2 + faceSlot / 2;
+      const faceY = cy - panelH / 2 + 44 * k;
       const faceBg = scene.add
-        .rectangle(cx - w / 2 + faceSlot / 2, cy - panelH / 2 + 44, 64, 64, 0x1a1626)
-        .setStrokeStyle(2, 0xffe066)
+        .rectangle(faceX, faceY, 64 * k, 64 * k, 0x1a1626)
+        .setStrokeStyle(2 * k, 0xffe066)
         .setScrollFactor(0)
         .setDepth(2002);
       const face = scene.add
-        .image(cx - w / 2 + faceSlot / 2, cy - panelH / 2 + 44, layout.face)
+        .image(faceX, faceY, layout.face)
         .setScrollFactor(0)
         .setDepth(2003);
-      face.setScale(Math.min(2.2, 52 / Math.max(face.width, face.height)));
+      face.setScale(Math.min(2.2 * k, (52 * k) / Math.max(face.width, face.height)));
       this.objects.push(faceBg, face);
     }
 
     const titleText = scene.add
-      .text(titleX, titleY, title, { ...FONT, fontSize: '16px', color: '#ffb3d1' })
+      .text(titleX, titleY, title, { ...FONT, fontSize: px(16), color: '#ffb3d1' })
       .setOrigin(titleOrigin, 0.5)
       .setScrollFactor(0)
       .setDepth(2002);
@@ -330,12 +387,12 @@ export class Menu {
 
     if (totalPages > 1) {
       const badge = scene.add
-        .text(cx + w / 2 - 18, titleY, `${safePage + 1} / ${totalPages}`, {
+        .text(cx + w / 2 - 18 * k, titleY, `${safePage + 1} / ${totalPages}`, {
           ...FONT_SM,
-          fontSize: '10px',
+          fontSize: px(10),
           color: '#ffe066',
           backgroundColor: '#171326',
-          padding: { x: 6, y: 3 },
+          padding: { x: 6 * k, y: 3 * k },
         })
         .setOrigin(1, 0.5)
         .setScrollFactor(0)
@@ -343,7 +400,7 @@ export class Menu {
       this.objects.push(badge);
     }
 
-    let top = cy - panelH / 2 + (hasFace ? 58 : 42);
+    let top = cy - panelH / 2 + (hasFace ? 58 : 42) * k;
     if (layout.subtitle && subtitlePreview) {
       subtitlePreview
         .setPosition(titleX, top)
@@ -354,16 +411,18 @@ export class Menu {
       this.objects.push(subtitlePreview);
       top += subtitleH;
     } else if (hasFace) {
-      top = cy - panelH / 2 + 78;
+      top = cy - panelH / 2 + 78 * k;
     }
     subtitlePreview = null;
 
     visibleOptions.forEach((opt, i) => {
-      const y = top + i * rowH + rowH / 2;
+      const rowH = rowHeights[i]!;
+      const y = top + rowH / 2;
+      top += rowH;
       const idleColor =
         opt.tone === 'back' ? ROW_BACK : opt.tone === 'navigation' ? ROW_NAVIGATION : ROW_IDLE;
       const row = scene.add
-        .rectangle(cx, y, w - 24, rowH - 6, opt.disabled ? ROW_DISABLED : idleColor)
+        .rectangle(cx, y, w - 24 * k, rowH - 6 * k, opt.disabled ? ROW_DISABLED : idleColor)
         .setScrollFactor(0)
         .setDepth(2002);
       if (!opt.disabled) {
@@ -378,19 +437,14 @@ export class Menu {
         });
         this.enabledIndexes.push(i);
       }
-      let tx = cx - w / 2 + 24;
+      let tx = cx - w / 2 + labelLeft;
       if (opt.icon) {
-        const icon = scene.add.image(tx + 4, y, opt.icon).setScrollFactor(0).setDepth(2003);
-        icon.setScale(Math.min(1.2, 30 / icon.height));
+        const icon = scene.add.image(tx + 4 * k, y, opt.icon).setScrollFactor(0).setDepth(2003);
+        icon.setScale(Math.min(1.2 * k, (30 * k) / icon.height));
         this.objects.push(icon);
-        tx += 26;
+        tx += iconW;
       }
-      const label = scene.add
-        .text(tx, y, opt.label, { ...FONT, color: opt.disabled ? '#8a8a9e' : '#ffffff' })
-        .setOrigin(0, 0.5)
-        .setScrollFactor(0)
-        .setDepth(2003);
-      fitMenuLabel(label, cx + w / 2 - 18 - tx, rowH - 8);
+      const label = labels[i]!.setPosition(tx, y);
       this.objects.push(row, label);
       this.rows.push({ opt, row, label });
     });
@@ -398,11 +452,11 @@ export class Menu {
     const hint = scene.add
       .text(
         cx,
-        cy + panelH / 2 - 14,
+        cy + panelH / 2 - 14 * k,
         `↑↓ / WASD  ·  Space / E select  ·  ESC ${layout.back ? 'back' : 'close'}`,
         {
           ...FONT_SM,
-          fontSize: '10px',
+          fontSize: px(10),
           color: '#8a8a9e',
         },
       )
@@ -466,7 +520,7 @@ export class Menu {
       const idleColor =
         opt.tone === 'back' ? ROW_BACK : opt.tone === 'navigation' ? ROW_NAVIGATION : ROW_IDLE;
       row.setFillStyle(on ? ROW_SELECTED : idleColor);
-      row.setStrokeStyle(on ? 2 : 0, 0xffe066);
+      row.setStrokeStyle(on ? 2 * this.k : 0, 0xffe066);
       label.setColor(on ? '#ffe066' : '#ffffff');
     }
   }
@@ -538,16 +592,7 @@ export class Menu {
   }
 }
 
-export type BottomButtonDef = {
-  /** Full desktop label, e.g. `[ Inventory · I ]`. */
-  label: string;
-  /**
-   * Compact label for phones / narrow canvases. When omitted, `label` is used
-   * and only the type size shrinks.
-   */
-  shortLabel?: string;
-  onTap: () => void;
-};
+export type BottomButtonDef = ChipLabel & { onTap: () => void };
 
 export function bottomButtonsCompact(scene: Phaser.Scene): boolean {
   const cam = scene.cameras.main;
@@ -559,9 +604,12 @@ export function bottomButtonsCompact(scene: Phaser.Scene): boolean {
 }
 
 /**
- * Bottom-right action chips (Inventory / Pet / Chat / Moves).
- * Desktop: full labels. Mobile/narrow: shorter labels + smaller type so four
- * chips still fit beside the left-hand joystick.
+ * Bottom action chips (Inventory / Pet / Quest / Chat / Moves).
+ * Desktop keeps the full type size and shortens the words until the row clears
+ * the HUD (`[ Inventory · I ]` → `[ Inv · I ]` → `[Inv]`); touch, portrait and
+ * narrow canvases use the compact row of tap-sized chips. In landscape the row
+ * sits bottom-right beside the HUD; in portrait it is centred along the bottom
+ * edge, under the HUD and joystick (see hudLayout).
  */
 export function bottomButtons(
   scene: Phaser.Scene,
@@ -571,13 +619,7 @@ export function bottomButtons(
   const nodes: Phaser.GameObjects.Text[] = [];
   for (const def of buttons) {
     const b = scene.add
-      .text(0, 0, def.label, {
-        ...FONT,
-        fontSize: '17px',
-        color: '#ffe066',
-        backgroundColor: '#1a1a2ecc',
-        padding: { x: 12, y: 9 },
-      })
+      .text(0, 0, chipText(def, 'full'), FONT)
       .setOrigin(1, 0.5)
       .setScrollFactor(0)
       .setDepth(1450)
@@ -593,28 +635,51 @@ export function bottomButtons(
   }
   markAsUi(scene, ...nodes);
 
-  const layoutRow = (compact: boolean) => {
+  /** Lay the row out in `tier`; returns the row's left edge. */
+  const layoutRow = (tier: ChipTier, k: number) => {
     const c = scene.cameras.main;
-    const pad = compact ? 10 : 16;
-    const gap = compact ? 6 : 12;
-    const fontSize = compact ? '12px' : '17px';
-    const padding = compact ? { x: 7, y: 6 } : { x: 12, y: 9 };
-    let rx = c.width - pad;
-    const ry = c.height - pad - (compact ? 14 : 18);
+    const st = CHIP_STYLE[tier];
+    const padX = st.padX * k;
+    let rx = c.width - st.edge * k;
+    const ry = st.rowH ? c.height - (st.edge + st.rowH / 2) * k : c.height - st.edge - 18;
     nodes.forEach((b, i) => {
-      const def = buttons[i]!;
-      const text = compact && def.shortLabel ? def.shortLabel : def.label;
-      b.setStyle({ ...FONT, fontSize, color: '#ffe066', backgroundColor: '#1a1a2ecc', padding });
-      b.setText(text);
+      b.setStyle({
+        ...FONT,
+        fontSize: `${Math.round(st.fontSize * k)}px`,
+        color: '#ffe066',
+        backgroundColor: '#1a1a2ecc',
+      });
+      b.setText(chipText(buttons[i]!, tier));
+      // setStyle ignores `padding`; it has to go through setPadding.
+      if (st.rowH) {
+        // Fixed-height chip: centre the measured line in a tap-sized box.
+        b.setPadding(padX, 0);
+        b.setPadding(padX, Math.max(0, (st.rowH * k - b.height) / 2));
+      } else {
+        b.setPadding(padX, st.padY * k);
+      }
       b.setPosition(rx, ry);
-      rx -= b.width + gap;
+      rx -= b.width + st.gap * k;
     });
-    return rx + gap;
+    return rx + st.gap * k;
   };
   const relayout = () => {
-    const compact = bottomButtonsCompact(scene);
-    const rowLeft = layoutRow(compact);
-    if (!compact && rowLeft < BUTTONS_CLEAR_OF_HUD) layoutRow(true);
+    const cam = scene.cameras.main;
+    const k = sceneUiScale(scene.scale);
+    const portrait = isPortraitDesign(cam.width, cam.height);
+    // Portrait rows span the bottom edge; landscape rows must clear the HUD.
+    const leftLimit = (tier: ChipTier) => (portrait ? CHIP_STYLE[tier].edge * k : hudRightEdge(k) + 12 * k);
+    const tiers = chipTiersFor({
+      touch: Boolean(scene.sys.game.device.input.touch),
+      width: cam.width,
+      height: cam.height,
+    });
+    const tier = pickChipTier(tiers, (t) => layoutRow(t, k) >= leftLimit(t));
+    const left = layoutRow(tier, k);
+    if (portrait) {
+      const shift = Math.max(0, (left - leftLimit(tier)) / 2);
+      for (const b of nodes) b.x -= shift;
+    }
   };
   relayout();
   scene.scale.on('resize', relayout);
@@ -623,9 +688,13 @@ export function bottomButtons(
   });
 }
 
+/** Leading keyboard hint on interaction prompts ("E / Space / click — Enter house"). */
+const TOUCH_PROMPT_KEYS = /^E \/ Space \/ click — /;
+
 export class Prompt {
   private text: Phaser.GameObjects.Text;
   private scene: Phaser.Scene;
+  private k = 0;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -651,13 +720,22 @@ export class Prompt {
   private place = () => {
     const cam = this.scene.cameras.main;
     const touch = Boolean(this.scene.sys.game.device.input.touch);
-    const y = promptCenterY(cam.width, cam.height, touch, this.text.width, this.text.height);
+    const k = sceneUiScale(this.scene.scale);
+    if (k !== this.k) {
+      this.k = k;
+      this.text.setFontSize(Math.round(14 * k)).setPadding(10 * k, 5 * k);
+    }
+    // Desktop keeps its unwrapped single line; scaled-up text may need two.
+    if (k > 1) this.text.setWordWrapWidth(cam.width - 24 * k);
+    const y = promptCenterY(cam.width, cam.height, touch, this.text.width, this.text.height, k);
     this.text.setPosition(cam.width / 2, y);
   };
 
   show(msg: string) {
-    if (this.text.text !== msg) {
-      this.text.setText(msg);
+    // Key hints mean nothing on a phone; the tap target is the thing itself.
+    const text = this.scene.sys.game.device.input.touch ? msg.replace(TOUCH_PROMPT_KEYS, 'Tap — ') : msg;
+    if (this.text.text !== text) {
+      this.text.setText(text);
       this.place();
     }
     this.text.setVisible(true);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Authenticated, Unauthenticated, AuthLoading, useConvex, useConvexAuth, useMutation, useQuery, type ConvexReactClient } from 'convex/react';
 import type { FunctionReference, FunctionReturnType } from 'convex/server';
 import { useAuthActions } from '@convex-dev/auth/react';
@@ -18,6 +18,7 @@ import { setSledServerSnapshot } from './systems/sledRunClient';
 import { validateProfileNames } from './systems/profileNameRules';
 import { setLocalDisplayName } from './systems/localProfile';
 import { beginTextEntry, endTextEntry, textEntryKeyAction } from './systems/textEntry';
+import { getEmbedSession, hapticFeedback, isEmbedded, onNativeMessage, postToNative, subscribeEmbedSession } from './embed/nativeBridge';
 
 // Game-styled confirmation dialog. ESC cancels via a capture-phase listener
 // with stopPropagation so Phaser's own window keydown listener doesn't also
@@ -167,11 +168,95 @@ function PlayChrome({
   const [panel, setPanel] = useState<'menu' | 'color' | 'pet' | 'names' | null>(null);
   const [menuIndex, setMenuIndex] = useState(0);
 
-  // ESC in-game and the topbar button both open the menu.
+  const embedded = isEmbedded();
+
+  // ESC in-game and the topbar button both open the menu. In the app the menu
+  // is native, so every in-game "leave" opens it there instead.
   useEffect(() => {
-    setLeaveHandler(() => setPanel('menu'));
+    setLeaveHandler(() => (embedded ? postToNative({ type: 'openMenu' }) : setPanel('menu')));
     return () => setLeaveHandler(null);
-  }, []);
+  }, [embedded]);
+
+  // Native menu actions arrive here. The latest callbacks are read through a
+  // ref so the listener is registered once.
+  const actionsRef = useRef({ onPenguinColor, onChangePet, onRename, initialPlayerName });
+  actionsRef.current = { onPenguinColor, onChangePet, onRename, initialPlayerName };
+  useEffect(() => {
+    if (!embedded) return;
+    const currentProfile = () => ({
+      petName: State.data.petName,
+      displayName: actionsRef.current.initialPlayerName,
+      penguinColor: State.data.penguinColor ?? 'blue',
+      coins: State.data.coins,
+    });
+    let lastSent = '';
+    let lastCoins = State.data.coins;
+    const sendProfile = () => {
+      const profile = currentProfile();
+      lastSent = JSON.stringify(profile);
+      postToNative({ type: 'profile', profile });
+    };
+    // Coins and names change all over the game; a quick poll keeps the native
+    // top bar current, and buzzes the phone on a win or a purchase, without
+    // threading events through every scene.
+    const watch = window.setInterval(() => {
+      const coins = State.data.coins;
+      if (coins > lastCoins) hapticFeedback('success');
+      else if (coins < lastCoins) hapticFeedback('light');
+      lastCoins = coins;
+      if (JSON.stringify(currentProfile()) !== lastSent) sendProfile();
+    }, 250);
+    let menuBlocked = false;
+    const off = onNativeMessage((message) => {
+      const actions = actionsRef.current;
+      switch (message.type) {
+        case 'menu':
+          if (message.open) sendProfile();
+          if (message.open !== menuBlocked) {
+            menuBlocked = message.open;
+            if (menuBlocked) blockUi();
+            else unblockUi();
+          }
+          break;
+        case 'penguinColor':
+          actions.onPenguinColor?.(message.id);
+          sendProfile();
+          break;
+        case 'changePet':
+          actions.onChangePet?.();
+          break;
+        case 'rename': {
+          const reply = (error: string | null) =>
+            postToNative({ type: 'renameResult', requestId: message.requestId, error });
+          if (!actions.onRename) {
+            reply('Sign in to change names');
+            break;
+          }
+          actions
+            .onRename(message.displayName, message.petName)
+            .then(() => {
+              reply(null);
+              sendProfile();
+            })
+            .catch((cause: unknown) => reply(cause instanceof Error ? cause.message : 'Could not save names'));
+          break;
+        }
+        case 'background':
+          State.save();
+          State.flushCloud();
+          break;
+        case 'foreground':
+          State.reconcileElapsedDecay();
+          break;
+      }
+    });
+    sendProfile();
+    return () => {
+      off();
+      window.clearInterval(watch);
+      if (menuBlocked) unblockUi();
+    };
+  }, [embedded]);
 
   // While any shell panel is open, the Phaser scenes must stop moving the
   // player (keyboard/joystick input still reaches window listeners behind
@@ -243,14 +328,16 @@ function PlayChrome({
   const currentColor = State.data.penguinColor ?? 'blue';
 
   return (
-    <div className="play-shell">
-      <header className="topbar">
-        <button type="button" className="btn tiny back" onClick={() => setPanel('menu')}>
-          Menu
-        </button>
-        <span className="topbar-brand">Pet Village</span>
-        <span className="topbar-user">{userLabel}</span>
-      </header>
+    <div className={`play-shell${embedded ? ' embedded' : ''}`}>
+      {!embedded && (
+        <header className="topbar">
+          <button type="button" className="btn tiny back" onClick={() => setPanel('menu')}>
+            Menu
+          </button>
+          <span className="topbar-brand">Pet Village</span>
+          <span className="topbar-user">{userLabel}</span>
+        </header>
+      )}
       {children}
       {panel === 'menu' && (
         <div className="confirm-dim" onClick={() => setPanel(null)}>
@@ -377,12 +464,16 @@ function publishSled(snapshot: FunctionReturnType<typeof api.sled.snapshot>) {
   setSledServerSnapshot(snapshot ?? null);
 }
 
-function CloudGame() {
+function CloudGameWithAuthActions() {
+  const { signOut } = useAuthActions();
+  return <CloudGame signOut={signOut} />;
+}
+
+function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
   const upsert = useMutation(api.saves.upsertMine);
   const viewer = useQuery(api.users.viewer);
   const updateNames = useMutation(api.profiles.updateMine);
   const convex = useConvex();
-  const { signOut } = useAuthActions();
   const [hydrated, setHydrated] = useState(false);
   const [gameKey, setGameKey] = useState(0);
   const hydratedRef = useRef(false);
@@ -715,8 +806,60 @@ export function App() {
         <AuthPanel onGuest={() => setGuest(true)} />
       </Unauthenticated>
       <Authenticated>
-        <CloudGame />
+        <CloudGameWithAuthActions />
       </Authenticated>
     </>
   );
+}
+
+function BootScreen({ status }: { status: string }) {
+  return (
+    <div className="boot">
+      <div className="boot-stack">
+        <p className="boot-title">PET VILLAGE</p>
+        <p className="boot-status">{status}</p>
+        <div className="boot-bar" aria-hidden>
+          <div className="boot-bar-fill" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The game inside the native app. Native decides who is playing and owns
+ * sign-in, sign-out and the menu; this only renders the matching game.
+ */
+export function EmbeddedApp() {
+  const session = useSyncExternalStore(subscribeEmbedSession, getEmbedSession);
+  useEffect(() => postToNative({ type: 'ready' }), []);
+
+  if (session === null) return <BootScreen status="Starting…" />;
+  if (session.mode === 'guest') {
+    return <GuestGame onBack={() => postToNative({ type: 'openMenu' })} />;
+  }
+  return (
+    <>
+      <AuthLoading>
+        <BootScreen status="Checking session…" />
+      </AuthLoading>
+      <Unauthenticated>
+        <BootScreen status="Signing in…" />
+        {session.token !== null && <TokenRejected />}
+      </Unauthenticated>
+      <Authenticated>
+        <CloudGame signOut={() => postToNative({ type: 'authExpired' })} />
+      </Authenticated>
+    </>
+  );
+}
+
+/**
+ * Mounted only when native gave us a token yet Convex still says
+ * unauthenticated: the server rejected it. Native already has `ready`, so its
+ * loading timeout won't fire; tell it, so it can sign in again.
+ */
+function TokenRejected() {
+  useEffect(() => postToNative({ type: 'authExpired' }), []);
+  return null;
 }

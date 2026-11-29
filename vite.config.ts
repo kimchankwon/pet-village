@@ -17,6 +17,13 @@ export default defineConfig({
         controls: resolve(__dirname, 'controls.html'),
         fishingPrototypes: resolve(__dirname, 'fishing-prototypes.html'),
       },
+      output: {
+        // Phaser is most of the bundle and only changes on a dependency bump;
+        // its own chunk keeps that cached across app-only deploys.
+        manualChunks(id) {
+          if (id.includes('/node_modules/phaser/')) return 'phaser';
+        },
+      },
     },
   },
 });

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader, makeTappable, uiPx } from '../systems/miniGameHeader';
 import {
   SLED_DIFFICULTIES,
   SLED_COUNTDOWN_MS,
@@ -66,10 +67,11 @@ export class SledRunScene extends Phaser.Scene {
   private startButton!: Phaser.GameObjects.Text;
   private parkButton!: Phaser.GameObjects.Text;
   private difficultyButtons: Phaser.GameObjects.Text[] = [];
+  /** UI scale (1 on desktop); see addMiniGameHeader. */
+  private k = 1;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyA!: Phaser.Input.Keyboard.Key;
   private keyD!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
   private previousSteering: -1 | 0 | 1 = 0;
   private lastSteerSentAt = 0;
   private localCountdownEnd = 0;
@@ -126,7 +128,6 @@ export class SledRunScene extends Phaser.Scene {
     this.cursors = keyboard.createCursorKeys();
     this.keyA = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keyEsc = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     let cleaned = false;
     const cleanup = () => {
@@ -441,41 +442,58 @@ export class SledRunScene extends Phaser.Scene {
 
   private buildUi() {
     const center = this.scale.width / 2;
-    this.add.rectangle(center, 31, 300, 48, 0x173a57, 0.92).setStrokeStyle(2, 0xeaf7ff).setDepth(100);
-    this.add.text(center, 30, 'SLED RUN', {
-      fontFamily: 'monospace', fontSize: '26px', color: '#ffffff', fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(101);
-    this.queueText = this.add.text(16, 16, '', {
-      fontFamily: 'monospace', fontSize: '13px', color: '#ffffff',
-      backgroundColor: '#173a57dd', padding: { x: 8, y: 6 },
-    }).setDepth(101);
-    this.statusText = this.add.text(center, 70, '', {
-      fontFamily: 'monospace', fontSize: '14px', color: '#173a57',
-      backgroundColor: '#ffffffdd', padding: { x: 9, y: 5 }, align: 'center',
-    }).setOrigin(0.5).setDepth(101);
-    this.hudText = this.add.text(this.scale.width - 16, 16, '', {
-      fontFamily: 'monospace', fontSize: '13px', color: '#ffffff', align: 'right',
-      backgroundColor: '#173a57dd', padding: { x: 8, y: 6 },
+    // Back is shown only between runs (see acceptSnapshot); ESC leaves any time.
+    const header = addMiniGameHeader(this, { title: 'SLED RUN', onBack: () => this.leave() });
+    this.parkButton = header.back;
+    const { k, touch } = header;
+    this.k = k;
+    // Bottom-left, above the steering hint: the header owns the top-left corner.
+    this.queueText = this.add.text(16 * k, this.scale.height - 44 * k, '', {
+      fontFamily: 'monospace', fontSize: uiPx(13, k), color: '#ffffff',
+      backgroundColor: '#173a57dd', padding: { x: 8 * k, y: 6 * k },
+    }).setOrigin(0, 1).setDepth(101);
+    // Phones: the status card starts below the (three-line) HUD box and wraps;
+    // the lobby buttons follow it (see layoutPhoneLobby).
+    this.statusText = this.add.text(center, k > 1 ? (16 + 3 * 13 * 1.3 + 12 + 10) * k : 70, '', {
+      fontFamily: 'monospace', fontSize: uiPx(14, k), color: '#173a57',
+      backgroundColor: '#ffffffdd', padding: { x: 9 * k, y: 5 * k }, align: 'center',
+      ...(k > 1 ? { wordWrap: { width: this.scale.width - 48 * k } } : {}),
+    }).setOrigin(0.5, k > 1 ? 0 : 0.5).setDepth(101);
+    this.hudText = this.add.text(this.scale.width - 16 * k, 16 * k, '', {
+      fontFamily: 'monospace', fontSize: uiPx(13, k), color: '#ffffff', align: 'right',
+      backgroundColor: '#173a57dd', padding: { x: 8 * k, y: 6 * k },
     }).setOrigin(1, 0).setDepth(101);
 
     this.difficultyButtons = SLED_DIFFICULTIES.map((difficulty, index) => {
       const label = difficulty[0]!.toUpperCase() + difficulty.slice(1);
-      const button = this.makeButton(center - 118 + index * 118, 112, label, () => this.chooseDifficulty(difficulty));
+      const button = this.makeButton(center - 118 * k + index * 118 * k, 112, label, () => this.chooseDifficulty(difficulty));
       return button;
     });
-    this.startButton = this.makeButton(center, 158, 'START RUN', () => this.startRace()).setStyle({ fontSize: '18px' });
-    this.parkButton = this.makeButton(62, this.scale.height - 32, '← PARK', () => this.leave()).setScrollFactor(0);
-    this.add.text(center, this.scale.height - 26, '← / → or A / D  •  tap either side to steer', {
-      fontFamily: 'monospace', fontSize: '12px', color: '#173a57',
-      backgroundColor: '#ffffffcc', padding: { x: 7, y: 4 },
+    this.startButton = this.makeButton(center, 158, 'START RUN', () => this.startRace(), 18);
+    this.add.text(center, this.scale.height - 26 * k, touch ? 'Tap either side to steer' : '← / → or A / D  •  tap either side to steer', {
+      fontFamily: 'monospace', fontSize: uiPx(12, k), color: '#173a57',
+      backgroundColor: '#ffffffcc', padding: { x: 7 * k, y: 4 * k },
     }).setOrigin(0.5).setDepth(101);
   }
 
-  private makeButton(x: number, y: number, label: string, action: () => void) {
+  /** Phones: stack the lobby buttons under the status card, however many lines it wraps to. */
+  private layoutPhoneLobby() {
+    const k = this.k;
+    const top = this.statusText.y + this.statusText.height + 12 * k;
+    const diffVisible = this.difficultyButtons.some((button) => button.visible);
+    const diffY = top + (this.difficultyButtons[0]?.height ?? 0) / 2;
+    this.difficultyButtons.forEach((button) => button.setY(diffY));
+    const startTop = diffVisible ? diffY + (this.difficultyButtons[0]?.height ?? 0) / 2 + 12 * k : top;
+    this.startButton.setY(startTop + this.startButton.height / 2);
+  }
+
+  private makeButton(x: number, y: number, label: string, action: () => void, fontSize = 14) {
+    const k = this.k;
     const button = this.add.text(x, y, label, {
-      fontFamily: 'monospace', fontSize: '14px', color: '#ffffff',
-      backgroundColor: '#2d6f98', padding: { x: 12, y: 7 },
-    }).setOrigin(0.5).setDepth(105).setInteractive({ useHandCursor: true });
+      fontFamily: 'monospace', fontSize: uiPx(fontSize, k), color: '#ffffff',
+      backgroundColor: '#2d6f98', padding: { x: 12 * k, y: 7 * k },
+    }).setOrigin(0.5).setDepth(105);
+    makeTappable(button, k);
     button.on('pointerover', () => button.setBackgroundColor('#4194c5'));
     button.on('pointerout', () => button.setBackgroundColor('#2d6f98'));
     button.on('pointerdown', action);
@@ -584,7 +602,9 @@ export class SledRunScene extends Phaser.Scene {
         rested ? finish : `${finish}\n${tooTiredMessage(State.data.petName, cost)}`,
       );
     }
+    if (this.k > 1) this.layoutPhoneLobby();
   }
+
 
   private renderCourse(localProgress: number) {
     const graphics = this.courseGraphics.clear();
@@ -776,10 +796,6 @@ export class SledRunScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc)) {
-      this.leave();
-      return;
-    }
     // Sitting the run out — no steering to send, no sled of ours to simulate.
     if (this.tooTired || !this.snapshot) return;
     const pointer = this.input.activePointer;

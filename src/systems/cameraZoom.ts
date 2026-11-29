@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Joystick } from './Joystick';
 import { zoomPolicy, type CameraZoomKind } from './cameraZoomPolicy';
+import { sceneUiScale } from './hudLayout';
 
 /** How far you can zoom out / in. */
 export const ZOOM_MIN = 0.9;
@@ -280,18 +281,20 @@ interface ZoomSliderOpts {
   isBlocked: () => boolean;
 }
 
-/** Vertical zoom slider anchored to the right edge of the view. */
+/** Vertical zoom slider anchored to the right edge of the view, sized by the UI scale. */
 class ZoomSlider {
   private scene: Phaser.Scene;
   private opts: ZoomSliderOpts;
   private root: Phaser.GameObjects.Container;
-  private track: Phaser.GameObjects.Rectangle;
-  private fill: Phaser.GameObjects.Rectangle;
-  private thumb: Phaser.GameObjects.Arc;
+  private track!: Phaser.GameObjects.Rectangle;
+  private fill!: Phaser.GameObjects.Rectangle;
+  private thumb!: Phaser.GameObjects.Arc;
   private pointerId: number | null = null;
+  /** UI scale the chrome was last built at (0 = not built yet). */
+  private k = 0;
   private trackH = 160;
   private trackW = 10;
-  private readonly padRight = 18;
+  private padRight = 18;
 
   constructor(scene: Phaser.Scene, opts: ZoomSliderOpts) {
     this.scene = scene;
@@ -299,47 +302,11 @@ class ZoomSlider {
 
     this.root = scene.add.container(0, 0).setScrollFactor(0).setDepth(1460);
 
-    const bg = scene.add
-      .rectangle(0, 0, 36, this.trackH + 48, 0x1a1a2e, 0.55)
-      .setStrokeStyle(2, 0xffffff, 0.12);
-    this.track = scene.add.rectangle(0, 0, this.trackW, this.trackH, 0x3d3d5c).setOrigin(0.5);
-    // Origin top — sync() pins the top to the thumb and grows toward the bottom.
-    this.fill = scene.add.rectangle(0, 0, this.trackW, 2, 0x6b63a8).setOrigin(0.5, 0);
-    this.thumb = scene.add.circle(0, 0, 11, 0xffe066).setStrokeStyle(2, 0x1a1a2e, 0.9);
-
-    const plus = scene.add
-      .text(0, -this.trackH / 2 - 18, '+', {
-        fontFamily: 'monospace',
-        fontSize: '16px',
-        color: '#ffe066',
-      })
-      .setOrigin(0.5);
-    const minus = scene.add
-      .text(0, this.trackH / 2 + 16, '−', {
-        fontFamily: 'monospace',
-        fontSize: '16px',
-        color: '#ffe066',
-      })
-      .setOrigin(0.5);
-
-    this.root.add([bg, this.track, this.fill, this.thumb, plus, minus]);
-    // Mark after children exist so clearCameraIgnore can un-ignore them on the UI cam.
-    markAsUi(scene, this.root);
-
-    // Hit area covers the whole chrome so it's easy to grab on touch.
-    bg.setInteractive({ useHandCursor: true });
-    bg.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.opts.isBlocked()) return;
-      this.pointerId = p.id;
-      this.applyFromPointer(p);
-    });
-
     scene.input.on('pointermove', this.onMove);
     scene.input.on('pointerup', this.onUp);
     scene.input.on('pointerupoutside', this.onUp);
 
     this.place();
-    this.sync();
     scene.scale.on('resize', this.place);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.scale.off('resize', this.place);
@@ -353,6 +320,39 @@ class ZoomSlider {
     if (p.id === this.pointerId) return true;
     const b = this.root.getBounds();
     return b.contains(p.x, p.y);
+  }
+
+  private build(k: number) {
+    const scene = this.scene;
+    this.root.removeAll(true);
+    this.trackH = 160 * k;
+    this.trackW = 10 * k;
+    this.padRight = 18 * k;
+
+    const bg = scene.add
+      .rectangle(0, 0, 36 * k, this.trackH + 48 * k, 0x1a1a2e, 0.55)
+      .setStrokeStyle(2 * k, 0xffffff, 0.12);
+    this.track = scene.add.rectangle(0, 0, this.trackW, this.trackH, 0x3d3d5c).setOrigin(0.5);
+    // Origin top — sync() pins the top to the thumb and grows toward the bottom.
+    this.fill = scene.add.rectangle(0, 0, this.trackW, 2, 0x6b63a8).setOrigin(0.5, 0);
+    this.thumb = scene.add.circle(0, 0, 11 * k, 0xffe066).setStrokeStyle(2 * k, 0x1a1a2e, 0.9);
+
+    const style = { fontFamily: 'monospace', fontSize: `${Math.round(16 * k)}px`, color: '#ffe066' };
+    const plus = scene.add.text(0, -this.trackH / 2 - 18 * k, '+', style).setOrigin(0.5);
+    const minus = scene.add.text(0, this.trackH / 2 + 16 * k, '−', style).setOrigin(0.5);
+
+    this.root.add([bg, this.track, this.fill, this.thumb, plus, minus]);
+    // Mark after children exist so clearCameraIgnore can un-ignore them on the UI cam.
+    markAsUi(scene, this.root);
+
+    // Hit area covers the whole chrome so it's easy to grab on touch.
+    bg.setInteractive({ useHandCursor: true });
+    bg.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.opts.isBlocked()) return;
+      this.pointerId = p.id;
+      this.applyFromPointer(p);
+    });
+    this.sync();
   }
 
   sync() {
@@ -378,8 +378,13 @@ class ZoomSlider {
 
   private place = () => {
     const cam = this.scene.cameras.main;
+    const k = sceneUiScale(this.scene.scale);
+    if (k !== this.k) {
+      this.k = k;
+      this.build(k);
+    }
     // Mid-right, clear of top chrome and the bottom action / Back buttons.
-    const x = cam.width - this.padRight - 8;
+    const x = cam.width - this.padRight - 8 * k;
     const y = cam.height * 0.45;
     this.root.setPosition(x, y);
   };

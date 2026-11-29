@@ -35,19 +35,23 @@ export function isPortraitDesign(width: number, height: number): boolean {
 }
 
 /**
- * On-screen joystick anchor in camera pixels.
- * Portrait (9:16): higher and further right so it clears the thumb reach zone.
+ * Scale for fixed-size UI chrome (menus, pickers) so its design pixels never
+ * render smaller than CSS pixels. Portrait phones get a 640-wide design shown
+ * in ~370 CSS px, which would turn a 14px font into ~8px on screen; this
+ * returns the factor that undoes that. Hosts at or above 1:1 return 1, so
+ * desktop layouts are untouched.
  */
-export function joystickAnchor(
-  camW: number,
-  camH: number,
-  radius: number,
-): { cx: number; cy: number } {
-  if (isPortraitDesign(camW, camH)) {
-    const padLeft = 96;
-    const padBottom = 120;
-    return { cx: padLeft + radius, cy: camH - padBottom - radius };
-  }
-  const pad = 22;
-  return { cx: pad + radius, cy: camH - pad - radius };
+export function uiScaleFor(displayWidth: number, designWidth: number): number {
+  if (!(displayWidth > 0) || !(designWidth > 0)) return 1;
+  return Math.max(1, designWidth / displayWidth);
+}
+
+/**
+ * Top of the BASE_HEIGHT-tall play band when it is centred in a taller
+ * (portrait) canvas. Mini-games authored for the 600px-tall design add this to
+ * their arena y positions so the action sits mid-screen on phones instead of
+ * in a top strip. 0 whenever the canvas is not taller than the design.
+ */
+export function playBandTop(viewH: number): number {
+  return Math.max(0, Math.round((viewH - BASE_HEIGHT) / 2));
 }

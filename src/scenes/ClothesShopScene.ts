@@ -12,6 +12,7 @@ import { placeDoorMat } from '../systems/doorMat';
 import { isInteractSuppressed, isPointerUiBlocked, isUiBlocked } from '../systems/nav';
 import { Joystick } from '../systems/Joystick';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { addRoomHint } from '../systems/roomHint';
 import { CinnamorollNpc } from '../systems/CinnamorollNpc';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
 import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
@@ -118,15 +119,11 @@ export class ClothesShopScene extends Phaser.Scene {
       img.setDepth(tex === 'item-flower' ? feetDepth(img) : img.y);
     }
 
-    const cafeHint = this.add
-      .text(this.cameras.main.width / 2, 40, 'Cafe Cinnamon — E / Space / tap Cinna to browse · ESC / door to leave', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#ffe6f2',
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(1000);
+    const cafeHint = addRoomHint(this, {
+      desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · ESC / door to leave',
+      touch: 'Cafe Cinnamon · tap Cinna to browse · door:\u00a0leave',
+      color: '#ffe6f2',
+    });
     markAsUi(this, cafeHint);
 
     const approvedSpawn = worldSceneSpawn('cafe-cinnamon');
@@ -199,11 +196,11 @@ export class ClothesShopScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { label: '[ Inventory · I ]', shortLabel: '[Inv]', onTap: () => this.openInventory() },
-        { label: '[ Pet · P ]', shortLabel: '[Pet]', onTap: () => this.openPetMenu() },
-        { label: '[ Quest · Q ]', shortLabel: '[Quest]', onTap: () => this.openQuests() },
-        { label: '[ Chat · T ]', shortLabel: '[Chat]', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { label: '[ Moves · N ]', shortLabel: '[Moves]', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => this.openInventory() },
+        { name: 'Pet', key: 'P', onTap: () => this.openPetMenu() },
+        { name: 'Quest', key: 'Q', onTap: () => this.openQuests() },
+        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;

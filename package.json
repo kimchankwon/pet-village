@@ -1,7 +1,7 @@
 {
   "name": "pet-village",
   "private": true,
-  "version": "1.40.5",
+  "version": "1.41.0",
   "type": "module",
   "workspaces": [
     "packages/*"
@@ -11,7 +11,7 @@
     "dev:frontend": "vite",
     "build": "npm run build -w @pet-village/multiplayer-protocol && tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run && npx tsx --test scripts/lib/*.test.mjs src/systems/*.test.ts && npm test -w @pet-village/multiplayer-protocol",
+    "test": "vitest run && npx tsx --test scripts/lib/*.test.mjs src/systems/*.test.ts src/embed/*.test.ts && npm test -w @pet-village/multiplayer-protocol",
     "sim:fishing": "tsx scripts/fishing-sim.mts",
     "sprite:repair": "node scripts/repair-sprite-outline.mjs",
     "sprite:miniteen": "tsx scripts/imagine-to-miniteen.mts",

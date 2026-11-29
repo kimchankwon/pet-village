@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Pet Village",
+    "slug": "pet-village",
+    "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "petvillage",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0e1a28",
+    "ios": {
+      "bundleIdentifier": "com.kimchankwon.petvillage",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.kimchankwon.petvillage",
+      "adaptiveIcon": {
+        "backgroundColor": "#152030",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0e1a28",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-status-bar",
+      "expo-font",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "owner": "xtectra",
+    "extra": {
+      "eas": {
+        "projectId": "5a2db430-11f3-498b-be40-9ead4f26a54a"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5a2db430-11f3-498b-be40-9ead4f26a54a",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
+  }
+}

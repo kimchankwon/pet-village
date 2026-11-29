@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import {
   SKIP_ROPE_MILESTONE_JUMPS,
@@ -13,6 +14,7 @@ import { isUiBlocked } from '../systems/nav';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
+import { playBandTop } from '../game/viewport';
 import { MINITEEN, miniteenDrawScale, miniteenTexPrefix } from '../systems/miniteen';
 
 const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
@@ -93,7 +95,6 @@ export class SkipRopeScene extends Phaser.Scene {
   private petSprite!: Phaser.GameObjects.Sprite;
   private ropeGfx!: Phaser.GameObjects.Graphics;
   private keySpace!: Phaser.Input.Keyboard.Key;
-  private keyEsc!: Phaser.Input.Keyboard.Key;
   private menuOpen = false;
   private ignoreClicksUntil = 0;
 
@@ -108,6 +109,10 @@ export class SkipRopeScene extends Phaser.Scene {
   /** This swing already cleared or failed. */
   private resolvedThisSwing = true;
   private petBaseY = PET_GROUND_Y;
+  /** Top of the centred 600px arena (0 unless the canvas is taller). */
+  private bandTop = 0;
+  /** UI scale (1 on desktop); see addMiniGameHeader. */
+  private k = 1;
   /** Rope stays frozen until this time (after the get-ready beat). */
   private ropeStartsAt = 0;
 
@@ -147,16 +152,21 @@ export class SkipRopeScene extends Phaser.Scene {
     const viewH = this.cameras.main.height;
     this.cameras.main.setBackgroundColor('#1a2838');
     this.petX = cx;
+    // Tall phone canvases: centre the 600px arena; the walls and floor stretch.
+    const bandTop = playBandTop(viewH);
+    this.bandTop = bandTop;
 
     // Winter indoor playroom
-    this.add.rectangle(cx, 90, viewW, 180, 0x3a5068);
-    this.add.rectangle(cx, 280, viewW, 220, 0x2e4258);
-    this.add.rectangle(cx, viewH - 70, viewW, 160, 0xd8e6f2);
+    this.add.rectangle(cx, (180 + bandTop) / 2, viewW, 180 + bandTop, 0x3a5068);
+    this.add.rectangle(cx, bandTop + 280, viewW, 220, 0x2e4258);
+    const floorTop = bandTop + 450;
+    const floorH = viewH - floorTop + 10;
+    this.add.rectangle(cx, floorTop + floorH / 2, viewW, floorH, 0xd8e6f2);
     for (let i = 0; i < 8; i++) {
-      this.add.rectangle(50 + i * 100, 70, 40, 8, 0x5a7088);
+      this.add.rectangle(50 + i * 100, bandTop + 70, 40, 8, 0x5a7088);
     }
 
-    this.petBaseY = PET_GROUND_Y;
+    this.petBaseY = PET_GROUND_Y + bandTop;
     this.petSprite = this.add
       .sprite(this.petX, this.petBaseY, petTextureKey(State.data.petSpecies, 'idle1'))
       .setScale(petDrawScale(this, State.data.petSpecies))
@@ -179,38 +189,56 @@ export class SkipRopeScene extends Phaser.Scene {
     this.ropeGfx = this.add.graphics();
     this.drawRope();
 
-    const title = this.add
-      .text(140, 16, 'SKIP ROPE', { ...FONT, fontSize: '18px', color: '#ffe066' })
-      .setScrollFactor(0);
+    const header = addMiniGameHeader(this, {
+      title: 'SKIP ROPE',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
+    });
+    const title = header.title;
+    this.backBtn = header.back;
+    const { k, touch } = header;
+    this.k = k;
+
+    // Phones: the count drops below the bigger header and Best moves onto
+    // the header row's right end.
     this.countText = this.add
-      .text(20, 44, `Jumps: 0 / ${SKIP_ROPE_TARGET}`, {
+      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, `Jumps: 0 / ${SKIP_ROPE_TARGET}`, {
         ...FONT,
-        fontSize: '16px',
+        fontSize: uiPx(16, k),
         color: '#a8e6cf',
       })
       .setScrollFactor(0);
     this.bestText = this.add
-      .text(viewW - 52, 16, `Best: ${State.data.bestSkipRope || 0}`, { ...FONT, color: '#c8c8dc' })
-      .setOrigin(1, 0)
+      .text(
+        k > 1 ? viewW - 18 * k : viewW - 52,
+        k > 1 ? header.back.y + header.back.height / 2 : 16,
+        `Best: ${State.data.bestSkipRope || 0}`,
+        { ...FONT, fontSize: uiPx(14, k), color: '#c8c8dc' },
+      )
+      .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
     this.feedbackText = this.add
-      .text(cx, 110, '', { ...FONT, fontSize: '20px', color: '#ffe066' })
+      .text(cx, bandTop + 110, '', { ...FONT, fontSize: uiPx(20, k), color: '#ffe066' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
-    const hint =
-      `Click / Space / tap to jump · be off the ground when the rope passes · ${SKIP_ROPE_TARGET} wins!`;
+    const hint = touch
+      ? `Tap to jump · be off the ground when the rope passes · ${SKIP_ROPE_TARGET} wins!`
+      : `Click / Space / tap to jump · be off the ground when the rope passes · ${SKIP_ROPE_TARGET} wins!`;
     this.hintText = this.add
-      .text(cx, viewH - 28, hint, {
+      .text(cx, viewH - 28 * k, hint, {
         ...FONT,
-        fontSize: '12px',
+        fontSize: uiPx(12, k),
         color: '#1a1a2e',
+        ...(k > 1 ? { align: 'center', wordWrap: { width: viewW - 32 * k } } : {}),
       })
       .setOrigin(0.5)
       .setScrollFactor(0);
 
     this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     this.time.addEvent({
       delay: 60_000,
@@ -220,16 +248,6 @@ export class SkipRopeScene extends Phaser.Scene {
       },
     });
 
-    this.backBtn = this.add
-      .text(14, 10, '[ Back ]', { ...FONT, fontSize: '18px', color: '#ffb3d1', padding: { x: 8, y: 8 } })
-      .setOrigin(0, 0)
-      .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
-    this.backBtn.on('pointerdown', () => {
-      this.ignoreClicksUntil = this.time.now + 150;
-      this.requestLeave();
-    });
     markAsUi(
       this,
       title,
@@ -258,7 +276,7 @@ export class SkipRopeScene extends Phaser.Scene {
     // A visit is a run, so the rope is paid for here rather than per jump. Both
     // ways in — the booth outside and the panel's [ Try again ] — check first.
     State.spendEnergy(SKIP_ROPE_ENERGY_COST);
-    toast(this, cx, 150, `-${SKIP_ROPE_ENERGY_COST} energy`, '#ffe066');
+    toast(this, cx, this.bandTop + 150, `-${SKIP_ROPE_ENERGY_COST} energy`, '#ffe066');
 
     this.ropeStartsAt = this.time.now + READY_MS;
     this.feedbackText.setText('Get ready…').setColor('#c8c8dc').setAlpha(1);
@@ -730,7 +748,7 @@ export class SkipRopeScene extends Phaser.Scene {
     this.petSprite.stop();
     this.petSprite.setTexture(petTextureKey(State.data.petSpecies, 'happy'));
     this.crowdCheer(true);
-    toast(this, this.cameras.main.width / 2, 150, `+${SKIP_ROPE_WIN_COINS} coins!`, '#a8e6cf');
+    toast(this, this.cameras.main.width / 2, this.bandTop + 150, `+${SKIP_ROPE_WIN_COINS} coins!`, '#a8e6cf');
     this.time.delayedCall(450, () =>
       this.showResultPanel(true, { coins: SKIP_ROPE_WIN_COINS, happiness: SKIP_ROPE_WIN_HAPPINESS }),
     );
@@ -747,17 +765,19 @@ export class SkipRopeScene extends Phaser.Scene {
     this.petSprite.stop();
     this.petSprite.setTexture(petTextureKey(State.data.petSpecies, cleared ? 'happy' : 'sad'));
 
+    // Phones scale the card by s (k capped to the screen width); 1 on desktop.
+    const s = panelScale(this.k, 460, this.cameras.main.width);
     // Pink border like every other modal; the title carries the fail colour.
     const panel = this.add
-      .rectangle(cx, cy, 460, 250, 0x2a2440, 0.97)
+      .rectangle(cx, cy, 460 * s, 250 * s, 0x2a2440, 0.97)
       .setStrokeStyle(3, 0xffb3d1)
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
     const title = this.add
-      .text(cx, cy - 78, cleared ? 'Skip Rope cleared!' : 'Skip Rope failed!', {
+      .text(cx, cy - 78 * s, cleared ? 'Skip Rope cleared!' : 'Skip Rope failed!', {
         ...FONT,
-        fontSize: '22px',
+        fontSize: uiPx(22, s),
         color: cleared ? '#ffe066' : '#ff6b6b',
       })
       .setOrigin(0.5)
@@ -766,55 +786,56 @@ export class SkipRopeScene extends Phaser.Scene {
 
     // A little portrait of the (proud or defeated) pet on the panel.
     const face = this.add
-      .image(cx, cy - 36, petTextureKey(State.data.petSpecies, cleared ? 'happy' : 'sad'))
+      .image(cx, cy - 36 * s, petTextureKey(State.data.petSpecies, cleared ? 'happy' : 'sad'))
       .setScrollFactor(0)
       .setDepth(1601);
-    face.setScale(Math.min(3, 52 / Math.max(face.width, face.height)));
+    face.setScale(Math.min(3 * s, (52 * s) / Math.max(face.width, face.height)));
 
     const rewardLine =
       reward.coins > 0 || reward.happiness > 0
         ? `${this.jumps} jumps · +${reward.coins} coins · +${reward.happiness} happy`
         : `${this.jumps} jumps — clear ${SKIP_ROPE_MILESTONE_JUMPS}+ for a reward`;
     const rewardText = this.add
-      .text(cx, cy + 8, rewardLine, { ...FONT, fontSize: '15px' })
+      .text(cx, cy + 8 * s, rewardLine, { ...FONT, fontSize: panelPx(15, s, this.k) })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const bestLine = this.add
-      .text(cx, cy + 36, `Best: ${State.data.bestSkipRope}`, { ...FONT, color: '#c8c8dc' })
+      .text(cx, cy + 36 * s, `Best: ${State.data.bestSkipRope}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: '#c8c8dc' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
 
     const again = this.add
-      .text(cx - 120, cy + 84, cleared ? '[ Play again ]' : '[ Try again ]', {
+      .text(cx - 120 * s, cy + 84 * s, cleared ? '[ Play again ]' : '[ Try again ]', {
         ...FONT,
-        fontSize: '18px',
+        fontSize: uiPx(18, s),
         color: '#a8e6cf',
-        padding: { x: 10, y: 8 },
+        padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(1601);
+    makeTappable(again, this.k);
     again.on('pointerdown', () => {
       if (!State.hasEnergy(SKIP_ROPE_ENERGY_COST)) {
-        toast(this, cx, cy - 130, tooTiredMessage(State.data.petName, SKIP_ROPE_ENERGY_COST), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, SKIP_ROPE_ENERGY_COST), '#ffb3d1');
         return;
       }
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 135, cy + 84, '[ Back outside ]', {
+      .text(cx + 135 * s, cy + 84 * s, '[ Back outside ]', {
         ...FONT,
-        fontSize: '18px',
+        fontSize: uiPx(18, s),
         color: '#ffb3d1',
-        padding: { x: 10, y: 8 },
+        padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(1601);
+    makeTappable(leave, this.k);
+
     leave.on('pointerdown', () => this.scene.start('WestPark', { spawn: 'skiprope' }));
     markAsUi(this, panel, title, face, rewardText, bestLine, again, leave);
   }
@@ -845,11 +866,6 @@ export class SkipRopeScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number) {
     if (isUiBlocked() || this.menuOpen) return;
-
-    if (Phaser.Input.Keyboard.JustDown(this.keyEsc)) {
-      this.requestLeave();
-      return;
-    }
 
     // Failed/done: the rope freezes where the run ended.
     if (this.mode === 'done' || this.mode === 'failed') return;
