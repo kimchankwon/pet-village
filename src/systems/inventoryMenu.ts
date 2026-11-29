@@ -56,7 +56,8 @@ export function openInventoryMenu(scene: Phaser.Scene, cbs: InventoryMenuCallbac
       },
     ],
     {
-      subtitle: `${State.coins} coins · I opens your items and clothes`,
+      // I is the keyboard shortcut; phones have no keyboard.
+      subtitle: scene.sys.game.device.input.touch ? `${State.coins} coins` : `${State.coins} coins · I opens your items and clothes`,
       face: 'penguin-down',
     },
   );
