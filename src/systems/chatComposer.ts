@@ -42,8 +42,8 @@ const COMPOSER_DEPTH = 1600;
 const OPEN_KEY = 't';
 
 const HINT_TEXT = `Enter send · Esc or tap away · ${CHAT_MAX_LENGTH} max`;
-/** Phones have no Esc, their Return key says what it does, and tapping away is what a thumb tries anyway: no hint. */
-const HINT_TEXT_TOUCH = '';
+/** Phones: the on-screen keyboard has Return, not Enter or Esc. */
+const TOUCH_HINT_TEXT = `Return sends · tap away to close · ${CHAT_MAX_LENGTH} max`;
 const HINT_COLOR = '#8a8a9e';
 /** Long enough to read, short enough that the hint is back before you retry. */
 const HINT_NUDGE_MS = 1_200;
@@ -64,6 +64,10 @@ export class ChatComposer {
   private readonly options: ChatComposerOptions;
   private readonly line: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
+
+  private hintText(): string {
+    return this.scene.sys.game.device.input.touch ? TOUCH_HINT_TEXT : HINT_TEXT;
+  }
   /** The field the browser types into, and the only copy of the draft. */
   private readonly field: HTMLInputElement;
   private opened = false;
@@ -132,10 +136,6 @@ export class ChatComposer {
 
   isOpen() {
     return this.opened;
-  }
-
-  private hintText() {
-    return this.scene.sys.game.device.input.touch ? HINT_TEXT_TOUCH : HINT_TEXT;
   }
 
   /** What the field holds, clipped to something the village would accept. */
@@ -282,7 +282,7 @@ export class ChatComposer {
     beginTextEntry();
     this.line.setVisible(true);
     // A close mid-nudge leaves the flashed text behind; every line starts fresh.
-    this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(this.hintText() !== '');
+    this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(true);
     this.field.value = '';
     this.field.style.display = 'block';
     this.render();
@@ -313,7 +313,7 @@ export class ChatComposer {
     this.hint.setText('One moment — catching your breath…').setColor('#ffe066').setVisible(true);
     this.scene.time.delayedCall(HINT_NUDGE_MS, () => {
       if (this.disposed) return;
-      this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(this.opened && this.hintText() !== '');
+      this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(this.opened);
     });
   }
 

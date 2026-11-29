@@ -8,7 +8,7 @@ import {
   rewardSummary,
   type QuestDef,
 } from './quests';
-import { Menu, isTouch, type MenuOption } from './UI';
+import { Menu, type MenuOption } from './UI';
 
 export interface QuestMenuCallbacks {
   closeMenu: () => void;
@@ -46,10 +46,14 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
     });
   }
 
+  // Q is the keyboard shortcut; phones have no keyboard.
+  const touch = scene.sys.game.device.input.touch;
   const subtitle =
     active.length === 0 && completed.length === 0
-      ? 'Look for ! above a villager'
-      : `${active.length} active · ${completed.length} done${isTouch(scene) ? '' : ' · Q closes'}`;
+      ? touch
+        ? 'Look for ! above villagers'
+        : 'Q opens the quest log · look for ! above villagers'
+      : `Active ${active.length} · Completed ${completed.length}${touch ? '' : ' · Q toggles this log'}`;
 
   const menu = new Menu(scene, 'Quests', options, {
     subtitle,

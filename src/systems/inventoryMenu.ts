@@ -4,7 +4,7 @@ import { ACCESSORY_LIST } from './accessories';
 import { ITEMS, State, type ItemDef } from './GameState';
 import type { Pet } from './Pet';
 import { feedMenuOptions, petNeedsSubtitle } from './petFeedMenu';
-import { Menu, isTouch, menuFocusForIndex, type MenuOption } from './UI';
+import { Menu, menuFocusForIndex, type MenuOption } from './UI';
 
 export interface InventoryMenuCallbacks {
   closeMenu: () => void;
@@ -56,8 +56,8 @@ export function openInventoryMenu(scene: Phaser.Scene, cbs: InventoryMenuCallbac
       },
     ],
     {
-      // The chip that opened this is on screen; only a keyboard needs the letter.
-      subtitle: isTouch(scene) ? `${State.coins} coins` : `${State.coins} coins · I opens and closes this`,
+      // I is the keyboard shortcut; phones have no keyboard.
+      subtitle: scene.sys.game.device.input.touch ? `${State.coins} coins` : `${State.coins} coins · I opens your items and clothes`,
       face: 'penguin-down',
     },
   );
