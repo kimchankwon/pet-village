@@ -173,7 +173,7 @@ export class HouseScene extends Phaser.Scene {
     // On phones the hint wraps under the Decorate button instead of running into it.
     const houseHint = addRoomHint(this, {
       desktop: 'Your House — I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave',
-      touch: 'Your House · Inv for items · Pet for care · Decorate to arrange · door:\u00a0leave',
+      touch: 'Your House',
       color: '#c8c8dc',
       top: decorateBtn.y + decorateBtn.height + 6,
       reserveRight: decorateBtn.width + 10,
@@ -637,7 +637,7 @@ export class HouseScene extends Phaser.Scene {
       const near = this.nearestHouseInteractable();
       this.setHighlight(near?.targets);
       if (near) {
-        this.prompt.show(near.label);
+        this.prompt.show(near.label, near.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||

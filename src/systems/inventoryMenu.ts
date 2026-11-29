@@ -85,7 +85,7 @@ function openPlayerClothes(
 
   if (options.length === 0) {
     options.push({
-      label: 'No clothes yet — visit Cinnamoroll!',
+      label: 'No clothes yet — visit Cafe Cinnamon!',
       disabled: true,
       onSelect: () => undefined,
     });

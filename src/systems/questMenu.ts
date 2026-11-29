@@ -25,7 +25,7 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
 
   if (active.length === 0 && completed.length === 0) {
     options.push({
-      label: 'No quests yet — talk to Bongbongee in Town!',
+      label: 'No quests yet. Talk to Bongbongee in Town.',
       disabled: true,
       onSelect: () => undefined,
     });

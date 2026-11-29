@@ -16,7 +16,7 @@ export function clothesPetMenuOption(
 ): MenuOption {
   const owned = State.ownedAccessoryIds().filter((id) => !State.isPenguinAccessory(id)).length;
   return {
-    label: owned === 0 ? 'Pet clothes (visit Cinnamoroll!)' : `Pet clothes · ${owned} owned`,
+    label: owned === 0 ? 'Pet clothes · sold at Cafe Cinnamon' : `Pet clothes · ${owned} owned`,
     icon: 'acc-cloud-bow',
     disabled: owned === 0,
     onSelect: () => {

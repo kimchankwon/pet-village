@@ -111,7 +111,7 @@ export class ShopScene extends Phaser.Scene {
 
     const shopHint = addRoomHint(this, {
       desktop: "Daniel's Shop — E / Space / tap Daniel to browse · ESC / door to leave",
-      touch: "Daniel's Shop · tap Daniel to browse · door:\u00a0leave",
+      touch: "Daniel's Shop",
       color: '#c8c8dc',
     });
     markAsUi(this, shopHint);
@@ -507,7 +507,7 @@ export class ShopScene extends Phaser.Scene {
       const near = this.nearestInteractable();
       this.setHighlight(near?.targets);
       if (near) {
-        this.prompt.show(near.label);
+        this.prompt.show(near.label, near.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||

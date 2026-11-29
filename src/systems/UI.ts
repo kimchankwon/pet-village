@@ -12,12 +12,25 @@ import {
   type ChipLabel,
   type ChipTier,
 } from './bottomButtonsPolicy';
-import { HUD_PANEL_H, HUD_PANEL_W, hudPanel, hudRightEdge, promptCenterY, sceneUiScale } from './hudLayout';
+import { HUD_PANEL_W, hudPanel, hudPanelHeight, hudRightEdge, promptCenterY, sceneUiScale } from './hudLayout';
+import { isEmbedded } from '../embed/nativeBridge';
 
 export { isBottomButtonsCompact } from './bottomButtonsPolicy';
 
 const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
 const FONT_SM = { fontFamily: 'monospace', fontSize: '12px', color: '#ffffff' };
+
+/** True on phones and tablets: copy says "tap", and key hints are left out. */
+export function isTouch(scene: Phaser.Scene): boolean {
+  return Boolean(scene.sys.game.device.input.touch);
+}
+
+/** Smallest comfortable tap target, in CSS px (= iOS pt). */
+const MIN_TAP = 44;
+/** Solid chrome behind HUD text, so the world never shows through the words. */
+const CHROME_FILL = 0x241f35;
+const CHROME_LINE = 0x4a4370;
+const CHIP_BG = '#3a3352';
 
 const ROW_IDLE = 0x4a4370;
 const ROW_SELECTED = 0x6b63a8;
@@ -34,8 +47,8 @@ export const DEFAULT_MENU_PAGE_SIZE = 5;
 export class HUD {
   private scene: Phaser.Scene;
   private root!: Phaser.GameObjects.Container;
-  private nameText!: Phaser.GameObjects.Text;
-  private coinText!: Phaser.GameObjects.Text;
+  private nameText?: Phaser.GameObjects.Text;
+  private coinText?: Phaser.GameObjects.Text;
   private bars: { key: 'hunger' | 'happiness' | 'energy'; fill: Phaser.GameObjects.Rectangle }[] = [];
   private k = 0;
   private barW = 110;
@@ -59,15 +72,24 @@ export class HUD {
     this.bars = [];
     this.barW = 110 * k;
 
-    const panel = scene.add.rectangle(0, 0, HUD_PANEL_W * k, HUD_PANEL_H * k, 0x1a1a2e, 0.75).setOrigin(0);
+    // In the app the native top bar shows the pet's name and coins; saying
+    // both again here only covers more of the village.
+    const compact = isEmbedded();
+    const panel = scene.add
+      .rectangle(0, 0, HUD_PANEL_W * k, hudPanelHeight(compact) * k, CHROME_FILL, 0.94)
+      .setOrigin(0)
+      .setStrokeStyle(2 * k, CHROME_LINE);
     this.root.add(panel);
+    this.nameText = undefined;
+    this.coinText = undefined;
 
-    this.nameText = scene.add.text(8 * k, 8 * k, '', { ...FONT, fontSize: px(14), color: '#ffb3d1' });
-    this.root.add(this.nameText);
-
-    const coin = scene.add.image(16 * k, 38 * k, 'coin').setScale(0.9 * k);
-    this.coinText = scene.add.text(30 * k, 30 * k, '0', { ...FONT, fontSize: px(14) });
-    this.root.add([coin, this.coinText]);
+    if (!compact) {
+      this.nameText = scene.add.text(8 * k, 8 * k, '', { ...FONT, fontSize: px(14), color: '#ffb3d1' });
+      const coin = scene.add.image(16 * k, 38 * k, 'coin').setScale(0.9 * k);
+      this.coinText = scene.add.text(30 * k, 30 * k, '0', { ...FONT, fontSize: px(14) });
+      this.root.add([this.nameText, coin, this.coinText]);
+    }
+    const firstRow = compact ? 18 : 58;
 
     const defs: { key: 'hunger' | 'happiness' | 'energy'; label: string; color: number }[] = [
       { key: 'hunger', label: 'Food', color: 0xff9f43 },
@@ -75,7 +97,7 @@ export class HUD {
       { key: 'energy', label: 'Energy', color: 0x74b9ff },
     ];
     defs.forEach((d, i) => {
-      const y = (58 + i * 20) * k;
+      const y = (firstRow + i * 20) * k;
       this.root.add(scene.add.text(8 * k, y - 6 * k, d.label, { ...FONT_SM, fontSize: px(12), color: '#c8c8dc' }));
       this.root.add(scene.add.rectangle(68 * k, y, this.barW, 10 * k, 0x3d3d5c).setOrigin(0, 0.5));
       const fill = scene.add.rectangle(68 * k, y, this.barW, 10 * k, d.color).setOrigin(0, 0.5);
@@ -100,8 +122,8 @@ export class HUD {
   };
 
   refresh() {
-    this.nameText.setText(State.data.petName || 'Your pet');
-    this.coinText.setText(String(State.coins));
+    this.nameText?.setText(State.data.petName || 'Your pet');
+    this.coinText?.setText(String(State.coins));
     for (const b of this.bars) {
       b.fill.width = Math.max(0, (State.data.pet[b.key] / 100) * this.barW);
     }
@@ -185,7 +207,8 @@ type MenuRow = {
  */
 function fitMenuLabel(label: Phaser.GameObjects.Text, maxWidth: number, k: number) {
   if (label.width <= maxWidth) return;
-  for (const size of [13, 12, 11]) {
+  // Phones wrap sooner rather than shrink: 13 is the smallest a row gets there.
+  for (const size of k > 1 ? [13] : [13, 12, 11]) {
     label.setFontSize(Math.round(size * k));
     if (label.width <= maxWidth) return;
   }
@@ -459,8 +482,9 @@ export class Menu {
           : `↑↓ / WASD  ·  Space / E select  ·  ESC ${layout.back ? 'back' : 'close'}`,
         {
           ...FONT_SM,
-          fontSize: px(10),
-          color: '#8a8a9e',
+          // 12 on phones: 10 CSS px was the smallest text in the game.
+          fontSize: px(scene.sys.game.device.input.touch ? 12 : 10),
+          color: '#a9a9c0',
         },
       )
       .setOrigin(0.5)
@@ -650,7 +674,9 @@ export function bottomButtons(
         ...FONT,
         fontSize: `${Math.round(st.fontSize * k)}px`,
         color: '#ffe066',
-        backgroundColor: '#1a1a2ecc',
+        // Solid, and lighter than the letterbox around a small room, so the
+        // chip keeps its shape wherever the row lands.
+        backgroundColor: st.rowH ? CHIP_BG : '#1a1a2ecc',
       });
       b.setText(chipText(buttons[i]!, tier));
       // setStyle ignores `padding`; it has to go through setPadding.
@@ -692,26 +718,54 @@ export function bottomButtons(
 }
 
 /** Leading keyboard hint on interaction prompts ("E / Space / click — Enter house"). */
-const TOUCH_PROMPT_KEYS = /^E \/ Space \/ click — /;
+const TOUCH_PROMPT_KEYS = /^E(?: \/ Space)? \/ click — /;
 
+/** What a prompt says on a phone: the action alone ("Enter house"). */
+export function touchPromptText(msg: string): string {
+  return msg.replace(TOUCH_PROMPT_KEYS, '');
+}
+
+/**
+ * The "you can do this here" line. With a keyboard it names the keys. On a
+ * phone it is the button: a thumb-sized bar low on the screen that does the
+ * thing when tapped, so nobody has to guess what "tap" was pointing at.
+ */
 export class Prompt {
   private text: Phaser.GameObjects.Text;
   private scene: Phaser.Scene;
   private k = 0;
+  private touch: boolean;
+  private action?: () => void;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.touch = isTouch(scene);
     this.text = scene.add
       .text(0, 0, '', {
         ...FONT,
-        color: '#ffffff',
-        backgroundColor: '#1a1a2ecc',
+        color: this.touch ? '#a8e6cf' : '#ffffff',
+        backgroundColor: this.touch ? '#0d3d2a' : '#1a1a2ecc',
         padding: { x: 10, y: 5 },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1200)
       .setVisible(false);
+    if (this.touch) {
+      this.text.setInteractive({ useHandCursor: true });
+      this.text.on(
+        'pointerdown',
+        (_p: Phaser.Input.Pointer, _x: number, _y: number, event?: Phaser.Types.Input.EventData) => {
+          // Never also a "walk here" tap for the scene underneath.
+          event?.stopPropagation();
+          if (!this.text.visible || isPointerUiBlocked()) return;
+          const run = this.action;
+          // Next tick: the action may open a menu or change scene, and neither
+          // should happen halfway through Phaser handing out this tap.
+          if (run) this.scene.time.delayedCall(0, run);
+        },
+      );
+    }
     markAsUi(scene, this.text);
     this.place();
     scene.scale.on('resize', this.place);
@@ -722,21 +776,28 @@ export class Prompt {
 
   private place = () => {
     const cam = this.scene.cameras.main;
-    const touch = Boolean(this.scene.sys.game.device.input.touch);
     const k = sceneUiScale(this.scene.scale);
     if (k !== this.k) {
       this.k = k;
-      this.text.setFontSize(Math.round(14 * k)).setPadding(10 * k, 5 * k);
+      this.text.setFontSize(Math.round(14 * k));
     }
     // Desktop keeps its unwrapped single line; scaled-up text may need two.
-    if (k > 1) this.text.setWordWrapWidth(cam.width - 24 * k);
-    const y = promptCenterY(cam.width, cam.height, touch, this.text.width, this.text.height, k);
+    if (k > 1) this.text.setWordWrapWidth(cam.width - 56 * k);
+    if (this.touch) {
+      // Measure the bare line, then pad it out to a full tap target.
+      this.text.setPadding(18 * k, 0);
+      this.text.setPadding(18 * k, Math.max(8 * k, (MIN_TAP * k - this.text.height) / 2));
+    } else {
+      this.text.setPadding(10 * k, 5 * k);
+    }
+    const y = promptCenterY(cam.width, cam.height, this.touch, this.text.width, this.text.height, k);
     this.text.setPosition(cam.width / 2, y);
   };
 
-  show(msg: string) {
-    // Key hints mean nothing on a phone; the tap target is the thing itself.
-    const text = this.scene.sys.game.device.input.touch ? msg.replace(TOUCH_PROMPT_KEYS, 'Tap — ') : msg;
+  /** `action` is what a tap on the prompt does (phones only). */
+  show(msg: string, action?: () => void) {
+    this.action = action;
+    const text = this.touch ? touchPromptText(msg) : msg;
     if (this.text.text !== text) {
       this.text.setText(text);
       this.place();
@@ -745,6 +806,7 @@ export class Prompt {
   }
 
   hide() {
+    this.action = undefined;
     this.text.setVisible(false);
   }
 }

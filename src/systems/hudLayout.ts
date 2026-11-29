@@ -1,3 +1,4 @@
+import { isEmbedded } from '../embed/nativeBridge';
 import { isPortraitDesign, uiScaleFor } from '../game/viewport';
 
 /*
@@ -17,6 +18,13 @@ import { isPortraitDesign, uiScaleFor } from '../game/viewport';
 export const HUD_PAD = 10;
 export const HUD_PANEL_W = 190;
 export const HUD_PANEL_H = 128;
+/** In the app the native top bar already shows the pet's name and coins, so the panel is the three need bars only. */
+export const HUD_PANEL_H_COMPACT = 76;
+
+/** Panel height in UI px. `compact` defaults to "running inside the app". */
+export function hudPanelHeight(compact = isEmbedded()): number {
+  return compact ? HUD_PANEL_H_COMPACT : HUD_PANEL_H;
+}
 export const JOYSTICK_RADIUS = 54;
 export const PROMPT_BOTTOM_OFFSET = 76;
 const PROMPT_GAP = 8;
@@ -38,9 +46,9 @@ export function chipBandHeight(camW: number, camH: number, k = 1): number {
   return isPortraitDesign(camW, camH) ? (CHIP_ROW_EDGE + CHIP_ROW_H) * k : 0;
 }
 
-export function hudPanel(camW: number, camH: number, touch: boolean, k = 1): Rect {
+export function hudPanel(camW: number, camH: number, touch: boolean, k = 1, compact = isEmbedded()): Rect {
   const w = HUD_PANEL_W * k;
-  const h = HUD_PANEL_H * k;
+  const h = hudPanelHeight(compact) * k;
   const pad = HUD_PAD * k;
   const bottomY = camH - chipBandHeight(camW, camH, k) - pad - h;
   if (!touch) return { x: pad, y: bottomY, w, h };
@@ -88,8 +96,8 @@ export function joystickCaptures(x: number, y: number, camW: number, camH: numbe
 }
 
 /** HUD panel, joystick (touch) and the portrait chip band: what prompts and the chat line must clear. */
-export function hudObstacles(camW: number, camH: number, touch: boolean, k = 1): Rect[] {
-  const rects: Rect[] = [hudPanel(camW, camH, touch, k)];
+export function hudObstacles(camW: number, camH: number, touch: boolean, k = 1, compact = isEmbedded()): Rect[] {
+  const rects: Rect[] = [hudPanel(camW, camH, touch, k, compact)];
   if (touch) {
     const stick = joystickCenter(camW, camH, k);
     const r = JOYSTICK_RADIUS * k;
@@ -111,8 +119,9 @@ export function promptCenterY(
   promptW: number,
   promptH: number,
   k = 1,
+  compact = isEmbedded(),
 ): number {
-  const obstacles = hudObstacles(camW, camH, touch, k);
+  const obstacles = hudObstacles(camW, camH, touch, k, compact);
   const x = camW / 2 - promptW / 2;
   let centerY = camH - PROMPT_BOTTOM_OFFSET * k;
   for (let moved = true; moved; ) {
@@ -133,9 +142,17 @@ export function promptCenterY(
  * above every HUD obstacle it would run into (HUD panel, joystick, portrait
  * chip row). Zero when the bar clears them sideways.
  */
-export function bottomClearance(camW: number, camH: number, touch: boolean, x: number, w: number, k = 1): number {
+export function bottomClearance(
+  camW: number,
+  camH: number,
+  touch: boolean,
+  x: number,
+  w: number,
+  k = 1,
+  compact = isEmbedded(),
+): number {
   let clearance = 0;
-  for (const obstacle of hudObstacles(camW, camH, touch, k)) {
+  for (const obstacle of hudObstacles(camW, camH, touch, k, compact)) {
     if (x >= obstacle.x + obstacle.w || obstacle.x >= x + w) continue;
     clearance = Math.max(clearance, camH - obstacle.y + PROMPT_GAP * k);
   }
