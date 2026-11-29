@@ -42,6 +42,8 @@ const COMPOSER_DEPTH = 1600;
 const OPEN_KEY = 't';
 
 const HINT_TEXT = `Enter send · Esc or tap away · ${CHAT_MAX_LENGTH} max`;
+/** Phones: the on-screen keyboard has Return, not Enter or Esc. */
+const TOUCH_HINT_TEXT = `Return sends · tap away to close · ${CHAT_MAX_LENGTH} max`;
 const HINT_COLOR = '#8a8a9e';
 /** Long enough to read, short enough that the hint is back before you retry. */
 const HINT_NUDGE_MS = 1_200;
@@ -62,6 +64,10 @@ export class ChatComposer {
   private readonly options: ChatComposerOptions;
   private readonly line: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
+
+  private hintText(): string {
+    return this.scene.sys.game.device.input.touch ? TOUCH_HINT_TEXT : HINT_TEXT;
+  }
   /** The field the browser types into, and the only copy of the draft. */
   private readonly field: HTMLInputElement;
   private opened = false;
@@ -101,7 +107,7 @@ export class ChatComposer {
       .setDepth(COMPOSER_DEPTH)
       .setVisible(false);
     this.hint = scene.add
-      .text(0, 0, HINT_TEXT, {
+      .text(0, 0, this.hintText(), {
         fontFamily: 'monospace',
         fontSize: '10px',
         color: HINT_COLOR,
@@ -265,7 +271,7 @@ export class ChatComposer {
     beginTextEntry();
     this.line.setVisible(true);
     // A close mid-nudge leaves the flashed text behind; every line starts fresh.
-    this.hint.setText(HINT_TEXT).setColor(HINT_COLOR).setVisible(true);
+    this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(true);
     this.field.value = '';
     this.field.style.display = 'block';
     this.render();

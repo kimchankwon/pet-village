@@ -458,7 +458,8 @@ export class WorldMultiplayer {
       };
     });
     this.movesMenu = new Menu(this.scene, 'Moves', options, {
-      subtitle: 'N · pick again or walk to stop',
+      // N is the keyboard shortcut; phones have no keyboard.
+      subtitle: this.scene.sys.game.device.input.touch ? 'Pick again or walk to stop' : 'N · pick again or walk to stop',
       anchor: 'bottom',
     });
     this.movesMenu.onClose = () => {
