@@ -6,6 +6,15 @@ pull requests never edit this file or the version.
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-11-29
+
+### Changed
+- **Pull requests are checked automatically.** CI runs the typecheck, every test suite, the web build, the app's checks and a phone-sized sweep of the main scenes, and a release workflow numbers each merge.
+- perf: lighter first load, 44pt chips on phones, fewer WebView re-renders (#144)
+- feat: Pet Flap and a Four in a Row / Tic-tac-toe table, adapted from The SHED (#145)
+- fix(scripts): validate shrink-plates --height and use fileURLToPath (#146)
+- fix: iOS sweep: typing in the app, keyboard-safe pet naming, joystick bottom-left (#148)
+
 ## [1.41.0] - 2026-11-29
 
 ### Added
