@@ -144,8 +144,14 @@ export default function SignIn() {
             are. The email fields stay up top, clear of the keyboard. */}
         {emailOpen ? null : <View style={styles.spacer} />}
 
-        {emailOpen ? (
-          <View style={styles.actions}>
+        {/* Both groups stay mounted and one is hidden. Taking a filled password
+            field off the screen makes iOS ask "Save Password?", which is wrong
+            when someone only went back. */}
+        <View
+          style={[styles.actions, !emailOpen && styles.hidden]}
+          accessibilityElementsHidden={!emailOpen}
+          importantForAccessibility={emailOpen ? "auto" : "no-hide-descendants"}
+        >
             <TextInput
               style={styles.input}
               value={email}
@@ -185,7 +191,7 @@ export default function SignIn() {
               onSubmitEditing={() => canSubmit && submit()}
               accessibilityLabel="Password"
             />
-            {error ? (
+            {error && emailOpen ? (
               <Text style={styles.error} accessibilityRole="alert">
                 {error}
               </Text>
@@ -203,7 +209,16 @@ export default function SignIn() {
                 style={styles.link}
                 onPress={() => {
                   setError(null);
-                  setEmailOpen(false);
+                  // iOS offers to save a password when a filled password box
+                  // loses focus or leaves the screen. Nobody signed in here, so
+                  // empty the box first, while it still has focus, and only
+                  // then put the keyboard and the form away.
+                  passwordRef.current?.clear();
+                  setPassword("");
+                  setTimeout(() => {
+                    Keyboard.dismiss();
+                    setEmailOpen(false);
+                  }, 200);
                 }}
               >
                 <Text style={styles.linkText}>‹ Back</Text>
@@ -219,10 +234,13 @@ export default function SignIn() {
                 <Text style={styles.linkText}>{mode === "signIn" ? "Create an account" : "I have an account"}</Text>
               </Pressable>
             </View>
-          </View>
-        ) : (
-          <View style={styles.actions}>
-            {error ? (
+        </View>
+        <View
+          style={[styles.actions, emailOpen && styles.hidden]}
+          accessibilityElementsHidden={emailOpen}
+          importantForAccessibility={emailOpen ? "no-hide-descendants" : "auto"}
+        >
+            {error && !emailOpen ? (
               <Text style={styles.error} accessibilityRole="alert">
                 {error}
               </Text>
@@ -253,8 +271,7 @@ export default function SignIn() {
               accessibilityHint="Your village is saved on this phone only"
             />
             <Text style={styles.note}>A guest village stays on this phone.</Text>
-          </View>
-        )}
+        </View>
       </ScrollView>
     </View>
   );
@@ -275,6 +292,7 @@ const styles = StyleSheet.create({
   pet: { width: 66, height: 78 },
   puffle: { width: 62, height: 60 },
   spacer: { flexGrow: 1 },
+  hidden: { display: "none" },
   actions: { width: "100%", maxWidth: 420, gap: 12 },
   googleG: { fontFamily: fonts.pixel, fontSize: 16, color: "#4285F4" },
   input: {
