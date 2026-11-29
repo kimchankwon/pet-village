@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader } from '../systems/miniGameHeader';
+import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
+import { sceneUiScale } from '../systems/hudLayout';
 import { generateTextures } from '../sprites/pixelart';
 import { ITEMS, State } from '../systems/GameState';
 import { FISHING_ENERGY_PER_CAST, tooTiredMessage } from '../systems/gameEnergy';
@@ -124,6 +125,9 @@ export class FishingScene extends Phaser.Scene {
   private pendingSize = 0;
   private bobberHome = { x: 420, y: 360 };
   private reelPulse = 0;
+  /** UI scale (1 on desktop) and touch wording; see addMiniGameHeader. */
+  private k = 1;
+  private touch = false;
 
   constructor() {
     super('Fishing');
@@ -142,6 +146,8 @@ export class FishingScene extends Phaser.Scene {
     this.sweepState = null;
     this.dragStart = null;
     this.pendingFish = null;
+    this.k = sceneUiScale(this.scale);
+    this.touch = Boolean(this.sys.game.device.input.touch);
 
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
@@ -183,23 +189,38 @@ export class FishingScene extends Phaser.Scene {
     this.buildKeepItInHud(viewW, viewH);
     this.buildSweepHud(cx, viewH);
 
+    const header = addMiniGameHeader(this, {
+      title: 'SHORE FISHING',
+      onBack: () => {
+        this.ignoreClicksUntil = this.time.now + 150;
+        this.requestLeave();
+      },
+      isBlocked: () => this.menuOpen,
+    });
+    const title = header.title;
+    this.backBtn = header.back;
+    const k = this.k;
+
+    // Phones: the header's title fills its row, so status and Best/Bait
+    // stack on two rows below it instead of sharing the top edge.
     this.statusText = this.add
-      .text(20, 44, '', { ...FONT, color: '#1a1a2e' })
+      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, '', { ...FONT, fontSize: uiPx(14, k), color: '#1a1a2e' })
       .setScrollFactor(0);
     this.bestText = this.add
       .text(
-        viewW - 52,
-        16,
+        k > 1 ? 20 * k : viewW - 52,
+        k > 1 ? this.statusText.y + 22 * k : 16,
         `Best: ${State.data.biggestCatch || 0}cm · Bait: ${fishingBaitCount(State.data.inventory)}`,
-        { ...FONT, color: '#1a1a2e' },
+        { ...FONT, fontSize: uiPx(14, k), color: '#1a1a2e' },
       )
-      .setOrigin(1, 0)
+      .setOrigin(k > 1 ? 0 : 1, 0)
       .setScrollFactor(0);
     this.hintText = this.add
-      .text(cx, viewH - 28, 'Drag to aim cast · Tap = short cast · Farther = bigger fish', {
+      .text(cx, viewH - 28 * k, 'Drag to aim cast · Tap = short cast · Farther = bigger fish', {
         ...FONT,
-        fontSize: '12px',
+        fontSize: uiPx(12, k),
         color: '#1a1a2e',
+        ...(k > 1 ? { align: 'center', wordWrap: { width: viewW - 32 * k } } : {}),
       })
       .setOrigin(0.5)
       .setScrollFactor(0);
@@ -213,17 +234,6 @@ export class FishingScene extends Phaser.Scene {
         State.tickDecay();
       },
     });
-
-    const header = addMiniGameHeader(this, {
-      title: 'SHORE FISHING',
-      onBack: () => {
-        this.ignoreClicksUntil = this.time.now + 150;
-        this.requestLeave();
-      },
-      isBlocked: () => this.menuOpen,
-    });
-    const title = header.title;
-    this.backBtn = header.back;
     this.keepRoot.setScrollFactor(0);
     this.sweepRoot.setScrollFactor(0);
     markAsUi(
@@ -303,7 +313,7 @@ export class FishingScene extends Phaser.Scene {
     // display origin stale and spill the fill out of its track.
     this.keepFill = this.add.rectangle(40, TRACK_H / 2, 10, 0, 0xa8e6cf);
     const label = this.add
-      .text(0, -TRACK_H / 2 - 20, 'KEEP IT IN', { ...FONT, fontSize: '12px', color: '#ffe066' })
+      .text(0, -TRACK_H / 2 - 20 * this.k, 'KEEP IT IN', { ...FONT, fontSize: uiPx(12, this.k), color: '#ffe066' })
       .setOrigin(0.5);
     this.keepRoot.add([track, this.keepFlash, this.keepBar, this.keepFish, meterTrack, this.keepFill, label]);
   }
@@ -314,13 +324,13 @@ export class FishingScene extends Phaser.Scene {
     this.sweepGfx = this.add.graphics();
     this.sweepFish = this.add.image(0, 0, 'oceanfish-common').setScale(1.6);
     this.sweepText = this.add
-      .text(0, -DIAL_R - 34, 'THE SWEEP', { ...FONT, fontSize: '12px', color: '#ffe066' })
+      .text(0, -DIAL_R - 34 * this.k, 'THE SWEEP', { ...FONT, fontSize: uiPx(12, this.k), color: '#ffe066' })
       .setOrigin(0.5);
     // Stands in for the old slack pips: the stake is the same every strike.
     this.sweepWarn = this.add
-      .text(0, DIAL_R + 20, 'ONE MISS · ONE LAP', {
+      .text(0, DIAL_R + 20 * this.k, 'ONE MISS · ONE LAP', {
         ...FONT,
-        fontSize: '11px',
+        fontSize: uiPx(11, this.k),
         color: '#ff6b6b',
       })
       .setOrigin(0.5);
@@ -538,7 +548,7 @@ export class FishingScene extends Phaser.Scene {
   private beginWait() {
     this.mode = 'waiting';
     this.statusText.setText('Waiting for a bite…');
-    this.hintText.setText('Tap / Space to reel in the line · Watch for !');
+    this.hintText.setText(this.touch ? 'Tap to reel in the line · Watch for !' : 'Tap / Space to reel in the line · Watch for !');
     // Distance is the whole story: it picks the tier and biases the size upward
     // inside it. A tap barely ever finds anything rare; a maxed cast usually does.
     this.pendingFish = rollFishTier(this.castPower);
@@ -568,7 +578,7 @@ export class FishingScene extends Phaser.Scene {
     this.bobber.setPosition(this.bobberHome.x, this.bobberHome.y + 14);
     this.biteBang.setPosition(this.bobber.x, this.bobber.y - 36).setVisible(true);
     this.statusText.setText('A bite! Hook it!');
-    this.hintText.setText('TAP / SPACE now!');
+    this.hintText.setText(this.touch ? 'TAP now!' : 'TAP / SPACE now!');
     this.biteDeadline = this.time.now + this.biteWindowMs;
     this.tweens.add({
       targets: this.rod,
@@ -804,30 +814,32 @@ export class FishingScene extends Phaser.Scene {
     const def = ITEMS[itemId]!;
     const cx = this.cameras.main.width / 2;
     const cy = this.cameras.main.height / 2;
+    // Phones scale the card by s (k capped to the screen width); 1 on desktop.
+    const s = panelScale(this.k, 420, this.cameras.main.width);
     const panel = this.add
-      .rectangle(cx, cy, 420, 260, 0x2a2440)
+      .rectangle(cx, cy, 420 * s, 260 * s, 0x2a2440)
       .setStrokeStyle(3, 0xffb3d1)
       .setScrollFactor(0)
       .setDepth(1600);
     const heading = this.add
-      .text(cx, cy - 90, 'You caught a fish!', { ...FONT, fontSize: '22px', color: '#ffe066' })
+      .text(cx, cy - 90 * s, 'You caught a fish!', { ...FONT, fontSize: uiPx(22, s), color: '#ffe066' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    const fishImg = this.add.image(cx, cy - 28, def.texture).setScale(3.2).setScrollFactor(0).setDepth(1601);
+    const fishImg = this.add.image(cx, cy - 28 * s, def.texture).setScale(3.2 * s).setScrollFactor(0).setDepth(1601);
     const sizeLine = this.add
-      .text(cx, cy + 36, `${def.name} — ${size}cm`, { ...FONT, fontSize: '16px' })
+      .text(cx, cy + 36 * s, `${def.name} — ${size}cm`, { ...FONT, fontSize: uiPx(16, s) })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const bestLine = this.add
       .text(
         cx,
-        cy + 62,
+        cy + 62 * s,
         isBest ? `Personal best!  Best: ${State.data.biggestCatch}cm` : `Best: ${State.data.biggestCatch}cm`,
         {
           ...FONT,
-          fontSize: '13px',
+          fontSize: panelPx(13, s, this.k),
           color: '#c8c8dc',
         },
       )
@@ -835,9 +847,9 @@ export class FishingScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const tip = this.add
-      .text(cx, cy + 88, 'Added to inventory — feed your pet!', {
+      .text(cx, cy + 88 * s, 'Added to inventory — feed your pet!', {
         ...FONT,
-        fontSize: '12px',
+        fontSize: panelPx(12, s, this.k),
         color: '#a8e6cf',
       })
       .setOrigin(0.5)
@@ -854,23 +866,23 @@ export class FishingScene extends Phaser.Scene {
         ? '[ Cast again ]'
         : '[ Too tired ]';
     const again = this.add
-      .text(cx - 110, cy + 118, againLabel, {
+      .text(cx - 110 * s, cy + 118 * s, againLabel, {
         ...FONT,
-        fontSize: '16px',
+        fontSize: uiPx(16, s),
         color: canCastAgain && restedForNextCast ? '#a8e6cf' : '#8a8a9e',
-        padding: { x: 8, y: 6 },
+        padding: { x: 8 * s, y: 6 * s },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     if (canCastAgain) {
-      again.setInteractive({ useHandCursor: true });
+      makeTappable(again, this.k);
       again.on('pointerdown', () => {
         if (!restedForNextCast) {
           toast(
             this,
             cx,
-            cy - 130,
+            cy - 130 * s,
             tooTiredMessage(State.data.petName, FISHING_ENERGY_PER_CAST),
             '#ffb3d1',
           );
@@ -880,16 +892,17 @@ export class FishingScene extends Phaser.Scene {
       });
     }
     const leave = this.add
-      .text(cx + 120, cy + 118, '[ Back to shore ]', {
+      .text(cx + 120 * s, cy + 118 * s, '[ Back to shore ]', {
         ...FONT,
-        fontSize: '16px',
+        fontSize: uiPx(16, s),
         color: '#ffb3d1',
-        padding: { x: 8, y: 6 },
+        padding: { x: 8 * s, y: 6 * s },
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
-      .setDepth(1601)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(1601);
+    makeTappable(leave, this.k);
+
     leave.on('pointerdown', () => this.scene.start('Shore', { spawn: 'fishing' }));
     markAsUi(this, panel, heading, fishImg, sizeLine, bestLine, tip, again, leave);
   }
