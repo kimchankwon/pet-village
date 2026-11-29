@@ -10,7 +10,7 @@ import { isPortraitDesign } from '../game/viewport';
  */
 export function addRoomHint(
   scene: Phaser.Scene,
-  opts: { desktop: string; touch: string; color: string; top?: number },
+  opts: { desktop: string; touch: string; color: string; top?: number; reserveRight?: number },
 ): Phaser.GameObjects.Text {
   const cam = scene.cameras.main;
   const touch = Boolean(scene.sys.game.device.input.touch);
@@ -23,11 +23,16 @@ export function addRoomHint(
       fontSize: `${Math.round(12 * k)}px`,
       color: opts.color,
       align: 'center',
-      ...(compact ? { wordWrap: { width: cam.width - 24 * k } } : {}),
     })
     .setOrigin(0.5)
     .setScrollFactor(0)
     .setDepth(1000);
-  if (opts.top !== undefined && compact) hint.setY(Math.max(40, opts.top + hint.height / 2));
+  // Even a wide desktop window wraps if the one-line hint would run under a
+  // button pinned to the top-right corner.
+  const collides = opts.reserveRight !== undefined && cam.width / 2 + hint.width / 2 > cam.width - opts.reserveRight - 8;
+  if (compact || collides) {
+    hint.setWordWrapWidth(cam.width - 24 * k);
+    if (opts.top !== undefined) hint.setY(Math.max(40, opts.top + hint.height / 2));
+  }
   return hint;
 }

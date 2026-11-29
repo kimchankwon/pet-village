@@ -136,7 +136,14 @@ export default function Play() {
       </View>
 
       <View style={styles.stage}>
-        <GameView ref={game} uri={URI} origin={ORIGIN} onMessage={onMessage} onLoadError={setLoadError} />
+        <GameView
+          ref={game}
+          uri={URI}
+          origin={ORIGIN}
+          onMessage={onMessage}
+          onLoadError={setLoadError}
+          onRecover={() => setReady(false)}
+        />
         {!ready && !loadError ? (
           <View style={styles.overlay} pointerEvents="none">
             <Text style={styles.loadingTitle}>PET VILLAGE</Text>

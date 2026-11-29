@@ -30,6 +30,13 @@ export default function Menu() {
     return () => sendToGame({ type: "menu", open: false });
   }, []);
 
+  // Opened while the village was still loading: the game's listener wasn't
+  // there for the first message, so say it again once it reports in.
+  const gameReady = profile !== null;
+  useEffect(() => {
+    if (gameReady) sendToGame({ type: "menu", open: true });
+  }, [gameReady]);
+
   const close = () => (router.canGoBack() ? router.back() : router.replace("/play"));
   const back = () => (view === "root" ? close() : setView("root"));
 

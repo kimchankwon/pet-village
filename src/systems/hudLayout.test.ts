@@ -93,3 +93,18 @@ test('a bar wide enough to reach the HUD is lifted above it; a centred desktop b
   // Desktop: a 520-wide bar centred on a 1010-wide camera starts right of the HUD.
   assert.equal(bottomClearance(1010, 600, false, 245, 520), 0);
 });
+
+test('short touch landscape puts the HUD beside the joystick instead of off the top', () => {
+  // 844x240 CSS host -> 2110x600 design at k = 2.5 (stacking needs ~670px).
+  const [camW, camH, k] = [2110, 600, 2.5];
+  const hud = hudPanel(camW, camH, true, k);
+  const stick = joystickCenter(camW, camH, k);
+  const r = 54 * k;
+  assert.ok(hud.y >= 0 && hud.y + hud.h <= camH, `HUD on screen (y=${hud.y})`);
+  assert.ok(hud.x >= stick.cx + r, 'HUD clears the joystick to its right');
+  assert.ok(hud.x + hud.w <= camW);
+  // A normal landscape phone still stacks the HUD above the joystick.
+  const tall = hudPanel(750, 600, true, 1);
+  assert.equal(tall.x, 10);
+  assert.ok(tall.y + tall.h <= joystickCenter(750, 600, 1).cy - 54);
+});

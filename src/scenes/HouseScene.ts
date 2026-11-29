@@ -176,6 +176,7 @@ export class HouseScene extends Phaser.Scene {
       touch: 'Your House · Inv for items · Pet for care · Decorate to arrange · door:\u00a0leave',
       color: '#c8c8dc',
       top: decorateBtn.y + decorateBtn.height + 6,
+      reserveRight: decorateBtn.width + 10,
     });
     markAsUi(this, houseHint, decorateBtn);
 

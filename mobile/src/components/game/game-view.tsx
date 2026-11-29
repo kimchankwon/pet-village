@@ -9,7 +9,7 @@ import { colors } from "@/theme";
 import type { GameViewHandle, GameViewProps } from "./types";
 
 export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameView(
-  { uri, origin, onMessage, onLoadError },
+  { uri, origin, onMessage, onLoadError, onRecover },
   ref,
 ) {
   const webView = useRef<WebView<object>>(null);
@@ -39,8 +39,14 @@ export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameV
       onHttpError={(event: WebViewHttpErrorEvent) => {
         if (event.nativeEvent.url.split("?")[0] === uri.split("?")[0]) onLoadError(`HTTP ${event.nativeEvent.statusCode}`);
       }}
-      onContentProcessDidTerminate={() => webView.current?.reload()}
-      onRenderProcessGone={() => webView.current?.reload()}
+      onContentProcessDidTerminate={() => {
+        onRecover?.();
+        webView.current?.reload();
+      }}
+      onRenderProcessGone={() => {
+        onRecover?.();
+        webView.current?.reload();
+      }}
       javaScriptEnabled
       domStorageEnabled
       cacheEnabled

@@ -12,4 +12,6 @@ export interface GameViewProps {
   origin: string;
   onMessage(message: GameToNative): void;
   onLoadError(description: string): void;
+  /** The WebView is reloading itself after its renderer died. */
+  onRecover?(): void;
 }

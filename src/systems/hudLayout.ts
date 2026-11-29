@@ -44,7 +44,10 @@ export function hudPanel(camW: number, camH: number, touch: boolean, k = 1): Rec
   }
   // Touch landscape: the joystick owns the corner, the HUD stacks above it.
   const stick = joystickCenter(camW, camH, k);
-  return { x: pad, y: stick.cy - JOYSTICK_RADIUS * k - pad - h, w, h };
+  const stackedY = stick.cy - JOYSTICK_RADIUS * k - pad - h;
+  if (stackedY >= pad) return { x: pad, y: stackedY, w, h };
+  // Too short to stack: sit beside the joystick along the bottom edge.
+  return { x: stick.cx + JOYSTICK_RADIUS * k + pad, y: camH - pad - h, w, h };
 }
 
 export function hudRightEdge(k = 1): number {
