@@ -11,10 +11,9 @@ import { Panel } from "@/components/ui/panel";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { renameInGame, sendToGame, useGameProfile } from "@/lib/game-session";
 import { haptic, hapticSelect } from "@/lib/haptics";
+import { visibleMenuView, type MenuView } from "@/lib/menu-view";
 import { setPlayMode, usePlayMode } from "@/lib/play-mode";
 import { colors, fonts } from "@/theme";
-
-type View_ = "root" | "colour" | "names" | "pet";
 
 export default function Menu() {
   const insets = useSafeAreaInsets();
@@ -22,7 +21,8 @@ export default function Menu() {
   const { isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
   const { mode } = usePlayMode();
-  const [view, setView] = useState<View_>("root");
+  const [chosenView, setView] = useState<MenuView>("root");
+  const view = visibleMenuView(chosenView, profile !== null);
   const guest = !isAuthenticated && mode === "guest";
 
   useEffect(() => {
