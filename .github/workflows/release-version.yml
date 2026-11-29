@@ -1,0 +1,91 @@
+name: Release version
+
+# Numbers main after each merge, so pull requests never touch the version and
+# stop conflicting with each other over it. A push to main that didn't raise
+# package.json's version gets the next version (a patch, unless a changelog.d
+# note asks for `bump: minor` or `bump: major`) in package.json and
+# package-lock.json, a CHANGELOG.md section built from the merged changelog.d
+# notes (or the merge title when a merge wrote none), and is committed to main
+# as `chore(release): x.y.z` (scripts/release-version.mjs). The game reads its
+# version from package.json (src/appVersion.ts).
+#
+# Deploys follow this workflow, not the merge: deploy.yml runs when a run of
+# this finishes, and only for a commit that is still main's tip. The run for a
+# merge pushes the release commit, so main has moved on and that deploy skips;
+# the push of the release commit runs this again, which finds the version
+# already raised, does nothing, and its deploy goes ahead. Each merge deploys
+# once, from the commit that carries its version.
+#
+# The push needs a credential that may push to main past the required checks
+# and whose pushes start workflows (GITHUB_TOKEN can do neither): the deploy
+# key RELEASE_DEPLOY_KEY. Without it, this stops with a notice and the merge
+# deploys as it is, unnumbered. Setup: README.md → "CI and releases".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, never cancelled halfway. Each run works on main's tip, so a
+# newer queued run replacing an older one loses nothing.
+concurrency:
+  group: release-version
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check for a credential that can push to main
+        id: credential
+        env:
+          RELEASE_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$RELEASE_DEPLOY_KEY" ]; then
+            echo "::notice title=main not numbered::RELEASE_DEPLOY_KEY is not set, so main keeps the version it has and this merge deploys as it is. See \"CI and releases\" in README.md."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out main to number it
+        if: steps.credential.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 100
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.credential.outputs.configured == 'true'
+        with:
+          node-version: 24
+
+      - name: Give main its next version
+        if: steps.credential.outputs.configured == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --quiet --depth=100 origin main
+            git reset --quiet --hard FETCH_HEAD
+            result="$(node scripts/release-version.mjs release)"
+            printf '%s\n' "$result"
+            released="$(printf '%s\n' "$result" | sed -n 's/^released=//p')"
+            if [ "$released" != "true" ]; then
+              exit 0
+            fi
+            version="$(printf '%s\n' "$result" | sed -n 's/^version=//p')"
+            git add -A
+            git commit --quiet -m "chore(release): ${version}"
+            if git push origin HEAD:main; then
+              echo "::notice title=Released ${version}::main is now ${version} at $(git rev-parse --short HEAD). Its deploy follows the run for that commit."
+              exit 0
+            fi
+            echo "::warning::main moved while it was being numbered (attempt ${attempt}), so it is numbered again from the new main."
+          done
+          echo "::error title=Release not pushed::main couldn't be given its next version after 3 attempts. Rerun this workflow; it numbers everything merged since the last release."
+          exit 1
