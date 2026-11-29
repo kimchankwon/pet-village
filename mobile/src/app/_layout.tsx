@@ -19,14 +19,14 @@ void SplashScreen.preventAutoHideAsync();
 void SystemUI.setBackgroundColorAsync(colors.night);
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ PressStart2P_400Regular, VT323_400Regular });
+  const [fontsLoaded, fontError] = useFonts({ PressStart2P_400Regular, VT323_400Regular });
   const { loaded } = usePlayMode();
 
   useEffect(() => {
     void loadPlayMode();
   }, []);
 
-  const ready = fontsLoaded && loaded;
+  const ready = (fontsLoaded || fontError !== null) && loaded;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);

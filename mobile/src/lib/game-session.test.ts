@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { attachGame, renameInGame, settleRename } from "./game-session";
+import { attachGame, getProfile, renameInGame, setProfile, settleRename } from "./game-session";
 
 afterEach(() => {
   attachGame(null);
@@ -30,5 +30,15 @@ describe("renameInGame", () => {
     await expect(pending).rejects.toThrow("didn't answer");
     attachGame(null);
     await expect(renameInGame("a", "b")).rejects.toThrow("isn't running");
+  });
+});
+
+describe("profile", () => {
+  test("is cleared when the game detaches, so the next session never shows the last pet", () => {
+    attachGame(() => {});
+    setProfile({ petName: "Mochi", displayName: "", penguinColor: "blue", coins: 30 });
+    expect(getProfile()).not.toBeNull();
+    attachGame(null);
+    expect(getProfile()).toBeNull();
   });
 });

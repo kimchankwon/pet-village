@@ -118,10 +118,11 @@ export class AdoptScene extends Phaser.Scene {
     this.game.canvas.parentElement?.appendChild(this.nameInput);
     this.positionNameInput();
     bindSceneResize(this.scale, this.events, this.positionNameInput);
-    const builtFor = { w, h };
+    const builtFor = { w, h, k: plan.k };
     bindSceneResize(this.scale, this.events, () => {
       const cam = this.cameras.main;
-      if (cam.width === builtFor.w && cam.height === builtFor.h) return;
+      const k = adoptLayout(cam.width, cam.height, isPortraitDesign(cam.width, cam.height), uiScaleFor(this.scale.displaySize.width, cam.width)).k;
+      if (cam.width === builtFor.w && cam.height === builtFor.h && k === builtFor.k) return;
       this.scene.restart({ species: this.selected, name: this.nameInput.value });
     });
 

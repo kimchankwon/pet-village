@@ -26,12 +26,20 @@ token.
 ```sh
 cd mobile
 npm install
-EXPO_PUBLIC_CONVEX_URL=https://graceful-bear-184.convex.cloud npx expo start
+EXPO_PUBLIC_CONVEX_URL=https://striped-lion-699.convex.cloud npx expo start
 ```
+
+The app and the game must use the same Convex deployment. Otherwise the game
+rejects the app's sign-in token.
+
+| Game served from | Use this `EXPO_PUBLIC_CONVEX_URL` |
+|---|---|
+| GitHub Pages (the default) | the prod deployment (`striped-lion-699`), as every `eas.json` profile does |
+| A local `npm run dev:frontend` | the dev deployment in your `.env.local` (`graceful-bear-184`) |
 
 | Variable | Default | What it is |
 |---|---|---|
-| `EXPO_PUBLIC_CONVEX_URL` | none (required) | The Convex deployment. `eas.json` sets dev and prod per build profile. |
+| `EXPO_PUBLIC_CONVEX_URL` | none (required) | The Convex deployment. Every `eas.json` profile sets it to prod, to match the hosted game. |
 | `EXPO_PUBLIC_GAME_URL` | `https://kimchankwon.github.io/pet-village/` | Where the game is served |
 
 To try local game changes on a phone:

@@ -9,3 +9,12 @@ export function gameUrl(base = process.env.EXPO_PUBLIC_GAME_URL ?? DEFAULT_GAME_
 export function gameOrigin(base = process.env.EXPO_PUBLIC_GAME_URL ?? DEFAULT_GAME_URL): string {
   return new URL(base).origin;
 }
+
+export function isGameUrl(url: string, origin: string): boolean {
+  if (url === "about:blank") return true;
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
+}

@@ -9,7 +9,7 @@
       "distribution": "internal",
       "channel": "development",
       "env": {
-        "EXPO_PUBLIC_CONVEX_URL": "https://graceful-bear-184.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_URL": "https://striped-lion-699.convex.cloud",
         "EXPO_PUBLIC_GAME_URL": "https://kimchankwon.github.io/pet-village/"
       }
     },

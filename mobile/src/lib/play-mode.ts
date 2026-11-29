@@ -9,16 +9,16 @@ let mode: PlayMode = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function read(): Promise<string | null> {
-  if (Platform.OS === "web") return Promise.resolve(globalThis.localStorage?.getItem(KEY) ?? null);
+async function read(): Promise<string | null> {
+  if (Platform.OS === "web") return globalThis.localStorage?.getItem(KEY) ?? null;
   return SecureStore.getItemAsync(KEY);
 }
 
-function write(value: PlayMode): Promise<void> {
+async function write(value: PlayMode): Promise<void> {
   if (Platform.OS === "web") {
     if (value) globalThis.localStorage?.setItem(KEY, value);
     else globalThis.localStorage?.removeItem(KEY);
-    return Promise.resolve();
+    return;
   }
   return value ? SecureStore.setItemAsync(KEY, value) : SecureStore.deleteItemAsync(KEY);
 }

@@ -45,7 +45,9 @@ export default function Play() {
     return () => attachGame(null);
   }, []);
 
+  const sessionRef = useRef(session);
   useEffect(() => {
+    sessionRef.current = session;
     if (ready && session) game.current?.send({ type: "session", session });
   }, [ready, session]);
 
@@ -82,6 +84,9 @@ export default function Play() {
     (message: GameToNative) => {
       switch (message.type) {
         case "ready":
+          // Also after the WebView reloads itself (renderer crash): the new page
+          // needs the session again even though `ready` was already true.
+          if (sessionRef.current) game.current?.send({ type: "session", session: sessionRef.current });
           setReady(true);
           setLoadError(null);
           return;

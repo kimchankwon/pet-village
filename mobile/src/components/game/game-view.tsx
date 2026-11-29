@@ -4,6 +4,7 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import type { ShouldStartLoadRequest, WebViewErrorEvent, WebViewHttpErrorEvent } from "react-native-webview/lib/WebViewTypes";
 
 import { parseGameToNative } from "../../../../src/embed/protocol";
+import { isGameUrl } from "@/lib/game-url";
 import { colors } from "@/theme";
 import type { GameViewHandle, GameViewProps } from "./types";
 
@@ -26,7 +27,7 @@ export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameV
       containerStyle={styles.web}
       originWhitelist={[origin]}
       onShouldStartLoadWithRequest={(request: ShouldStartLoadRequest) => {
-        if (request.url.startsWith(origin) || request.url.startsWith("about:")) return true;
+        if (isGameUrl(request.url, origin)) return true;
         void Linking.openURL(request.url);
         return false;
       }}

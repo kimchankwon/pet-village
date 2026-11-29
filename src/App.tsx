@@ -845,10 +845,21 @@ export function EmbeddedApp() {
       </AuthLoading>
       <Unauthenticated>
         <BootScreen status="Signing in…" />
+        {session.token !== null && <TokenRejected />}
       </Unauthenticated>
       <Authenticated>
         <CloudGame signOut={() => postToNative({ type: 'authExpired' })} />
       </Authenticated>
     </>
   );
+}
+
+/**
+ * Mounted only when native gave us a token yet Convex still says
+ * unauthenticated: the server rejected it. Native already has `ready`, so its
+ * loading timeout won't fire; tell it, so it can sign in again.
+ */
+function TokenRejected() {
+  useEffect(() => postToNative({ type: 'authExpired' }), []);
+  return null;
 }

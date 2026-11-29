@@ -2,7 +2,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvexAuth } from "convex/react";
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -53,9 +53,10 @@ export default function Menu() {
               </Text>
               <View style={styles.list}>
                 <PixelButton label="Back to game" tone="primary" onPress={close} />
-                {!guest ? <PixelButton label="Change names" onPress={() => setView("names")} /> : null}
-                <PixelButton label="Penguin colour" onPress={() => setView("colour")} />
-                <PixelButton label="Change pet" onPress={() => setView("pet")} />
+                {!guest ? <PixelButton label="Change names" disabled={!profile} onPress={() => setView("names")} /> : null}
+                <PixelButton label="Penguin colour" disabled={!profile} onPress={() => setView("colour")} />
+                <PixelButton label="Change pet" disabled={!profile} onPress={() => setView("pet")} />
+                {!profile ? <Text style={styles.body}>Your village is still loading.</Text> : null}
                 <PixelButton
                   label={guest ? "Sign in to sync" : "Sign out"}
                   tone="danger"
@@ -151,18 +152,23 @@ function NamesForm({
   const [petName, setPetName] = useState(initialPetName);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const active = useRef(true);
+  useEffect(() => () => {
+    active.current = false;
+  }, []);
 
   async function save() {
     setSaving(true);
     setError(null);
     try {
       await renameInGame(displayName.trim(), petName.trim());
+      if (!active.current) return;
       haptic("success");
       onDone();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save names");
+      if (active.current) setError(cause instanceof Error ? cause.message : "Could not save names");
     } finally {
-      setSaving(false);
+      if (active.current) setSaving(false);
     }
   }
 
