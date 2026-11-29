@@ -17,16 +17,23 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { CLASSIC_FRAME_MAX_HEIGHT, parseTargetHeight } from './lib/shrink-plates-args.mjs';
 
 const require = createRequire(import.meta.url);
 const { PNG } = require('pngjs') as typeof import('pngjs');
 type Png = InstanceType<typeof PNG>;
 
-const args = process.argv.slice(2);
-const heightArg = args.indexOf('--height');
-const TARGET_HEIGHT = heightArg >= 0 ? Number(args[heightArg + 1]) : 180;
+// Validate before touching any file: a bad target would overwrite every plate.
+const parsed = parseTargetHeight(process.argv.slice(2));
+if ('error' in parsed) {
+  console.error(parsed.error);
+  process.exit(1);
+}
+const TARGET_HEIGHT = parsed.height;
 
-const ROOT = new URL('../public/assets/npc/', import.meta.url).pathname;
+// fileURLToPath, not .pathname: a checkout path with a space would keep %20.
+const ROOT = fileURLToPath(new URL('../public/assets/npc/', import.meta.url));
 const CHARACTER_DIRS = [
   ...readdirSync(join(ROOT, 'miniteen')).map((id) => join(ROOT, 'miniteen', id)),
   join(ROOT, 'bongbongee'),
@@ -82,7 +89,9 @@ for (const dir of CHARACTER_DIRS) {
     const path = join(dir, file);
     const raw = readFileSync(path);
     const src = PNG.sync.read(raw);
-    if (src.height <= 64) continue; // classic grid frames stay as they are
+    // Classic grid frames stay as they are. Targets are always above this
+    // height, so a plate this script shrank is never mistaken for one.
+    if (src.height <= CLASSIC_FRAME_MAX_HEIGHT) continue;
     const out = PNG.sync.write(shrink(src, scale), { colorType: 6, deflateLevel: 9 });
     before += raw.length;
     after += out.length;
