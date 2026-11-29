@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import { State, type BumpDifficulty } from '../systems/GameState';
 import { BUMP_ENERGY_COST, GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
@@ -202,7 +202,7 @@ export class BumpScene extends Phaser.Scene {
       .text(
         cx,
         viewH - 20 * k,
-        touch ? 'Wait for “PUSH!” — then tap fast!' : 'Wait for “PUSH!” — then mash tap / click / Space!',
+        touch ? 'Wait for “PUSH!”, then tap fast!' : 'Wait for “PUSH!” — then mash tap / click / Space!',
         {
           ...FONT,
           fontSize: uiPx(12, k),
@@ -472,7 +472,7 @@ export class BumpScene extends Phaser.Scene {
       this.feedbackText.setText('PUSH!!').setColor('#ffe066').setAlpha(1).setScale(1.6);
       this.tweens.add({ targets: this.feedbackText, scale: 1, duration: 260, ease: 'Back.easeOut' });
       this.tweens.add({ targets: this.feedbackText, alpha: 0.35, duration: 380, delay: 900, yoyo: true, repeat: -1 });
-      this.hintText.setText(this.touch ? 'MASH tap — shove them off!' : 'MASH tap / click / Space — shove them off!');
+      this.hintText.setText(this.touch ? 'Tap fast! Shove them off!' : 'MASH tap / click / Space — shove them off!');
       this.spectatorsCheer(false);
     });
   }
@@ -671,7 +671,7 @@ export class BumpScene extends Phaser.Scene {
       .setDepth(1601);
 
     const again = this.add
-      .text(cx - 120 * s, cy + 84 * s, won ? '[ Bump again ]' : '[ Rematch ]', {
+      .text(cx - 120 * s, cy + 84 * s, won ? 'Bump again' : 'Rematch', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#a8e6cf',
@@ -680,7 +680,7 @@ export class BumpScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(again, this.k);
+    cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.Bump)) {
         toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.Bump), '#ffb3d1');
@@ -689,7 +689,7 @@ export class BumpScene extends Phaser.Scene {
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 130 * s, cy + 84 * s, '[ Back outside ]', {
+      .text(cx + 130 * s, cy + 84 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#ffb3d1',
@@ -698,7 +698,7 @@ export class BumpScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
     leave.on('pointerdown', () => this.scene.start('WestPark', { spawn: 'bump' }));
     markAsUi(this, panel, title, face, rewardText, again, leave);
   }

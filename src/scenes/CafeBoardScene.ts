@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
@@ -330,10 +330,10 @@ export class CafeBoardScene extends Phaser.Scene {
     const heading = this.add.text(cx, cy - 52 * s, title, { ...FONT, fontSize: uiPx(22, s), color }).setOrigin(0.5).setDepth(1601);
     const detail = this.add.text(cx, cy - 14 * s, summary, { ...FONT, fontSize: uiPx(16, s) }).setOrigin(0.5).setDepth(1601);
     const again = this.add
-      .text(cx - 118 * s, cy + 46 * s, '[ Rematch ]', { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx - 118 * s, cy + 46 * s, 'Rematch', { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setDepth(1601);
-    makeTappable(again, this.k);
+    cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.CafeBoard)) {
         toast(this, cx, cy - 110 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.CafeBoard), '#ffb3d1');
@@ -342,10 +342,10 @@ export class CafeBoardScene extends Phaser.Scene {
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 128 * s, cy + 46 * s, '[ Back to cafe ]', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx + 128 * s, cy + 46 * s, 'Back to cafe', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
     leave.on('pointerdown', () => this.leave());
     markAsUi(this, panel, heading, detail, again, leave);
   }

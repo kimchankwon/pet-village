@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import {
   State,
@@ -830,7 +830,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const again = this.add
-      .text(cx - 120 * s, cy + 68 * s, `[ ${primaryLabel} ]`, {
+      .text(cx - 120 * s, cy + 68 * s, primaryLabel, {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#a8e6cf',
@@ -839,7 +839,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(again, this.k);
+    cardButton(again, this.k, 'go');
     const retryCost = restartData.difficulty
       ? paperTossEnergyCost(restartData.difficulty, restartData.levelIndex)
       : GAME_MIN_ENERGY.PaperToss;
@@ -851,7 +851,7 @@ export class PaperTossScene extends Phaser.Scene {
       this.scene.restart(restartData);
     });
     const leave = this.add
-      .text(cx + 135 * s, cy + 68 * s, '[ Back outside ]', {
+      .text(cx + 135 * s, cy + 68 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#ffb3d1',
@@ -860,7 +860,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
 
     leave.on('pointerdown', () => this.leaveToPark());
     markAsUi(this, panel, heading, summary, best, again, leave);

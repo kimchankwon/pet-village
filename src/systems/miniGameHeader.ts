@@ -3,7 +3,7 @@ import { sceneUiScale } from './hudLayout';
 import { isUiBlocked } from './nav';
 
 /**
- * One header for every mini-game: `[ Back ]` top-left with the game's title
+ * One header for every mini-game: `‹ Back` top-left with the game's title
  * beside it, both fixed to the screen. ESC does what the button does.
  *
  * The header sits under the Menu backdrop (depth 2000), so an open picker or
@@ -76,6 +76,23 @@ export function makeTappable<T extends Phaser.GameObjects.Text>(btn: T, k: numbe
   });
 }
 
+/** Fill behind a result-card button, by what it does. */
+const CARD_BUTTON_BG = { go: '#0d3d2a', leave: '#3a3352' } as const;
+
+/**
+ * A result card's button: a filled box (so it reads as a button without
+ * brackets around the words) with a thumb-sized hit area.
+ */
+export function cardButton<T extends Phaser.GameObjects.Text>(btn: T, k: number, tone: keyof typeof CARD_BUTTON_BG): T {
+  btn.setBackgroundColor(CARD_BUTTON_BG[tone]);
+  if (k > 1) {
+    // Phones: the box itself is the full tap target, not just its hit area.
+    btn.setPadding(12 * k, 0);
+    btn.setPadding(12 * k, Math.max(0, (MIN_TAP_CSS * k - btn.height) / 2));
+  }
+  return makeTappable(btn, k);
+}
+
 const HEADER_X = 14;
 const HEADER_Y = 10;
 const HEADER_DEPTH = 1601;
@@ -87,7 +104,7 @@ export function addMiniGameHeader(scene: Phaser.Scene, opts: MiniGameHeaderOptio
   const touch = Boolean(scene.sys.game.device.input.touch);
   const slop = HIT_SLOP * k;
   const back = scene.add
-    .text(HEADER_X * k, HEADER_Y * k, '[ Back ]', {
+    .text(HEADER_X * k, HEADER_Y * k, '‹ Back', {
       fontFamily: 'monospace',
       fontSize: uiPx(18, k),
       color: '#ffb3d1',

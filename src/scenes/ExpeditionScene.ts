@@ -651,7 +651,8 @@ export class ExpeditionScene extends Phaser.Scene {
       const hp = scaledBossHp(boss.baseHp, 'normal');
       const beaten = (['easy', 'normal', 'hard'] as const).some((d) => State.expeditionWinCount(id, d) > 0);
       return {
-        label: `${boss.name} · ${hp} HP${beaten ? ' ✓' : ''} — ${boss.blurb}`,
+        // One line each on a phone; the how-to-fight blurb waits on the next menu.
+        label: `${boss.name} · ${hp} HP${beaten ? ' ✓' : ''}`,
         onSelect: () => {
           this.bossId = id;
           this.ensureBossTexture(this.bossSprite, id, 'idle');
@@ -660,7 +661,7 @@ export class ExpeditionScene extends Phaser.Scene {
       };
     });
     const menu = new Menu(this, 'Expedition', options, {
-      subtitle: 'Pick an Expeditioner · then difficulty',
+      subtitle: 'Who will you face?',
     });
     menu.onClose = () => {
       this.menuOpen = false;
@@ -686,7 +687,7 @@ export class ExpeditionScene extends Phaser.Scene {
         `${cell.energy} energy`,
         `${cell.coins} coins`,
         wins > 0 ? `✓×${wins}` : '',
-        tired ? '— too tired!' : '',
+        tired ? 'too tired' : '',
       ]
         .filter(Boolean)
         .join(' · ');
@@ -704,7 +705,7 @@ export class ExpeditionScene extends Phaser.Scene {
       [option('easy'), option('normal'), option('hard')],
       {
         subtitle: rested
-          ? `HP ${scaledBossHp(boss.baseHp, 'normal')} base · Flawless +50% coins`
+          ? `${boss.blurb} Flawless win: +50% coins.`
           : tooTiredMessage(State.data.petName, minE),
       },
     );

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
 import { generateTextures } from '../sprites/pixelart';
 import { State } from '../systems/GameState';
@@ -419,7 +419,7 @@ export class GetScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const retry = this.add
-      .text(cx - 118 * s, cy + 62 * s, `[ ${retryLabel} ]`, {
+      .text(cx - 118 * s, cy + 62 * s, retryLabel, {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#a8e6cf',
@@ -428,7 +428,7 @@ export class GetScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(retry, this.k);
+    cardButton(retry, this.k, 'go');
     // Match Bump/Paper Toss: every new run returns to difficulty selection.
     retry.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.Get)) {
@@ -438,7 +438,7 @@ export class GetScene extends Phaser.Scene {
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 128 * s, cy + 62 * s, '[ Back outside ]', {
+      .text(cx + 128 * s, cy + 62 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#ffb3d1',
@@ -447,7 +447,7 @@ export class GetScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
     leave.on('pointerdown', () => this.scene.start('EastPark', { spawn: 'get' }));
     markAsUi(this, panel, heading, detail, retry, leave);
   }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { generateTextures } from '../sprites/pixelart';
 import {
   SKIP_ROPE_MILESTONE_JUMPS,
@@ -226,7 +226,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(30);
     const hint = touch
-      ? `Tap to jump · be off the ground when the rope passes · ${SKIP_ROPE_TARGET} wins!`
+      ? `Tap to jump the rope. ${SKIP_ROPE_TARGET} jumps wins!`
       : `Click / Space / tap to jump · be off the ground when the rope passes · ${SKIP_ROPE_TARGET} wins!`;
     this.hintText = this.add
       .text(cx, viewH - 28 * k, hint, {
@@ -807,7 +807,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .setDepth(1601);
 
     const again = this.add
-      .text(cx - 120 * s, cy + 84 * s, cleared ? '[ Play again ]' : '[ Try again ]', {
+      .text(cx - 120 * s, cy + 84 * s, cleared ? 'Play again' : 'Try again', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#a8e6cf',
@@ -816,7 +816,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(again, this.k);
+    cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(SKIP_ROPE_ENERGY_COST)) {
         toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, SKIP_ROPE_ENERGY_COST), '#ffb3d1');
@@ -825,7 +825,7 @@ export class SkipRopeScene extends Phaser.Scene {
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 135 * s, cy + 84 * s, '[ Back outside ]', {
+      .text(cx + 135 * s, cy + 84 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
         color: '#ffb3d1',
@@ -834,7 +834,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
 
     leave.on('pointerdown', () => this.scene.start('WestPark', { spawn: 'skiprope' }));
     markAsUi(this, panel, title, face, rewardText, bestLine, again, leave);

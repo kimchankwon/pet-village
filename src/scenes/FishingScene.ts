@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addMiniGameHeader, makeTappable, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
+import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
 import { generateTextures } from '../sprites/pixelart';
 import { ITEMS, State } from '../systems/GameState';
@@ -216,7 +216,7 @@ export class FishingScene extends Phaser.Scene {
       .setOrigin(k > 1 ? 0 : 1, 0)
       .setScrollFactor(0);
     this.hintText = this.add
-      .text(cx, viewH - 28 * k, 'Drag to aim cast · Tap = short cast · Farther = bigger fish', {
+      .text(cx, viewH - 28 * k, this.touch ? 'Drag to aim, let go to cast. Farther casts, bigger fish.' : 'Drag to aim cast · Tap = short cast · Farther = bigger fish', {
         ...FONT,
         fontSize: uiPx(12, k),
         color: '#1a1a2e',
@@ -637,8 +637,8 @@ export class FishingScene extends Phaser.Scene {
     if (!this.minigameHintShown) {
       this.hintText.setText(
         this.minigame === 'keepitin'
-          ? 'Hold to lift the bar · Keep the fish inside it · The meter drains faster as it goes on'
-          : 'Tap in the green · Gold centre counts double · Miss once, or let it lap the core twice, and it is gone',
+          ? 'Hold to lift the bar. Keep the fish inside it.'
+          : 'Tap in the green. Gold counts double. One miss and it is gone.',
       );
       this.minigameHintShown = true;
     } else {
@@ -861,10 +861,10 @@ export class FishingScene extends Phaser.Scene {
     // Out of bait and too tired both read the same way here: greyed, and the
     // label says which one it is rather than making the player guess.
     const againLabel = !canCastAgain
-      ? '[ Out of bait ]'
+      ? 'Out of bait'
       : restedForNextCast
-        ? '[ Cast again ]'
-        : '[ Too tired ]';
+        ? 'Cast again'
+        : 'Too tired';
     const again = this.add
       .text(cx - 110 * s, cy + 118 * s, againLabel, {
         ...FONT,
@@ -876,7 +876,7 @@ export class FishingScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     if (canCastAgain) {
-      makeTappable(again, this.k);
+      cardButton(again, this.k, 'go');
       again.on('pointerdown', () => {
         if (!restedForNextCast) {
           toast(
@@ -892,7 +892,7 @@ export class FishingScene extends Phaser.Scene {
       });
     }
     const leave = this.add
-      .text(cx + 120 * s, cy + 118 * s, '[ Back to shore ]', {
+      .text(cx + 120 * s, cy + 118 * s, 'Back to shore', {
         ...FONT,
         fontSize: uiPx(16, s),
         color: '#ffb3d1',
@@ -901,7 +901,7 @@ export class FishingScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
-    makeTappable(leave, this.k);
+    cardButton(leave, this.k, 'leave');
 
     leave.on('pointerdown', () => this.scene.start('Shore', { spawn: 'fishing' }));
     markAsUi(this, panel, heading, fishImg, sizeLine, bestLine, tip, again, leave);
