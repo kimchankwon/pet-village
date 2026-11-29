@@ -917,7 +917,7 @@ export class TownScene extends Phaser.Scene {
       const best = this.nearestInteractable();
       this.setHighlight(best?.targets);
       if (best) {
-        this.prompt.show(best.label);
+        this.prompt.show(best.label, best.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||

@@ -130,7 +130,7 @@ export class ClothesShopScene extends Phaser.Scene {
 
     const cafeHint = addRoomHint(this, {
       desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · table for games · ESC / door to leave',
-      touch: 'Cafe Cinnamon · tap Cinna to browse · table:\u00a0games · door:\u00a0leave',
+      touch: 'Cafe Cinnamon',
       color: '#ffe6f2',
     });
     markAsUi(this, cafeHint);
@@ -280,7 +280,7 @@ export class ClothesShopScene extends Phaser.Scene {
         x: this.cinna.sprite.x,
         y: this.cinna.sprite.y,
         radius: 95,
-        label: 'E / Space / click — Talk to Cinnamoroll',
+        label: 'E / Space / click — Talk to Cinna',
         action: () => {
           this.menuOpen = true;
           this.cinna.talk({
@@ -301,7 +301,7 @@ export class ClothesShopScene extends Phaser.Scene {
         x: this.gameTable.x,
         y: this.gameTable.y,
         radius: 80,
-        label: 'E / Space / click — Play a table game with Cinna',
+        label: 'E / Space / click — Play a table game',
         action: () => {
           const cost = GAME_MIN_ENERGY.CafeBoard;
           if (!State.hasEnergy(cost)) {
@@ -453,7 +453,7 @@ export class ClothesShopScene extends Phaser.Scene {
       const near = this.nearestInteractable();
       this.setHighlight(near?.targets);
       if (near) {
-        this.prompt.show(near.label);
+        this.prompt.show(near.label, near.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||

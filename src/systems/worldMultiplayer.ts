@@ -458,7 +458,7 @@ export class WorldMultiplayer {
       };
     });
     this.movesMenu = new Menu(this.scene, 'Moves', options, {
-      subtitle: 'N · pick again or walk to stop',
+      subtitle: 'Pick it again or walk to stop',
       anchor: 'bottom',
     });
     this.movesMenu.onClose = () => {

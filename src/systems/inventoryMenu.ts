@@ -4,7 +4,7 @@ import { ACCESSORY_LIST } from './accessories';
 import { ITEMS, State, type ItemDef } from './GameState';
 import type { Pet } from './Pet';
 import { feedMenuOptions, petNeedsSubtitle } from './petFeedMenu';
-import { Menu, menuFocusForIndex, type MenuOption } from './UI';
+import { Menu, isTouch, menuFocusForIndex, type MenuOption } from './UI';
 
 export interface InventoryMenuCallbacks {
   closeMenu: () => void;
@@ -56,7 +56,8 @@ export function openInventoryMenu(scene: Phaser.Scene, cbs: InventoryMenuCallbac
       },
     ],
     {
-      subtitle: `${State.coins} coins · I opens your items and clothes`,
+      // The chip that opened this is on screen; only a keyboard needs the letter.
+      subtitle: isTouch(scene) ? `${State.coins} coins` : `${State.coins} coins · I opens and closes this`,
       face: 'penguin-down',
     },
   );
@@ -84,7 +85,7 @@ function openPlayerClothes(
 
   if (options.length === 0) {
     options.push({
-      label: 'No clothes yet — visit Cinnamoroll!',
+      label: 'No clothes yet — visit Cafe Cinnamon!',
       disabled: true,
       onSelect: () => undefined,
     });

@@ -8,7 +8,7 @@ import {
   rewardSummary,
   type QuestDef,
 } from './quests';
-import { Menu, type MenuOption } from './UI';
+import { Menu, isTouch, type MenuOption } from './UI';
 
 export interface QuestMenuCallbacks {
   closeMenu: () => void;
@@ -25,7 +25,7 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
 
   if (active.length === 0 && completed.length === 0) {
     options.push({
-      label: 'No quests yet — talk to Bongbongee in Town!',
+      label: 'No quests yet. Talk to Bongbongee in Town.',
       disabled: true,
       onSelect: () => undefined,
     });
@@ -48,8 +48,8 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
 
   const subtitle =
     active.length === 0 && completed.length === 0
-      ? 'Q opens the quest log · look for ! above villagers'
-      : `Active ${active.length} · Completed ${completed.length} · Q toggles this log`;
+      ? 'Look for ! above a villager'
+      : `${active.length} active · ${completed.length} done${isTouch(scene) ? '' : ' · Q closes'}`;
 
   const menu = new Menu(scene, 'Quests', options, {
     subtitle,

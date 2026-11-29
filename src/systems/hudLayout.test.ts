@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { designSizeForHost } from '../game/viewport';
 import {
   HUD_PANEL_H,
+  HUD_PANEL_H_COMPACT,
   HUD_PANEL_W,
   JOYSTICK_RADIUS,
   PROMPT_BOTTOM_OFFSET,
@@ -139,4 +140,20 @@ test('touches in the portrait chip row never go to the joystick', () => {
   // Landscape has no chip band under the joystick.
   const stick = joystickCenter(750, 600);
   assert.ok(joystickCaptures(stick.cx, stick.cy + 54 * 1.3, 750, 600));
+});
+
+test('in the app the HUD is the three bars only, and everything else moves down with it', () => {
+  const { camW, camH, k } = host(375, 599);
+  const full = hudPanel(camW, camH, true, k, false);
+  const compact = hudPanel(camW, camH, true, k, true);
+  assert.equal(compact.h, HUD_PANEL_H_COMPACT * k);
+  assert.equal(compact.y + compact.h, full.y + full.h, 'same bottom edge');
+  assert.equal(compact.x, full.x);
+  // A prompt wide enough to sit over the panel lands lower, nearer the thumb.
+  const w = 300 * k;
+  const h = 44 * k;
+  assert.ok(promptCenterY(camW, camH, true, w, h, k, true) > promptCenterY(camW, camH, true, w, h, k, false));
+  for (const obstacle of hudObstacles(camW, camH, true, k, true)) {
+    assert.equal(overlaps(promptRect(camW, promptCenterY(camW, camH, true, w, h, k, true), w, h), obstacle), false);
+  }
 });

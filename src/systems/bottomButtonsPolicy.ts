@@ -23,8 +23,8 @@ export type ChipLabel = { name: string; short?: string; key?: string };
  * size and only shorten the words, so a five-chip row on desktop still reads
  * like a three-chip row. `compact` is the touch / portrait row: bare short
  * names (a key hint means nothing on a phone, and the chip's box already reads
- * as a button) at a fixed tap-sized height; `tight` is its fallback when even
- * that row is wider than the screen.
+ * as a button) at a fixed tap-sized height; `tight` is its fallback, with the
+ * short names, when even that row is wider than the screen.
  */
 export type ChipTier = 'full' | 'keyed' | 'short' | 'compact' | 'tight';
 
@@ -57,6 +57,8 @@ export function chipText(chip: ChipLabel, tier: ChipTier): string {
     case 'short':
       return `[${short}]`;
     case 'compact':
+      // Tap-sized chips have room for the whole word on every current phone.
+      return chip.name;
     case 'tight':
       return short;
   }

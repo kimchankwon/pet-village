@@ -31,7 +31,7 @@ test('desktop shortens the words before it shrinks the type', () => {
   const tiers = chipTiersFor({ touch: false, width: 1000, height: 600 });
   assert.deepEqual(
     tiers.map((t) => chipText(INV, t)),
-    ['[ Inventory · I ]', '[ Inv · I ]', '[Inv]', 'Inv'],
+    ['[ Inventory · I ]', '[ Inv · I ]', '[Inv]', 'Inventory'],
   );
   const sizes = tiers.map((t) => CHIP_STYLE[t].fontSize);
   assert.equal(sizes.at(-1)! < sizes[0]!, true, 'only the last resort is smaller');
@@ -71,11 +71,12 @@ for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
 
 test('touch chips drop key hints and brackets', () => {
   const tiers = chipTiersFor({ touch: true, width: 640, height: 1385 });
-  assert.deepEqual(tiers.map((t) => chipText(INV, t)), ['Inv', 'Inv']);
-  assert.deepEqual(TOWN.map((c) => chipText(c, tiers[0]!)), ['Inv', 'Pet', 'Quest', 'Chat', 'Moves']);
+  // The whole word when the row has room; the short one only as the fallback.
+  assert.deepEqual(tiers.map((t) => chipText(INV, t)), ['Inventory', 'Inv']);
+  assert.deepEqual(TOWN.map((c) => chipText(c, tiers[0]!)), ['Inventory', 'Pet', 'Quest', 'Chat', 'Moves']);
 });
 
-for (const [w, h] of [[390, 844], [360, 740]] as const) {
+for (const [w, h] of [[440, 956], [390, 844], [375, 667], [360, 740]] as const) {
   test(`all five Town chips fit one legible, tappable row on a ${w}x${h} phone`, () => {
     const canvas = designSizeForHost(w, h);
     const k = sceneUiScale({ displaySize: { width: w }, width: canvas.width });

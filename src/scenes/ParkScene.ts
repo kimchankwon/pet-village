@@ -606,7 +606,7 @@ export class ParkScene extends Phaser.Scene {
       const best = this.nearestInteractable();
       this.setHighlight(best?.targets);
       if (best) {
-        this.prompt.show(best.label);
+        this.prompt.show(best.label, best.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||
@@ -655,7 +655,7 @@ export class WestParkScene extends ParkScene {
         {
           texture: 'skiprope-booth',
           label: 'Skip Rope',
-          prompt: 'E / Space / click — Skip Rope',
+          prompt: 'E / Space / click — Play Skip Rope',
           sceneKey: 'SkipRope',
           spawnId: 'skiprope',
           tx: 5,
@@ -693,7 +693,7 @@ export class WestParkScene extends ParkScene {
         {
           texture: 'sled-hill',
           label: 'Sled Run',
-          prompt: 'E / Space / click — Sled Run',
+          prompt: 'E / Space / click — Play Sled Run',
           sceneKey: 'SledRun',
           spawnId: 'sled-run',
           tx: 19,
@@ -759,7 +759,7 @@ export class EastParkScene extends ParkScene {
         {
           texture: 'expedition-booth',
           label: 'Expedition',
-          prompt: 'E / Space / click — Expedition',
+          prompt: 'E / Space / click — Start an Expedition',
           sceneKey: 'Expedition',
           spawnId: 'expedition',
           tx: 21,

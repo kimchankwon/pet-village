@@ -301,7 +301,7 @@ export class ShoreScene extends Phaser.Scene {
       x: SHORE_DOCK.tx * TILE,
       y: SHORE_DOCK.ty * TILE,
       radius: 120,
-      label: `E / click — Go fishing · bait ${fishingBaitCount(State.data.inventory)}`,
+      label: `E / Space / click — Go fishing · ${fishingBaitCount(State.data.inventory)} bait`,
       action: () => this.goFishing(),
       targets: [this.dockImg],
     });
@@ -586,7 +586,7 @@ export class ShoreScene extends Phaser.Scene {
       const best = this.nearestInteractable();
       this.setHighlight(best?.targets);
       if (best) {
-        this.prompt.show(best.label);
+        this.prompt.show(best.label, best.action);
         if (
           !isInteractSuppressed() &&
           (Phaser.Input.Keyboard.JustDown(this.keyE) ||
