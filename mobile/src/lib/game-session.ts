@@ -13,8 +13,7 @@ let nextRequest = 0;
 export function attachGame(next: Send | null) {
   send = next;
   if (!next) {
-    profile = null;
-    listeners.forEach((notify) => notify());
+    clearProfile();
     for (const [id, pending] of pendingRenames) {
       clearTimeout(pending.timer);
       pending.reject(new Error("The game closed"));
@@ -25,6 +24,11 @@ export function attachGame(next: Send | null) {
 
 export function sendToGame(message: NativeToGame) {
   send?.(message);
+}
+
+export function clearProfile() {
+  profile = null;
+  listeners.forEach((notify) => notify());
 }
 
 export function setProfile(next: GameProfile) {

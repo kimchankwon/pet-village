@@ -2,7 +2,7 @@ import { useAuthActions, useAuthToken } from "@convex-dev/auth/react";
 import { useConvexAuth } from "convex/react";
 import { useKeepAwake } from "expo-keep-awake";
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { ActivityIndicator, AppState, BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,7 +11,8 @@ import { GameView } from "@/components/game/game-view";
 import type { GameToNative, GameViewHandle } from "@/components/game/types";
 import { Panel } from "@/components/ui/panel";
 import { PixelButton } from "@/components/ui/pixel-button";
-import { attachGame, setProfile, settleRename, useGameProfile } from "@/lib/game-session";
+import { initialLoading, loadingReducer, READY_TIMEOUT_MS, startsReload, waitsForReady, type LoadingEvent } from "@/lib/game-loading";
+import { attachGame, clearProfile, setProfile, settleRename, useGameProfile } from "@/lib/game-session";
 import { gameOrigin, gameUrl } from "@/lib/game-url";
 import { haptic, hapticSelect } from "@/lib/haptics";
 import { setPlayMode, usePlayMode } from "@/lib/play-mode";
@@ -19,7 +20,6 @@ import { colors, fonts } from "@/theme";
 
 const URI = gameUrl();
 const ORIGIN = gameOrigin();
-const READY_TIMEOUT_MS = 20_000;
 
 export default function Play() {
   useKeepAwake();
@@ -30,8 +30,13 @@ export default function Play() {
   const { mode } = usePlayMode();
   const profile = useGameProfile();
   const game = useRef<GameViewHandle>(null);
-  const [ready, setReady] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, dispatchLoading] = useReducer(loadingReducer, initialLoading);
+  const loadingEvent = useCallback((event: LoadingEvent) => {
+    // A reload means a new game: drop the old profile so the menu waits for it.
+    if (startsReload(event)) clearProfile();
+    dispatchLoading(event);
+  }, []);
+  const ready = loading.phase === "ready";
 
   const session: EmbedSession | null = useMemo(() => {
     if (isLoading) return null;
@@ -51,11 +56,12 @@ export default function Play() {
     if (ready && session) game.current?.send({ type: "session", session });
   }, [ready, session]);
 
+  const waiting = waitsForReady(loading);
   useEffect(() => {
-    if (ready || loadError) return;
-    const timer = setTimeout(() => setLoadError("The village didn't answer"), READY_TIMEOUT_MS);
+    if (!waiting) return;
+    const timer = setTimeout(() => loadingEvent({ type: "timeout" }), READY_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [ready, loadError]);
+  }, [waiting, loadingEvent]);
 
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
@@ -87,8 +93,7 @@ export default function Play() {
           // Also after the WebView reloads itself (renderer crash): the new page
           // needs the session again even though `ready` was already true.
           if (sessionRef.current) game.current?.send({ type: "session", session: sessionRef.current });
-          setReady(true);
-          setLoadError(null);
+          loadingEvent({ type: "ready" });
           return;
         case "openMenu":
           openMenu();
@@ -107,7 +112,7 @@ export default function Play() {
           return;
       }
     },
-    [openMenu, signOut],
+    [openMenu, signOut, loadingEvent],
   );
 
   if (!isLoading && !isAuthenticated && mode !== "guest") return <Redirect href="/sign-in" />;
@@ -141,17 +146,17 @@ export default function Play() {
           uri={URI}
           origin={ORIGIN}
           onMessage={onMessage}
-          onLoadError={setLoadError}
-          onRecover={() => setReady(false)}
+          onLoadError={(reason) => loadingEvent({ type: "error", reason })}
+          onRecover={() => loadingEvent({ type: "recover" })}
         />
-        {!ready && !loadError ? (
+        {loading.phase === "loading" ? (
           <View style={styles.overlay} pointerEvents="none">
             <Text style={styles.loadingTitle}>PET VILLAGE</Text>
             <ActivityIndicator color={colors.mint} />
             <Text style={styles.loadingText}>Opening the village gates…</Text>
           </View>
         ) : null}
-        {loadError ? (
+        {loading.phase === "failed" ? (
           <View style={styles.overlay}>
             <Panel style={styles.errorPanel}>
               <Text style={styles.errorTitle}>Can&apos;t reach the village</Text>
@@ -160,8 +165,7 @@ export default function Play() {
                 label="Try again"
                 tone="primary"
                 onPress={() => {
-                  setLoadError(null);
-                  setReady(false);
+                  loadingEvent({ type: "retry" });
                   game.current?.reload();
                 }}
               />
