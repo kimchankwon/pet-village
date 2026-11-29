@@ -113,8 +113,8 @@ function sandbox() {
     git('add', '-A');
     git(...identity, 'commit', '--quiet', '--allow-empty', '-m', subject);
   };
-  const release = () => {
-    const out = execFileSync('node', [SCRIPT, 'release', '--date', '2026-11-30'], { cwd: repo, encoding: 'utf8' });
+  const release = (env = {}) => {
+    const out = execFileSync('node', [SCRIPT, 'release', '--date', '2026-11-30'], { cwd: repo, encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
     return Object.fromEntries(out.split('\n').filter((l) => /^\w+=/.test(l)).map((l) => l.split(/=(.*)/s).slice(0, 2)));
   };
   git('init', '--quiet', '-b', 'main');
@@ -193,6 +193,22 @@ test('a merge commit without a note is listed by its pull request title', () => 
     const out = s.release();
     assert.equal(out.version, '1.41.1');
     assert.ok(s.read('CHANGELOG.md').includes('### Changed\n- fix: keep the pet on screen (#154)'));
+  } finally {
+    s.done();
+  }
+});
+
+test('more merges waiting than it can scan stops the release before writing anything', () => {
+  const s = sandbox();
+  try {
+    for (const n of [1, 2, 3]) {
+      s.write(`changelog.d/n${n}.md`, `### Fixed\n- **${n}.**\n`);
+      s.commit(`Merge pull request #${160 + n} from n${n}`);
+    }
+    assert.throws(() => s.release({ RELEASE_MAX_UNRELEASED: '2' }), /More than 2 merges are waiting/);
+    assert.equal(packageJsonVersion(s.read('package.json')), '1.41.0', 'nothing was written');
+    assert.ok(existsSync(path.join(s.repo, 'changelog.d/n1.md')));
+    assert.equal(s.release({ RELEASE_MAX_UNRELEASED: '3' }).version, '1.41.1');
   } finally {
     s.done();
   }

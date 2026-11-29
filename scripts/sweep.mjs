@@ -36,7 +36,9 @@ const ADOPTED = {
 
 // The stub backend the sweep build talks to (VITE_CONVEX_URL in ci.yml).
 const STUB_HOST = 'convex.invalid';
-const isStubNoise = (text, url = '') => url.includes(STUB_HOST) || text.includes(STUB_HOST) || /ERR_NAME_NOT_RESOLVED/.test(text);
+// Only errors that name the stub host are its noise; any other DNS failure counts.
+const isStubNoise = (text, url = '') => url.includes(STUB_HOST) || text.includes(STUB_HOST);
+const REAL_CONVEX = /\.convex\.(cloud|site)/;
 
 async function openGame(browser, save) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -46,8 +48,16 @@ async function openGame(browser, save) {
   page.on('console', (m) => {
     if (m.type() === 'error' && !isStubNoise(m.text(), m.location()?.url)) problems.push(`console.error: ${m.text()}`);
   });
-  page.on('request', (r) => {
-    if (/\.convex\.(cloud|site)/.test(r.url())) problems.push(`request to a real Convex deployment: ${r.url()}`);
+  // A real Convex deployment is never reached, even if a build picked one up
+  // (an .env.local, or --base pointed at a deployed site): the request is
+  // stopped before it leaves the browser, and the scene fails.
+  await context.route(REAL_CONVEX, (route) => {
+    problems.push(`request to a real Convex deployment (blocked): ${route.request().url()}`);
+    return route.abort('blockedbyclient');
+  });
+  await context.routeWebSocket(REAL_CONVEX, (ws) => {
+    problems.push(`WebSocket to a real Convex deployment (blocked): ${ws.url()}`);
+    ws.close();
   });
   await page.addInitScript((s) => {
     if (s) localStorage.setItem('pet-village-save-v1', JSON.stringify({ ...s, lastSeen: Date.now() }));
@@ -139,11 +149,16 @@ const VISITS = {
   async menu(page) {
     await startScene(page, 'Town');
     const issues = [];
+    const townMenuOpen = () => page.evaluate(() => window.__game.scene.getScene('Town').menuOpen === true);
     await press(page, 'p');
     await page.waitForTimeout(500);
+    if (!(await townMenuOpen())) issues.push('menu: P did not open the pet menu');
     issues.push(...(await capture(page, 'menu-pet', 'Town')));
     await press(page, 'Escape');
     await page.waitForTimeout(300);
+    if (await townMenuOpen()) issues.push('menu: Esc did not close the pet menu');
+    const askedEarly = await page.evaluate(() => window.__nativeInbox.some((m) => m.type === 'openMenu'));
+    if (askedEarly) issues.push('menu: closing the pet menu also asked the app to open its menu');
     // In the app, Esc in town opens the native menu.
     await press(page, 'Escape');
     await page.waitForTimeout(400);
@@ -186,10 +201,13 @@ const VISITS = {
     const ttt = await page.evaluate(() => {
       const s = window.__game.scene.getScene('CafeBoard');
       const free = s.board.cells.findIndex((c) => c === 0);
-      return { game: s.boardGame, x: s.boardX + ((free % 3) + 0.5) * s.cell, y: s.boardY + (Math.floor(free / 3) + 0.5) * s.cell };
+      return { game: s.boardGame, cell: free, x: s.boardX + ((free % 3) + 0.5) * s.cell, y: s.boardY + (Math.floor(free / 3) + 0.5) * s.cell };
     });
     if (ttt.game !== 'ticTacToe') issues.push(`cafe-board: picked ${ttt.game}, expected ticTacToe`);
     await tapGame(page, ttt.x, ttt.y);
+    await page
+      .waitForFunction((cell) => window.__game.scene.getScene('CafeBoard').board.cells[cell] === 1, ttt.cell, { timeout: 5_000 })
+      .catch(() => issues.push('cafe-board: tapping a square placed no mark'));
     await page.waitForTimeout(900);
     issues.push(...(await capture(page, 'cafe-tic-tac-toe', 'CafeBoard')));
     return issues;
@@ -232,10 +250,12 @@ for (const scene of scenes) {
       issues.push(...fresh.problems);
       await fresh.context.close();
     } else {
-      session ??= await openGame(browser, ADOPTED);
-      const seen = session.problems.length;
+      // `reported` counts the session's problems already put in a result, so
+      // anything logged while the game started lands on the first scene.
+      session ??= { ...(await openGame(browser, ADOPTED)), reported: 0 };
       issues = await VISITS[scene](session.page);
-      issues.push(...session.problems.slice(seen));
+      issues.push(...session.problems.slice(session.reported));
+      session.reported = session.problems.length;
     }
   } catch (error) {
     issues.push(`${scene}: ${error.message.split('\n')[0]}`);

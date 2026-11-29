@@ -19,7 +19,9 @@ import {
 const FRAGMENT_DIR = "changelog.d";
 // changelog.d/README.md says how to write a note; it is never one.
 const isFragment = (name) => name.endsWith(".md") && name !== "README.md";
-const MAX_UNRELEASED = 50;
+// How far back to look for merges waiting for a number. Overridable so the
+// tests can reach the limit without making dozens of commits.
+const MAX_UNRELEASED = Number(process.env.RELEASE_MAX_UNRELEASED) || 50;
 
 // Room for a long CHANGELOG.md; Node's default 1 MiB would eventually cut it off.
 const git = (...args) =>
@@ -83,7 +85,14 @@ const unreleasedCommits = (start) => {
   const commits = [];
   if (!hasParent(start)) return commits;
   let ref = git("rev-parse", start).trim();
-  while (commits.length < MAX_UNRELEASED && pendingAt(ref)) {
+  while (pendingAt(ref)) {
+    if (commits.length === MAX_UNRELEASED) {
+      // Releasing now would drop the older merges for good: the next run stops
+      // at this release commit. Stop before writing anything instead.
+      throw new Error(
+        `More than ${MAX_UNRELEASED} merges are waiting for a version. Raise RELEASE_MAX_UNRELEASED and rerun, or number main by hand.`
+      );
+    }
     commits.unshift(ref);
     if (!hasParent(ref)) break;
     ref = git("rev-parse", `${ref}^`).trim();

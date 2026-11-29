@@ -177,7 +177,9 @@ jobs:
     name: Sweep scenes (shard ${{ matrix.shard }} of ${{ needs.sweep-plan.outputs.shard-total }})
     needs: sweep-plan
     if: needs.sweep-plan.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.51 (package-lock.json) can't install Chromium on
+    # newer Ubuntu images. Move this with a Playwright upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       # Every shard finishes, so one run lists every broken scene.
