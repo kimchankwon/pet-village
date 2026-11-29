@@ -175,6 +175,9 @@ export default function SignIn() {
               returnKeyType="go"
               onFocus={() => {
                 passwordFocused.current = true;
+                // Arriving from Email, the keyboard is already up and won't
+                // announce itself again: scroll Sign in clear of it now.
+                if (Keyboard.isVisible()) scrollRef.current?.scrollToEnd({ animated: true });
               }}
               onBlur={() => {
                 passwordFocused.current = false;
