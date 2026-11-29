@@ -6,9 +6,12 @@ import { isPortraitDesign, uiScaleFor } from '../game/viewport';
  * the plain constants; portrait phones show the canvas below 1:1 and k undoes
  * that, so the HUD reads at its design size in CSS px.
  *
- * Landscape: HUD bottom-left (above the joystick on touch), chips bottom-right.
- * Portrait: the chip row runs along the bottom edge, and the HUD and joystick
- * sit side by side above it — a phone is too narrow for chips beside the HUD.
+ * The joystick always owns the bottom-left corner on touch, where the left
+ * thumb rests.
+ * Landscape: HUD stacked above the joystick, chips bottom-right.
+ * Portrait: the chip row runs along the bottom edge; the joystick sits in the
+ * corner just above it with the HUD to its right (or stacked above it on a
+ * screen too narrow for both).
  */
 
 export const HUD_PAD = 10;
@@ -39,15 +42,21 @@ export function hudPanel(camW: number, camH: number, touch: boolean, k = 1): Rec
   const w = HUD_PANEL_W * k;
   const h = HUD_PANEL_H * k;
   const pad = HUD_PAD * k;
-  if (!touch || isPortraitDesign(camW, camH)) {
-    return { x: pad, y: camH - chipBandHeight(camW, camH, k) - pad - h, w, h };
-  }
-  // Touch landscape: the joystick owns the corner, the HUD stacks above it.
+  const bottomY = camH - chipBandHeight(camW, camH, k) - pad - h;
+  if (!touch) return { x: pad, y: bottomY, w, h };
+  // Touch: the joystick owns the bottom-left corner.
   const stick = joystickCenter(camW, camH, k);
-  const stackedY = stick.cy - JOYSTICK_RADIUS * k - pad - h;
+  const r = JOYSTICK_RADIUS * k;
+  const besideX = stick.cx + r + pad;
+  if (isPortraitDesign(camW, camH)) {
+    // Beside the joystick when the row fits, otherwise stacked above it.
+    if (besideX + w + pad <= camW) return { x: besideX, y: bottomY, w, h };
+    return { x: pad, y: stick.cy - r - pad - h, w, h };
+  }
+  const stackedY = stick.cy - r - pad - h;
   if (stackedY >= pad) return { x: pad, y: stackedY, w, h };
   // Too short to stack: sit beside the joystick along the bottom edge.
-  return { x: stick.cx + JOYSTICK_RADIUS * k + pad, y: camH - pad - h, w, h };
+  return { x: besideX, y: camH - pad - h, w, h };
 }
 
 export function hudRightEdge(k = 1): number {
@@ -55,23 +64,27 @@ export function hudRightEdge(k = 1): number {
 }
 
 /**
- * On-screen joystick centre in camera px. Landscape: bottom-left corner.
- * Portrait: beside the HUD (centred in the space to its right) when it fits,
- * otherwise stacked above it.
+ * On-screen joystick centre in camera px: the bottom-left corner, above the
+ * portrait chip row.
  */
 export function joystickCenter(camW: number, camH: number, k = 1): { cx: number; cy: number } {
   const r = JOYSTICK_RADIUS * k;
-  if (!isPortraitDesign(camW, camH)) {
-    const pad = JOYSTICK_PAD * k;
-    return { cx: pad + r, cy: camH - pad - r };
-  }
-  const hud = hudPanel(camW, camH, true, k);
-  const gap = HUD_PAD * k;
-  const right = hud.x + hud.w;
-  if (right + gap + 2 * r + gap <= camW) {
-    return { cx: (right + camW) / 2, cy: hud.y + hud.h / 2 };
-  }
-  return { cx: hud.x + r, cy: hud.y - gap - r };
+  const pad = (isPortraitDesign(camW, camH) ? HUD_PAD : JOYSTICK_PAD) * k;
+  return { cx: pad + r, cy: camH - chipBandHeight(camW, camH, k) - pad - r };
+}
+
+/** Joystick touches reach a little past the ring, so a thumb need not be exact. */
+export const JOYSTICK_CAPTURE = 1.4;
+
+/**
+ * Whether a touch at (x, y) camera px belongs to the joystick: inside its
+ * capture ring, and never in the portrait chip row below it, whose buttons
+ * own those touches.
+ */
+export function joystickCaptures(x: number, y: number, camW: number, camH: number, k = 1): boolean {
+  if (y >= camH - chipBandHeight(camW, camH, k)) return false;
+  const { cx, cy } = joystickCenter(camW, camH, k);
+  return Math.hypot(x - cx, y - cy) <= JOYSTICK_RADIUS * k * JOYSTICK_CAPTURE;
 }
 
 /** HUD panel, joystick (touch) and the portrait chip band: what prompts and the chat line must clear. */

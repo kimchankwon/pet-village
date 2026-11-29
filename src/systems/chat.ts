@@ -126,6 +126,18 @@ export function softKeyboardInset(
 }
 
 /**
+ * How far to slide a screen up so `bottomCss` (the lowest thing the player
+ * must still see, in CSS px from the top of the window, before any slide)
+ * clears a keyboard covering `insetCss` of a `windowHeight`-tall window, with
+ * `margin` to spare. Never more than the keyboard is tall.
+ */
+export function keyboardLift(bottomCss: number, insetCss: number, windowHeight: number, margin = 12): number {
+  if (insetCss <= 0) return 0;
+  const visibleBottom = windowHeight - insetCss;
+  return Math.min(insetCss, Math.max(0, bottomCss + margin - visibleBottom));
+}
+
+/**
  * Where to draw the composer line, as a distance up from the bottom edge.
  *
  * A keyboard that covers the bottom of the screen covers the line you are

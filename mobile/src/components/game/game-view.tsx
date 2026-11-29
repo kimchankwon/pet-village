@@ -59,7 +59,6 @@ export const GameView = memo(forwardRef<GameViewHandle, GameViewProps>(function 
       scrollEnabled={false}
       setSupportMultipleWindows={false}
       allowsBackForwardNavigationGestures={false}
-      textInteractionEnabled={false}
       keyboardDisplayRequiresUserAction={false}
       hideKeyboardAccessoryView
       automaticallyAdjustContentInsets={false}

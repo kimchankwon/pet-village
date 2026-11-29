@@ -10,6 +10,7 @@ import {
   chipBandHeight,
   hudObstacles,
   hudPanel,
+  joystickCaptures,
   joystickCenter,
   promptCenterY,
   sceneUiScale,
@@ -61,6 +62,22 @@ for (const [w, h] of [[390, 844], [390, 780], [360, 740], [320, 568]] as const) 
     }
     assert.ok(!overlaps(hud!, stick!), 'HUD and joystick do not overlap');
   });
+
+  test(`phone ${w}x${h}: the joystick sits in the bottom-left corner, just above the chip row`, () => {
+    const { camW, camH, k } = host(w, h);
+    const css = (n: number) => (n * w) / camW;
+    const [, stick, band] = hudObstacles(camW, camH, true, k);
+    assert.ok(css(stick!.x) <= 12, `left edge at ${css(stick!.x)} CSS px`);
+    assert.ok(band!.y - (stick!.y + stick!.h) <= 12 * k, 'bottom edge hugs the chip row');
+    const hud = hudPanel(camW, camH, true, k);
+    // Wide enough phones keep the HUD on the same row, to the joystick's right.
+    if (w >= 360) {
+      assert.ok(hud.x >= stick!.x + stick!.w, 'HUD is right of the joystick');
+      assert.ok(Math.abs(hud.y + hud.h - (stick!.y + stick!.h)) < 1e-6, 'HUD and joystick share a bottom edge');
+    } else {
+      assert.ok(hud.y + hud.h <= stick!.y, 'narrow phone: HUD stacks above the joystick');
+    }
+  });
 }
 
 for (const [label, camW, camH, touch, k] of [
@@ -107,4 +124,19 @@ test('short touch landscape puts the HUD beside the joystick instead of off the 
   const tall = hudPanel(750, 600, true, 1);
   assert.equal(tall.x, 10);
   assert.ok(tall.y + tall.h <= joystickCenter(750, 600, 1).cy - 54);
+});
+
+test('touches in the portrait chip row never go to the joystick', () => {
+  const { camW, camH, k } = host(390, 844);
+  const { cx, cy } = joystickCenter(camW, camH, k);
+  const bandTop = camH - chipBandHeight(camW, camH, k);
+  assert.ok(joystickCaptures(cx, cy, camW, camH, k), 'centre is captured');
+  // Straight down from the centre, still inside the 1.4x ring but in the chip row.
+  const inBand = bandTop + 2 * k;
+  assert.ok(Math.hypot(0, inBand - cy) <= JOYSTICK_RADIUS * k * 1.4, 'the ring does reach the chip row');
+  assert.equal(joystickCaptures(cx, inBand, camW, camH, k), false);
+  assert.ok(joystickCaptures(cx, bandTop - 1, camW, camH, k), 'just above the row is still the joystick');
+  // Landscape has no chip band under the joystick.
+  const stick = joystickCenter(750, 600);
+  assert.ok(joystickCaptures(stick.cx, stick.cy + 54 * 1.3, 750, 600));
 });
