@@ -110,7 +110,7 @@ class BootLoadingScreen {
       .setOrigin(0.5);
 
     this.status = scene.add
-      .text(0, -8, 'Loading sprites…', {
+      .text(0, -8, 'Opening the village gates…', {
         fontFamily: 'VT323, monospace',
         fontSize: '22px',
         color: LOAD_MUTED,
@@ -178,11 +178,11 @@ export class BootScene extends Phaser.Scene {
 
     this.load.on('progress', (value: number) => {
       this.loadingUi?.setProgress(value);
-      this.loadingUi?.setStatus('Loading sprites…');
+      this.loadingUi?.setStatus('Opening the village gates…');
     });
     this.load.once('complete', () => {
       this.loadingUi?.setProgress(1);
-      this.loadingUi?.setStatus('Preparing village…');
+      this.loadingUi?.setStatus('Almost there…');
     });
 
     this.load.setPath(import.meta.env.BASE_URL);
@@ -251,7 +251,7 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     // Still show the loading chrome while we build generated textures + anims.
-    this.loadingUi?.setStatus('Preparing village…');
+    this.loadingUi?.setStatus('Almost there…');
     this.loadingUi?.setProgress(1);
 
     generateTextures(this);

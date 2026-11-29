@@ -27,12 +27,14 @@ function ConfirmModal({
   title,
   body,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
 }: {
   title: string;
   body: string;
   confirmLabel: string;
+  cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -53,7 +55,7 @@ function ConfirmModal({
         <p>{body}</p>
         <div className="confirm-actions">
           <button type="button" className="btn ghost" onClick={onCancel}>
-            Back to game
+            {cancelLabel}
           </button>
           <button type="button" className="btn danger" onClick={onConfirm}>
             {confirmLabel}
@@ -93,7 +95,7 @@ function NamesModal({
       await onSave(names.displayName, names.petName);
       onBack();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save names');
+      setError(cause instanceof Error ? cause.message : 'Couldn’t save. Try again.');
     } finally {
       setSaving(false);
     }
@@ -124,19 +126,19 @@ function NamesModal({
       >
         <h2>Change names</h2>
         <label className="name-field">
-          Your player name
+          Your name
           {/* Focused on open so the first keystroke lands in the field. */}
           <input autoFocus value={displayName} maxLength={20} autoComplete="off" onChange={(event) => setDisplayName(event.target.value)} />
         </label>
         <label className="name-field">
-          Your pet&apos;s name
+          Pet&apos;s name
           <input value={petName} maxLength={16} autoComplete="off" onChange={(event) => setPetName(event.target.value)} />
         </label>
         <p className="form-hint">Enter saves · Esc goes back</p>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="confirm-actions">
           <button type="button" className="btn ghost" onClick={onBack}>Back</button>
-          <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Save names'}</button>
+          <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
         </div>
       </form>
     </div>
@@ -278,7 +280,7 @@ function PlayChrome({
     menuActions.push({ label: 'Change names', run: () => setPanel('names') });
   }
   if (onPenguinColor) {
-    menuActions.push({ label: 'Penguin colour', run: () => setPanel('color') });
+    menuActions.push({ label: 'Change penguin colour', run: () => setPanel('color') });
   }
   if (onChangePet) {
     menuActions.push({ label: 'Change pet', run: () => setPanel('pet') });
@@ -343,9 +345,7 @@ function PlayChrome({
         <div className="confirm-dim" onClick={() => setPanel(null)}>
           <div className="confirm-card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h2>Menu</h2>
-            <p>
-              {State.data.petName || 'Your pet'} keeps living while you&apos;re away. {exitNote}
-            </p>
+            <p>{exitNote}</p>
             <div className="menu-list">
               {menuActions.map((action, i) => (
                 <button
@@ -402,8 +402,9 @@ function PlayChrome({
       {panel === 'pet' && onChangePet && (
         <ConfirmModal
           title="Change pet?"
-          body="You’ll pick a new pet and name. Your coins, house, inventory, scores, and clothes stay."
+          body="You’ll choose a new pet and name it. Your coins, house, items and clothes stay."
           confirmLabel="Change pet"
+          cancelLabel={`Keep ${State.data.petName || 'your pet'}`}
           onConfirm={() => {
             setPanel(null);
             onChangePet();
@@ -714,7 +715,7 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
       userLabel={viewer?.name ?? 'Signed in'}
       initialPlayerName={viewer?.name ?? ''}
       leaveLabel="Sign out"
-      exitNote="Your village is synced to the cloud."
+      exitNote="Saved to your account."
       onLeave={() => {
         // save() persists locally and arms the cloud debounce; flushCloud()
         // fires it now, so hydrated decay reaches the cloud before sign-out.
@@ -769,9 +770,9 @@ function GuestGame({ onBack }: { onBack: () => void }) {
 
   return (
     <PlayChrome
-      userLabel="Guest · local save"
+      userLabel="Guest"
       leaveLabel="Sign in"
-      exitNote="Your progress is saved on this device."
+      exitNote="Guest. Saved on this device only."
       onLeave={onBack}
       onChangePet={changePet}
       onPenguinColor={penguinColor}
@@ -795,7 +796,7 @@ export function App() {
         <div className="boot">
           <div className="boot-stack">
             <p className="boot-title">PET VILLAGE</p>
-            <p className="boot-status">Checking session…</p>
+            <p className="boot-status">Opening the village gates…</p>
             <div className="boot-bar" aria-hidden>
               <div className="boot-bar-fill" />
             </div>
@@ -834,17 +835,17 @@ export function EmbeddedApp() {
   const session = useSyncExternalStore(subscribeEmbedSession, getEmbedSession);
   useEffect(() => postToNative({ type: 'ready' }), []);
 
-  if (session === null) return <BootScreen status="Starting…" />;
+  if (session === null) return <BootScreen status="Opening the village gates…" />;
   if (session.mode === 'guest') {
     return <GuestGame onBack={() => postToNative({ type: 'openMenu' })} />;
   }
   return (
     <>
       <AuthLoading>
-        <BootScreen status="Checking session…" />
+        <BootScreen status="Opening the village gates…" />
       </AuthLoading>
       <Unauthenticated>
-        <BootScreen status="Signing in…" />
+        <BootScreen status="Opening the village gates…" />
         {session.token !== null && <TokenRejected />}
       </Unauthenticated>
       <Authenticated>

@@ -22,7 +22,14 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
         flow: mode,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed');
+      // The server hides why it refused (so nobody can probe for accounts);
+      // say what to try rather than echo "Server Error".
+      console.warn('Sign-in failed', err);
+      setError(
+        mode === 'signIn'
+          ? 'That didn’t work. Check your email and password, then try again.'
+          : 'Couldn’t create that account. If you already have one, sign in instead.',
+      );
     } finally {
       setBusy(false);
     }
@@ -35,7 +42,8 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
     // Pass "/" so Convex does not append BASE_URL again and 404.
     void signIn('google', { redirectTo: '/' }).catch((err: unknown) => {
       setBusy(false);
-      setError(err instanceof Error ? err.message : 'Google sign-in failed');
+      console.warn('Google sign-in failed', err);
+      setError('Google sign-in didn’t finish. Try again.');
     });
   }
 
@@ -45,7 +53,7 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
         <p className="brand">Pet Village</p>
         <h1>{mode === 'signIn' ? 'Sign in' : 'Create account'}</h1>
         <p className="lede">
-          Cloud saves follow you between devices. Guests keep a save in this browser only.
+          Sign in to play on any device. A guest village stays in this browser.
         </p>
 
         <button type="button" className="btn google" onClick={onGoogle} disabled={busy}>
@@ -81,7 +89,7 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
           </label>
           {error && <p className="auth-error">{error}</p>}
           <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? '…' : mode === 'signIn' ? 'Sign in with email' : 'Sign up with email'}
+            {busy ? '…' : mode === 'signIn' ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
@@ -93,11 +101,11 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
             setMode(mode === 'signIn' ? 'signUp' : 'signIn');
           }}
         >
-          {mode === 'signIn' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
+          {mode === 'signIn' ? 'Create an account' : 'I have an account'}
         </button>
 
         <button type="button" className="btn ghost" onClick={onGuest}>
-          Continue as guest
+          Play as guest
         </button>
       </div>
     </div>
