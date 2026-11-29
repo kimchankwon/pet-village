@@ -47,3 +47,8 @@ test('shards split the scenes evenly and cover each exactly once', () => {
   assert.ok(Math.max(...parts.map((p) => p.length)) - Math.min(...parts.map((p) => p.length)) <= 1);
   assert.throws(() => scenesForShard(SWEEP_SCENES, 0, 2));
 });
+
+// THROWAWAY: proves `ci` fails on a failing test. Reverted in the next commit.
+test('throwaway failing test (reverted next)', () => {
+  assert.equal(1 + 1, 3);
+});
