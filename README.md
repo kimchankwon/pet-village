@@ -45,9 +45,56 @@ OAuth Web client, add:
 
 `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` are set on the Convex deployments.
 
-Deploys to GitHub Pages on every merge to `main`
-(`.github/workflows/deploy.yml` builds `dist/` and publishes via
-`actions/deploy-pages`. The old `gh-pages` branch is unused).
+## CI and releases
+
+Every pull request runs `.github/workflows/ci.yml`. Two checks gate the merge:
+
+- **`ci`**: typecheck, the Convex function tests, the game-rule tests (two
+  shards), the multiplayer protocol tests, the production web build, and the
+  `mobile/` typecheck, lint and tests, all in parallel.
+- **Web sweep (affected screens on PRs, every screen on main)**: Playwright
+  drives the built game as the app loads it (`?embed=native`, 390×844, guest
+  save) through adopt, Town, the menus, house, shop, Cafe Cinnamon and its game
+  table, the Greens (Pet Flap included) and the Shore. It fails on a page
+  error, a `console.error`, a blank or wrong scene, or any request to a real
+  Convex deployment: the sweep build points at an unreachable stub, so it never
+  reads or writes production data. Pull requests sweep only the scenes their
+  files can affect (`scripts/lib/sweepPlan.mjs`); screenshots are uploaded as
+  the `web-sweep-*` artifacts.
+
+Pull requests never bump the version. Each adds a note in `changelog.d/`
+(`changelog.d/README.md`). After a merge, **Release version**
+(`.github/workflows/release-version.yml`) bumps the patch (minor with
+`bump: minor`) in `package.json` and `package-lock.json`, compiles
+`CHANGELOG.md` and pushes `chore(release): x.y.z`. The game reads its version
+from `package.json` (`src/appVersion.ts`).
+
+**Deploy** (`.github/workflows/deploy.yml`) runs once per release, after
+Release version finishes and only for `main`'s tip: `npx convex deploy` to
+production (the `CONVEX_DEPLOY_KEY` secret), then the GitHub Pages build.
+Run it by hand from the Actions tab to redeploy.
+
+### Release version setup (once)
+
+The release commit has to be pushed past the required checks by a credential
+whose pushes start workflows, which `GITHUB_TOKEN` can't do. Use a deploy key:
+
+1. On your own machine: `ssh-keygen -t ed25519 -C "pet-village release" -f pet-village-release -N ""`.
+2. GitHub → kimchankwon/pet-village → Settings → Deploy keys → **Add deploy
+   key**: title "Release version", paste `pet-village-release.pub`, tick
+   **Allow write access**.
+3. Settings → Secrets and variables → Actions → **New repository secret**:
+   name `RELEASE_DEPLOY_KEY`, paste the private key file `pet-village-release`.
+4. Delete both local files.
+5. In the `main` ruleset, add **Deploy keys** to the bypass list so the release
+   commit can land.
+
+Without the secret, Release version prints a notice and each merge deploys
+with the version it has.
+
+You can preview a release locally without pushing anything:
+`node scripts/release-version.mjs release` on a scratch copy prints the next
+version and rewrites `package.json`, `package-lock.json` and `CHANGELOG.md`.
 For production auth redirects, set Convex `SITE_URL` to the live origin
 (`https://kimchankwon.github.io/pet-village`).
 

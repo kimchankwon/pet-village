@@ -1,53 +1,98 @@
 name: Deploy to GitHub Pages
 
+# Deploys main once per release: after a run of "Release version" finishes,
+# for the commit it ran on, but only while that commit is still main's tip.
+# The merge's own run pushes a `chore(release)` commit, so main moves on and
+# that deploy skips; the release commit's run finds nothing to number and its
+# deploy goes ahead. Without RELEASE_DEPLOY_KEY, Release version pushes
+# nothing and the merge deploys as it is. Run by hand (workflow_dispatch) to
+# redeploy main.
 on:
-  push:
+  workflow_run:
+    workflows: ["Release version"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# One deploy at a time; a newer merge supersedes an in-flight one.
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  # Push functions/schema to the production Convex deployment first, so
-  # the backend validators are live before any frontend that needs them.
-  # Requires the CONVEX_DEPLOY_KEY repo secret (Convex dashboard →
-  # Settings → Deploy keys → Production).
-  convex:
+  # No concurrency here on purpose: a superseded commit stops in this job and
+  # never joins the deploy queue, so it can't cancel a queued deploy of main.
+  check:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.current.outputs.deploy }}
+      sha: ${{ steps.current.outputs.sha }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - name: Skip a commit main has moved past
+        id: current
+        env:
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [ "$GITHUB_EVENT_NAME" != "workflow_run" ] || [ "$main_sha" = "$RUN_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "sha=${main_sha}" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main is now ${main_sha}; ${RUN_SHA} is superseded, so the deploy that follows main's own Release version run publishes it."
+          fi
+
+  # Push functions/schema to the production Convex deployment first, so the
+  # backend validators are live before any frontend that needs them. Requires
+  # the CONVEX_DEPLOY_KEY repo secret (Convex dashboard → Settings → Deploy
+  # keys → Production).
+  convex:
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: convex-prod
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npx convex deploy
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
 
   deploy:
+    needs: [check, convex]
     runs-on: ubuntu-latest
-    needs: convex
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # One Pages deploy at a time; a newer release supersedes a queued one.
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
       # Vite picks up the committed .env.production (VITE_CONVEX_URL) for prod builds.
       - run: npm run build
       - uses: actions/configure-pages@v6

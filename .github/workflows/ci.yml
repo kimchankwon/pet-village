@@ -1,0 +1,254 @@
+name: Lint, Typecheck & Test
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# The ruleset on main requires two checks by these exact names, the same as
+# The SHED's: `ci` and "Web sweep (affected screens on PRs, every screen on
+# main)". Both are small jobs that wait for the parallel ones and pass only
+# when they did. The parallel jobs' names must not start with "ci" or
+# "Web sweep". Rename nothing here without updating the ruleset.
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck the game
+        run: npx tsc --noEmit
+      - name: Typecheck the multiplayer protocol package
+        run: npx tsc --noEmit -p packages/multiplayer-protocol
+
+  vitest:
+    name: Tests (Convex functions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+
+  node-tests:
+    name: Tests (game rules, shard ${{ matrix.shard }} of 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # The node --test suites `npm test` runs one after another, split in two.
+      - run: node scripts/test-shard.mjs ${{ matrix.shard }}/2
+
+  protocol:
+    name: Tests (multiplayer protocol)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm test -w @pet-village/multiplayer-protocol
+
+  build:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # The same production build deploy.yml publishes (.env.production).
+      - run: npm run build
+
+  mobile:
+    name: Mobile app (typecheck, lint, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      # The app imports the game's src/embed/protocol.ts, so the root installs too.
+      - run: npm ci
+      - run: npm ci
+        working-directory: mobile
+      - run: npm run typecheck
+        working-directory: mobile
+      - run: npm run lint
+        working-directory: mobile
+      - run: npm test
+        working-directory: mobile
+
+  ci:
+    needs: [typecheck, vitest, node-tests, protocol, build, mobile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Typecheck, every test suite, the web build and the app passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' >/dev/null
+
+  sweep-plan:
+    name: Plan web sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      scenes: ${{ steps.plan.outputs.scenes }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shard-total: ${{ steps.plan.outputs.shard-total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Plan web sweep
+        id: plan
+        run: |
+          # A pull request's checkout is its merge with main: HEAD^1 is main.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/sweep-plan.mjs --base HEAD^1
+          else
+            node scripts/sweep-plan.mjs --full
+          fi
+
+  sweep:
+    name: Sweep scenes (shard ${{ matrix.shard }} of ${{ needs.sweep-plan.outputs.shard-total }})
+    needs: sweep-plan
+    if: needs.sweep-plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Every shard finishes, so one run lists every broken scene.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.sweep-plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Restore Playwright's Chromium
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium for Playwright
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium's system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # The sweep build talks to an unreachable stub instead of a Convex
+      # deployment, and `--mode sweep` keeps .env.production (prod) out of it.
+      # The sweep plays as a guest, which needs no backend, and fails on any
+      # request to a real *.convex.cloud host, so it can't touch prod data.
+      - name: Build the game against a stub backend
+        env:
+          VITE_CONVEX_URL: https://convex.invalid
+        run: npx vite build --mode sweep
+      - name: Serve the build
+        run: |
+          nohup npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -sf http://localhost:4173/pet-village/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://localhost:4173/pet-village/ >/dev/null
+      - name: Sweep scenes
+        env:
+          SWEEP_SCENES: ${{ needs.sweep-plan.outputs.scenes }}
+          SWEEP_SHARD: ${{ matrix.shard }}/${{ needs.sweep-plan.outputs.shard-total }}
+        run: node scripts/sweep.mjs --base http://localhost:4173/pet-village/ --out sweep --scenes "$SWEEP_SCENES" --shard "$SWEEP_SHARD"
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-sweep-${{ matrix.shard }}
+          path: |
+            sweep/
+            preview.log
+          retention-days: 7
+
+  web-sweep:
+    name: Web sweep (affected screens on PRs, every screen on main)
+    needs: [sweep-plan, sweep]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every planned shard passed
+        env:
+          PLAN: ${{ needs.sweep-plan.result }}
+          RUN: ${{ needs.sweep-plan.outputs.run }}
+          SWEEP: ${{ needs.sweep.result }}
+        run: |
+          echo "plan: $PLAN, scenes to sweep: ${RUN:-unknown}, shards: $SWEEP"
+          [ "$PLAN" = "success" ] || exit 1
+          if [ "$RUN" = "true" ]; then [ "$SWEEP" = "success" ]; else echo "Nothing to sweep."; fi
