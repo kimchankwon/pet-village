@@ -1,0 +1,589 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+
+    <path id="white-body-shape"
+      d="M -23 -138
+         C -29 -151, -37 -158, -47 -157
+         C -57 -156, -64 -142, -68 -120
+         C -75 -93, -84 -62, -83 -36
+         C -82 -11, -64 0, -32 0
+         L 32 0
+         C 64 0, 82 -11, 83 -36
+         C 84 -62, 75 -93, 68 -120
+         C 64 -142, 57 -156, 47 -157
+         C 37 -158, 29 -151, 23 -138
+         C 8 -140, -8 -140, -23 -138 Z"/>
+
+    <clipPath id="white-body-clip">
+      <use href="#white-body-shape"/>
+    </clipPath>
+
+    <path id="loaf-body-shape"
+      d="M 0 -142
+         C 40 -142, 64 -126, 73 -94
+         C 82 -64, 88 -38, 85 -19
+         C 82 -3, 64 0, 32 0
+         L -32 0
+         C -64 0, -82 -3, -85 -19
+         C -88 -38, -82 -64, -73 -94
+         C -64 -126, -40 -142, 0 -142 Z"/>
+
+    <clipPath id="loaf-body-clip">
+      <use href="#loaf-body-shape"/>
+    </clipPath>
+
+    <path id="char-jump-body-shape"
+      d="M 0 -142
+         C 40 -142, 64 -126, 73 -94
+         C 82 -64, 87 -38, 84 -20
+         C 81 -6, 66 -2, 42 -4
+         C 24 -6, 12 -11, 0 -11
+         C -12 -11, -24 -6, -42 -4
+         C -66 -2, -81 -6, -84 -20
+         C -87 -38, -82 -64, -73 -94
+         C -64 -126, -40 -142, 0 -142 Z"/>
+
+    <clipPath id="char-jump-body-clip">
+      <use href="#char-jump-body-shape"/>
+    </clipPath>
+
+    <g id="hanging-paws-shape">
+      <ellipse cx="-24" cy="-3" rx="14" ry="6.5"/>
+      <ellipse cx="24" cy="-3" rx="14" ry="6.5"/>
+    </g>
+
+    <g id="hanging-paws-lines" fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M -38 -11 C -38 2, -31 5, -24 5 C -17 5, -10 2, -10 -11"/>
+      <path d="M 10 -11 C 10 2, 17 5, 24 5 C 31 5, 38 2, 38 -11"/>
+    </g>
+
+    <g id="char-idle-paws-lines" fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M -39 -15 C -39 -2, -31 1, -23 1 C -15 1, -8 -2, -8 -15"/>
+      <path d="M 8 -15 C 8 -2, 15 1, 23 1 C 31 1, 39 -2, 39 -15"/>
+    </g>
+
+    <path id="arm-up-left"
+      d="M -68 -72
+         C -86 -78, -101 -90, -105 -102
+         C -109 -113, -100 -122, -88 -120
+         C -77 -118, -68 -107, -59 -93 Z"/>
+    <path id="arm-up-right"
+      d="M 68 -72
+         C 86 -78, 101 -90, 105 -102
+         C 109 -113, 100 -122, 88 -120
+         C 77 -118, 68 -107, 59 -93 Z"/>
+
+    <path id="arm-wave-left"
+      d="M -70 -64
+         C -88 -68, -103 -78, -107 -90
+         C -110 -101, -101 -110, -89 -108
+         C -78 -106, -69 -96, -61 -84 Z"/>
+    <path id="arm-wave-right"
+      d="M 70 -64
+         C 88 -68, 103 -78, 107 -90
+         C 110 -101, 101 -110, 89 -108
+         C 78 -106, 69 -96, 61 -84 Z"/>
+
+    <path id="arm-out-left"
+      d="M -70 -54
+         C -87 -56, -100 -63, -103 -73
+         C -106 -83, -97 -93, -86 -91
+         C -76 -89, -68 -80, -63 -71 Z"/>
+    <path id="arm-out-right"
+      d="M 70 -54
+         C 87 -56, 100 -63, 103 -73
+         C 106 -83, 97 -93, 86 -91
+         C 76 -89, 68 -80, 63 -71 Z"/>
+
+    <path id="arm-down-left"
+      d="M -72 -56
+         C -88 -47, -98 -34, -99 -23
+         C -99 -13, -90 -8, -80 -12
+         C -71 -16, -66 -28, -66 -40 Z"/>
+    <path id="arm-down-right"
+      d="M 72 -56
+         C 88 -47, 98 -34, 99 -23
+         C 99 -13, 90 -8, 80 -12
+         C 71 -16, 66 -28, 66 -40 Z"/>
+
+    <path id="tail-right"
+      d="M 74 -16
+         C 92 -16, 105 -25, 109 -40
+         C 112 -49, 105 -56, 97 -53
+         C 90 -50, 87 -40, 79 -32
+         L 68 -28 Z"/>
+    <path id="tail-left"
+      d="M -74 -16
+         C -92 -16, -105 -25, -109 -40
+         C -112 -49, -105 -56, -97 -53
+         C -90 -50, -87 -40, -79 -32
+         L -68 -28 Z"/>
+
+    <g id="char-walk1-feet">
+      <path d="M -56 -20 C -58 -2, -53 11, -35 11 C -18 11, -13 2, -16 -20 Z"/>
+      <path d="M 18 -26 C 22 -8, 36 -2, 52 -5 C 64 -8, 68 -20, 58 -34 Z"/>
+    </g>
+    <g id="char-walk2-feet">
+      <path d="M 56 -20 C 58 -2, 53 11, 35 11 C 18 11, 13 2, 16 -20 Z"/>
+      <path d="M -18 -26 C -22 -8, -36 -2, -52 -5 C -64 -8, -68 -20, -58 -34 Z"/>
+    </g>
+
+    <g id="char-jump-feet">
+      <path d="M -62 -28 C -84 -16, -88 3, -70 9 C -52 13, -30 4, -22 -14 Z"/>
+      <path d="M 62 -28 C 84 -16, 88 3, 70 9 C 52 13, 30 4, 22 -14 Z"/>
+    </g>
+
+    <g id="white-inner-ears" fill="#d9d9db" stroke="none">
+      <path d="M -39 -135 C -42 -144, -48 -147, -53 -142 C -57 -138, -57 -130, -54 -125 C -49 -125, -43 -128, -39 -135 Z"/>
+      <path d="M 39 -135 C 42 -144, 48 -147, 53 -142 C 57 -138, 57 -130, 54 -125 C 49 -125, 43 -128, 39 -135 Z"/>
+    </g>
+
+    <ellipse id="white-belly" cx="0" cy="4" rx="18" ry="13" fill="#d9d9db" stroke="none"/>
+    <ellipse id="grey-belly" cx="0" cy="5" rx="24" ry="21" fill="#ffffff" stroke="none"/>
+    <ellipse id="char-belly-idle" cx="0" cy="8" rx="20" ry="21" fill="#a2a2a2" stroke="none"/>
+    <ellipse id="char-belly-full" cx="0" cy="6" rx="27" ry="29" fill="#a2a2a2" stroke="none"/>
+
+    <g id="folded-ears" fill="none" stroke="#1a1418" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M -55 -114 C -44 -100, -28 -99, -18 -113"/>
+      <path d="M 18 -113 C 28 -99, 44 -100, 55 -114"/>
+    </g>
+
+    <g id="folded-ears-high" fill="none" stroke="#1a1418" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M -55 -119 C -45 -107, -30 -106, -20 -118"/>
+      <path d="M 20 -118 C 30 -106, 45 -107, 55 -119"/>
+    </g>
+
+    <g id="whiskers" fill="none" stroke="#1a1418" stroke-width="6.4" stroke-linecap="round">
+      <line x1="-65" y1="-77" x2="-55" y2="-77"/>
+      <line x1="-65" y1="-63" x2="-55" y2="-63"/>
+      <line x1="55" y1="-77" x2="65" y2="-77"/>
+      <line x1="55" y1="-63" x2="65" y2="-63"/>
+    </g>
+
+    <g id="white-face-idle">
+      <rect x="-32" y="-95" width="13" height="12" rx="2.5" fill="#1a1418"/>
+      <line x1="-39" y1="-95" x2="-15" y2="-95" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <line x1="-35" y1="-83" x2="-17" y2="-83" stroke="#1a1418" stroke-width="6" stroke-linecap="round"/>
+      <rect x="19" y="-95" width="13" height="12" rx="2.5" fill="#1a1418"/>
+      <line x1="15" y1="-95" x2="39" y2="-95" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <line x1="17" y1="-83" x2="35" y2="-83" stroke="#1a1418" stroke-width="6" stroke-linecap="round"/>
+      <path d="M -7.5 -70 C -7.5 -57, 7.5 -57, 7.5 -70 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M -12 -74 Q -6 -66 0 -76 Q 6 -66 12 -74" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 -9)"/>
+    </g>
+
+    <g id="white-face-jump">
+      <rect x="-32" y="-97" width="13" height="13" rx="2.5" fill="#1a1418"/>
+      <line x1="-39" y1="-97" x2="-15" y2="-97" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <line x1="-35" y1="-84" x2="-17" y2="-84" stroke="#1a1418" stroke-width="6" stroke-linecap="round"/>
+      <rect x="19" y="-97" width="13" height="13" rx="2.5" fill="#1a1418"/>
+      <line x1="15" y1="-97" x2="39" y2="-97" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <line x1="17" y1="-84" x2="35" y2="-84" stroke="#1a1418" stroke-width="6" stroke-linecap="round"/>
+      <path d="M -10 -71 C -10 -51, 10 -51, 10 -71 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M -14 -75 Q -7 -66 0 -77 Q 7 -66 14 -75" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 -9)"/>
+    </g>
+
+    <g id="white-face-happy">
+      <path d="M -38 -86 Q -26.5 -101 -15 -86" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 15 -86 Q 26.5 -101 38 -86" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M -10 -71 C -10 -51, 10 -51, 10 -71 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M -14 -75 Q -7 -66 0 -77 Q 7 -66 14 -75" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 -9)"/>
+    </g>
+
+    <g id="white-face-sad">
+      <path d="M -38 -104 L -16 -111" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M 38 -104 L 16 -111" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <ellipse cx="-26" cy="-84" rx="6.4" ry="6.4" fill="#1a1418"/>
+      <path d="M -39 -87 L -14 -93" fill="none" stroke="#1a1418" stroke-width="6.2" stroke-linecap="round"/>
+      <ellipse cx="26" cy="-84" rx="6.4" ry="6.4" fill="#1a1418"/>
+      <path d="M 39 -87 L 14 -93" fill="none" stroke="#1a1418" stroke-width="6.2" stroke-linecap="round"/>
+      <path d="M -10 -63 Q 0 -73 10 -63" fill="none" stroke="#1a1418" stroke-width="6.2" stroke-linecap="round"/>
+      <use href="#whiskers" transform="translate(0 -7)"/>
+    </g>
+
+    <g id="grey-face-idle">
+      <path d="M -36 -75 Q -25 -87 -14 -75" fill="none" stroke="#1a1418" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M 14 -75 Q 25 -87 36 -75" fill="none" stroke="#1a1418" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M -8 -61 C -8 -45, 8 -45, 8 -61 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M -13 -65 Q -6.5 -56 0 -67 Q 6.5 -56 13 -65" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 3)"/>
+    </g>
+
+    <g id="grey-face-happy">
+      <path d="M -38 -75 Q -26 -90 -14 -75" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 14 -75 Q 26 -90 38 -75" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M -11 -62 C -11 -40, 11 -40, 11 -62 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.6" stroke-linejoin="round"/>
+      <path d="M -15 -66 Q -7.5 -56 0 -68 Q 7.5 -56 15 -66" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 3)"/>
+    </g>
+
+    <g id="grey-face-sad">
+      <path d="M -37 -85 L -16 -92" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M 37 -85 L 16 -92" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M -37 -70 Q -26 -77 -15 -73" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M 37 -70 Q 26 -77 15 -73" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M -10 -51 Q 0 -61 10 -51" fill="none" stroke="#1a1418" stroke-width="6.2" stroke-linecap="round"/>
+      <use href="#whiskers" transform="translate(0 5)"/>
+    </g>
+
+    <g id="char-face-idle">
+      <ellipse cx="0" cy="-64" rx="22" ry="16" fill="#a2a2a2" stroke="none"/>
+      <ellipse cx="-23" cy="-80" rx="6.6" ry="8" fill="#1a1418"/>
+      <ellipse cx="23" cy="-80" rx="6.6" ry="8" fill="#1a1418"/>
+      <path d="M -11 -61 Q -5.5 -54 0 -66 Q 5.5 -54 11 -61" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 3)"/>
+    </g>
+
+    <g id="char-face-jump">
+      <ellipse cx="0" cy="-63" rx="23" ry="18" fill="#a2a2a2" stroke="none"/>
+      <ellipse cx="-23" cy="-81" rx="6.6" ry="8" fill="#1a1418"/>
+      <ellipse cx="23" cy="-81" rx="6.6" ry="8" fill="#1a1418"/>
+      <path d="M -8 -66 C -8 -50, 8 -50, 8 -66 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M -12 -68 Q -6 -60 0 -70 Q 6 -60 12 -68" fill="none" stroke="#1a1418" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 3)"/>
+    </g>
+
+    <g id="char-face-happy">
+      <ellipse cx="0" cy="-63" rx="23" ry="18" fill="#a2a2a2" stroke="none"/>
+      <path d="M -35 -78 Q -25 -90 -15 -78" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 15 -78 Q 25 -90 35 -78" fill="none" stroke="#1a1418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M -8 -66 C -8 -50, 8 -50, 8 -66 Z" fill="#dfa0ab" stroke="#1a1418" stroke-width="5.4" stroke-linejoin="round"/>
+      <path d="M -12 -68 Q -6 -60 0 -70 Q 6 -60 12 -68" fill="none" stroke="#1a1418" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#whiskers" transform="translate(0 3)"/>
+    </g>
+
+    <g id="char-face-sad">
+      <ellipse cx="0" cy="-60" rx="22" ry="16" fill="#a2a2a2" stroke="none"/>
+      <path d="M -36 -89 L -16 -95" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <path d="M 36 -89 L 16 -95" fill="none" stroke="#1a1418" stroke-width="6.6" stroke-linecap="round"/>
+      <ellipse cx="-23" cy="-76" rx="6.4" ry="7.4" fill="#1a1418"/>
+      <ellipse cx="23" cy="-76" rx="6.4" ry="7.4" fill="#1a1418"/>
+      <path d="M -9 -55 Q 0 -64 9 -55" fill="none" stroke="#1a1418" stroke-width="6" stroke-linecap="round"/>
+      <use href="#whiskers" transform="translate(0 5)"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <g transform="translate(256 489)">
+      <use href="#loaf-body-shape" fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+      <use href="#loaf-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#char-belly-idle"/>
+      </g>
+      <use href="#folded-ears"/>
+      <use href="#char-idle-paws-lines"/>
+      <use href="#char-face-idle"/>
+    </g>
+
+    <g transform="translate(256 349)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-idle"/>
+    </g>
+
+    <g transform="translate(256 209)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-idle"/>
+    </g>
+  </g>
+
+  <g transform="translate(512 0)">
+    <g transform="translate(254 476) rotate(-3)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#char-walk1-feet"/>
+        <use href="#arm-down-left"/>
+        <use href="#arm-wave-right"/>
+        <use href="#tail-right"/>
+      </g>
+      <use href="#tail-right" fill="#595758" stroke="none"/>
+      <use href="#char-walk1-feet" fill="#595758" stroke="none"/>
+      <use href="#loaf-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#char-belly-full" transform="translate(0 -4)"/>
+      </g>
+      <use href="#arm-down-left" fill="#595758" stroke="none"/>
+      <use href="#arm-wave-right" fill="#595758" stroke="none"/>
+      <path d="M 18 -24 C 24 -10, 42 -5, 55 -13" fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round"/>
+      <use href="#folded-ears"/>
+      <use href="#char-face-idle"/>
+    </g>
+
+    <g transform="translate(262 340) rotate(4)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-out-left"/>
+        <use href="#arm-down-right"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#arm-out-left" fill="#d3d3d5" stroke="none"/>
+      <use href="#arm-down-right" fill="#d3d3d5" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-idle"/>
+    </g>
+
+    <g transform="translate(251 202) rotate(-4)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-down-left"/>
+        <use href="#arm-out-right"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#arm-down-left" fill="#ffffff" stroke="none"/>
+      <use href="#arm-out-right" fill="#ffffff" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-idle"/>
+    </g>
+  </g>
+
+  <g transform="translate(1024 0)">
+    <g transform="translate(258 476) rotate(3)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#char-walk2-feet"/>
+        <use href="#arm-wave-left"/>
+        <use href="#arm-down-right"/>
+        <use href="#tail-left"/>
+      </g>
+      <use href="#tail-left" fill="#595758" stroke="none"/>
+      <use href="#char-walk2-feet" fill="#595758" stroke="none"/>
+      <use href="#loaf-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#char-belly-full" transform="translate(0 -4)"/>
+      </g>
+      <use href="#arm-wave-left" fill="#595758" stroke="none"/>
+      <use href="#arm-down-right" fill="#595758" stroke="none"/>
+      <path d="M -18 -24 C -24 -10, -42 -5, -55 -13" fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round"/>
+      <use href="#folded-ears"/>
+      <use href="#char-face-idle"/>
+    </g>
+
+    <g transform="translate(250 340) rotate(-4)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-down-left"/>
+        <use href="#arm-out-right"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#arm-down-left" fill="#d3d3d5" stroke="none"/>
+      <use href="#arm-out-right" fill="#d3d3d5" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-idle"/>
+    </g>
+
+    <g transform="translate(261 202) rotate(4)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-out-left"/>
+        <use href="#arm-down-right"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#arm-out-left" fill="#ffffff" stroke="none"/>
+      <use href="#arm-down-right" fill="#ffffff" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-idle"/>
+    </g>
+  </g>
+
+  <g transform="translate(0 512)">
+    <g transform="translate(256 479)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#char-jump-body-shape"/>
+        <use href="#char-jump-feet"/>
+        <use href="#arm-up-left"/>
+        <use href="#arm-up-right"/>
+      </g>
+      <use href="#char-jump-feet" fill="#595758" stroke="none"/>
+      <use href="#char-jump-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#char-jump-body-clip)">
+        <use href="#char-belly-full" transform="translate(0 -9)"/>
+      </g>
+      <use href="#arm-up-left" fill="#595758" stroke="none"/>
+      <use href="#arm-up-right" fill="#595758" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#char-face-jump"/>
+    </g>
+
+    <g transform="translate(256 333)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-up-left"/>
+        <use href="#arm-up-right"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#arm-up-left" fill="#d3d3d5" stroke="none"/>
+      <use href="#arm-up-right" fill="#d3d3d5" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-happy"/>
+    </g>
+
+    <g transform="translate(256 188)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-up-left"/>
+        <use href="#arm-up-right"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#arm-up-left" fill="#ffffff" stroke="none"/>
+      <use href="#arm-up-right" fill="#ffffff" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-jump"/>
+    </g>
+  </g>
+
+  <g transform="translate(512 512)">
+    <g transform="translate(256 489)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#arm-out-left"/>
+        <use href="#arm-out-right"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#char-belly-full"/>
+      </g>
+      <use href="#arm-out-left" fill="#595758" stroke="none"/>
+      <use href="#arm-out-right" fill="#595758" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#char-face-happy"/>
+    </g>
+
+    <g transform="translate(256 349)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-wave-left"/>
+        <use href="#arm-out-right"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#arm-wave-left" fill="#d3d3d5" stroke="none"/>
+      <use href="#arm-out-right" fill="#d3d3d5" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-happy"/>
+    </g>
+
+    <g transform="translate(256 209)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+        <use href="#arm-out-left"/>
+        <use href="#arm-up-right"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#arm-out-left" fill="#ffffff" stroke="none"/>
+      <use href="#arm-up-right" fill="#ffffff" stroke="none"/>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-happy"/>
+    </g>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <g transform="translate(256 489) scale(1.03 0.94)">
+      <use href="#loaf-body-shape" fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+      <use href="#loaf-body-shape" fill="#595758" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#char-belly-idle"/>
+      </g>
+      <use href="#folded-ears-high"/>
+      <use href="#char-idle-paws-lines"/>
+      <use href="#char-face-sad"/>
+    </g>
+
+    <g transform="translate(256 361) scale(1.03 0.94)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#loaf-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+      </g>
+      <use href="#loaf-body-shape" fill="#d3d3d5" stroke="none"/>
+      <g clip-path="url(#loaf-body-clip)">
+        <use href="#grey-belly"/>
+      </g>
+      <use href="#hanging-paws-shape" fill="#d3d3d5" stroke="none"/>
+      <use href="#folded-ears-high"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#grey-face-sad"/>
+    </g>
+
+    <g transform="translate(256 232) scale(1.03 0.94)">
+      <g fill="none" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#white-body-shape"/>
+        <use href="#hanging-paws-shape"/>
+      </g>
+      <use href="#white-body-shape" fill="#ffffff" stroke="none"/>
+      <g clip-path="url(#white-body-clip)">
+        <use href="#white-belly"/>
+      </g>
+      <use href="#hanging-paws-shape" fill="#ffffff" stroke="none"/>
+      <use href="#white-inner-ears"/>
+      <use href="#hanging-paws-lines"/>
+      <use href="#white-face-sad"/>
+    </g>
+  </g>
+</svg>

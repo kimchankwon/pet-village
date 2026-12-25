@@ -38,6 +38,6 @@ export function nearestBedInteraction(
     x: nearest.x,
     y: nearest.y,
     radius,
-    label: `E / Space / click — Tuck ${options.petName} into bed`,
+    label: `E / Space / click: Tuck ${options.petName} into bed`,
   };
 }

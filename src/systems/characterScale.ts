@@ -27,32 +27,8 @@ export const PET_DISPLAY_HEIGHT = Math.round(
 /** Classic MINITEEN frame height before scale. */
 export const MINITEEN_NATIVE_HEIGHT = 42;
 
-/**
- * How the classic CP idle plate frames its penguin (220×214 cell, matching
- * the dance sheet). Measured from `down-0.png` after `sprite:penguin-classic`:
- * body rows ~24..211, feet near the bottom edge.
- */
-export const IDLE_BODY_HEIGHT_RATIO = 188 / 214;
-export const IDLE_FEET_BELOW_CENTRE_RATIO = (211.5 - 107) / 214;
-
-/**
- * How the dance sheet frames its penguin, measured from the source GIF's
- * standing pose: the body fills only rows 25..155 of the 214-row cell.
- *
- * The dance bobs between two baselines and drops into a floor spin that reaches
- * the very bottom of the cell, so the empty space below the feet is deliberate
- * and per-frame normalisation would flatten the animation. These ratios pin the
- * *standing* pose instead, and stay correct if the sheet is re-exported at a
- * different resolution.
- *
- * They live here, next to the reference height and free of Phaser, so
- * `scripts/lib/penguin-dance-sheet.test.mjs` can check the exported sheet
- * against the very numbers the game draws with.
- */
-export const DANCE_STAND_HEIGHT_RATIO = 131 / 214;
-export const DANCE_STAND_FEET_RATIO = 155.5 / 214;
-/** Rows above the standing pose's head — flail frames reach higher on purpose. */
-export const DANCE_STAND_TOP_RATIO = 25 / 214;
+export const PENGUIN_CELL = { width: 82, height: 80 } as const;
+export const PENGUIN_FEET_FROM_TOP = 72;
 
 /**
  * Phaser scale so a texture of height `textureH` draws at `displayH` world px.

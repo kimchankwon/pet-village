@@ -21,6 +21,8 @@ import {
   type ChatLogEntry,
 } from './chatLog';
 import { markAsUi } from './cameraZoom';
+import { hudPanel, sceneUiScale, sceneView } from './hudLayout';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 /** Under the composer (1600) and menus, over the world and the bottom bar. */
 const CHAT_LOG_DEPTH = 1550;
@@ -28,9 +30,9 @@ const LINE_HEIGHT = 16;
 const PAD = 10;
 
 const COLORS: Record<ChatLogEntry['kind'], string> = {
-  message: '#ffffff',
-  join: '#a7e0a0',
-  leave: '#e6b3b3',
+  message: TINT.ink,
+  join: TINT.leaf,
+  leave: TINT.soft,
 };
 
 export class ChatLogView {
@@ -48,11 +50,12 @@ export class ChatLogView {
     for (let index = 0; index < CHAT_LOG_MAX_ENTRIES; index += 1) {
       const line = scene.add
         .text(0, 0, '', {
-          fontFamily: 'monospace',
+          fontFamily: BODY_FONT,
+          fontStyle: 'bold',
           fontSize: '12px',
-          color: '#ffffff',
-          backgroundColor: '#141a30cc',
-          padding: { x: 6, y: 3 },
+          color: TINT.ink,
+          backgroundColor: `${TINT.paper}e6`,
+          padding: { x: 9, y: 3 },
         })
         .setOrigin(0, 0)
         .setScrollFactor(0)
@@ -78,17 +81,21 @@ export class ChatLogView {
     const now = performance.now();
     const visible = chatLogEntries().filter((entry) => chatLogAlpha(entry, now) > 0);
     const camera = this.scene.cameras.main;
-    const maxWidth = Math.round(Math.min(380, Math.max(180, camera.width - PAD * 2)));
+    const k = sceneUiScale(this.scene.scale);
+    const maxWidth = Math.round(Math.min(380 * k, Math.max(180, camera.width - PAD * 2)));
     // Lines already on screen were wrapped to the old width, and skipping them
     // for being unchanged would leave a rotated phone showing the last screen's
     // line breaks until they faded out.
     if (maxWidth !== this.wrappedTo) {
       this.wrappedTo = maxWidth;
+      for (const line of this.lines) line.setFontSize(Math.round(12 * k)).setPadding(9 * k, 3 * k);
       this.drawn.fill(-1);
     }
     // Stacked by measured height rather than a fixed step: a long message wraps
     // onto a second row, and the line under it has to start below all of it.
-    let y = PAD;
+    const view = sceneView(this.scene);
+    const panel = hudPanel(view);
+    let y = panel.y + panel.h + PAD;
     for (const [index, line] of this.lines.entries()) {
       const entry = visible[index];
       if (!entry) {
@@ -104,7 +111,7 @@ export class ChatLogView {
           .setColor(COLORS[entry.kind])
           .setVisible(true);
       }
-      line.setPosition(PAD, y);
+      line.setPosition(panel.x, y);
       line.setAlpha(chatLogAlpha(entry, now));
       y += Math.max(LINE_HEIGHT, line.height) + 2;
     }

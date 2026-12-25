@@ -11,7 +11,7 @@ import {
   type SledDifficulty,
   type SledEffect,
 } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures } from '../sprites/pixelart';
+import { layBackdrop, configurePlayerPenguin, prepareArt } from '../sprites';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { hasConvexWorldClient } from '../systems/convexWorld';
 import {
@@ -33,6 +33,7 @@ import { sledRunReward } from '../systems/sledRunRewards';
 import { State } from '../systems/GameState';
 import { localDisplayName } from '../systems/localProfile';
 import { SLED_RUN_ENERGY_COST, tooTiredMessage } from '../systems/gameEnergy';
+import { BODY_FONT, HEAD_FONT, hue, TINT } from '../ui/theme';
 
 const COLOR_TINT: Record<string, number> = {
   blue: 0x58a6ff, green: 0x53d769, pink: 0xff7eb6, black: 0x5d6470,
@@ -51,6 +52,8 @@ export class SledRunScene extends Phaser.Scene {
   private claimedItems = new Set<string>();
   private course: SledCourseItem[] = [];
   private courseKey = '';
+  private courseProps: Phaser.GameObjects.Image[] = [];
+  private propsInUse = 0;
   private racerViews = new Map<string, Phaser.GameObjects.Container>();
   /** Predicted motion per racer, so steering shows up before the server agrees. */
   private motions = new Map<string, SledMotion>();
@@ -95,7 +98,7 @@ export class SledRunScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
     bindGameActivity(this, 'SledRun');
     this.sceneEpoch += 1;
     const epoch = this.sceneEpoch;
@@ -104,6 +107,8 @@ export class SledRunScene extends Phaser.Scene {
     this.solo = false;
     this.localSled = newLocalSled(0);
     this.claimedItems.clear();
+    this.courseProps = [];
+    this.propsInUse = 0;
     this.course = [];
     this.courseKey = '';
     this.racerViews.clear();
@@ -119,7 +124,6 @@ export class SledRunScene extends Phaser.Scene {
     this.reconnecting = false;
     this.resyncFromServer = false;
     this.tooTired = false;
-    this.cameras.main.setBackgroundColor('#79bee7');
     this.drawMountain();
     this.courseGraphics = this.add.graphics().setDepth(20);
     this.buildUi();
@@ -405,39 +409,29 @@ export class SledRunScene extends Phaser.Scene {
     const top = this.trackTopY;
     const topEdge = this.trackEdgeAt(top);
     const bottomEdge = this.trackEdgeAt(height);
+    layBackdrop(this, 'hills', { floor: top + 4, horizon: top - 6 });
     const graphics = this.add.graphics().setDepth(-20);
-    graphics.fillStyle(0x79bee7).fillRect(0, 0, width, height);
-    graphics.fillStyle(0xa9d2e8, 1);
-    graphics.fillTriangle(-80, 190, center * 0.35, 42, center * 0.75, 190);
-    graphics.fillTriangle(center * 0.45, 190, center, 18, center * 1.42, 190);
-    graphics.fillTriangle(center * 1.15, 190, center * 1.7, 55, width + 70, 190);
-    graphics.fillStyle(0xf6fbff, 1);
-    graphics.fillTriangle(center - 65, 92, center, 18, center + 64, 92);
-    graphics.fillTriangle(center * 0.35 - 35, 92, center * 0.35, 42, center * 0.35 + 40, 98);
-    graphics.fillStyle(0x6f91a8, 1);
-    graphics.fillTriangle(0, height, center - topEdge, top, center - bottomEdge, height);
-    graphics.fillTriangle(width, height, center + topEdge, top, center + bottomEdge, height);
-    graphics.fillStyle(0xf2f8fc, 1);
-    graphics.fillPoints([
-      new Phaser.Geom.Point(center - topEdge, top), new Phaser.Geom.Point(center + topEdge, top),
-      new Phaser.Geom.Point(center + bottomEdge, height), new Phaser.Geom.Point(center - bottomEdge, height),
-    ], true);
-    graphics.lineStyle(5, 0xd0e5f1, 1).strokePoints([
-      new Phaser.Geom.Point(center - topEdge, top), new Phaser.Geom.Point(center - bottomEdge, height),
-    ]).strokePoints([
-      new Phaser.Geom.Point(center + topEdge, top), new Phaser.Geom.Point(center + bottomEdge, height),
-    ]);
-    for (let index = 0; index < 14; index += 1) {
-      const y = 155 + index * 42;
-      this.drawPine(graphics, center - this.trackEdgeAt(y) - 30, y, 0.65 + (index % 3) * 0.08);
-      this.drawPine(graphics, center + this.trackEdgeAt(y + 16) + 30, y + 16, 0.65 + ((index + 1) % 3) * 0.08);
+    const track = (grow: number) => [
+      new Phaser.Geom.Point(center - topEdge - grow, top), new Phaser.Geom.Point(center + topEdge + grow, top),
+      new Phaser.Geom.Point(center + bottomEdge + grow, height), new Phaser.Geom.Point(center - bottomEdge - grow, height),
+    ];
+    graphics.fillStyle(0xb9cbee, 1).fillPoints(track(16), true);
+    graphics.fillStyle(0xf9fbff, 1).fillPoints(track(4), true);
+    graphics.fillStyle(0xe9f0fd, 1).fillPoints(track(-14), true);
+    for (let index = 0; index < Math.ceil(height / 56); index += 1) {
+      const y = 158 + index * 58;
+      for (const side of [-1, 1] as const) {
+        const row = y + (side > 0 ? 22 : 0);
+        const edge = center + side * (this.trackEdgeAt(row) + 48);
+        const rows = Math.ceil(Math.max(0, side > 0 ? width - edge : edge) / 128);
+        for (let i = 0; i <= rows; i += 1) this.plantPine(edge + side * (i * 128 + (index % 2) * 34), row, 0.8 + ((index + i) % 3) * 0.12);
+      }
     }
   }
 
-  private drawPine(graphics: Phaser.GameObjects.Graphics, x: number, y: number, scale: number) {
-    graphics.fillStyle(0x315f58, 1).fillTriangle(x, y - 34 * scale, x - 18 * scale, y + 12 * scale, x + 18 * scale, y + 12 * scale);
-    graphics.fillStyle(0x274d49, 1).fillTriangle(x, y - 14 * scale, x - 23 * scale, y + 27 * scale, x + 23 * scale, y + 27 * scale);
-    graphics.fillStyle(0xeaf7ff, 0.85).fillTriangle(x, y - 34 * scale, x - 8 * scale, y - 12 * scale, x + 8 * scale, y - 12 * scale);
+  private plantPine(x: number, y: number, size: number) {
+    const tree = this.add.image(x, y, 'pine').setOrigin(0.5, 0.9);
+    tree.setScale((82 * size) / tree.height).setDepth(-10 + y / 1000);
   }
 
   private buildUi() {
@@ -448,20 +442,20 @@ export class SledRunScene extends Phaser.Scene {
     const { k, touch } = header;
     this.k = k;
     // Bottom-left, above the steering hint: the header owns the top-left corner.
-    this.queueText = this.add.text(16 * k, this.scale.height - 44 * k, '', {
-      fontFamily: 'monospace', fontSize: uiPx(13, k), color: '#ffffff',
-      backgroundColor: '#173a57dd', padding: { x: 8 * k, y: 6 * k },
+    this.queueText = this.add.text(header.left, this.scale.height - 44 * k, '', {
+      fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: uiPx(13, k), color: TINT.ink,
+      backgroundColor: `${TINT.paper}ee`, padding: { x: 8 * k, y: 6 * k },
     }).setOrigin(0, 1).setDepth(101);
     // Phones: the status card starts below the (three-line) HUD box and wraps;
     // the lobby buttons follow it (see layoutPhoneLobby).
-    this.statusText = this.add.text(center, k > 1 ? (16 + 3 * 13 * 1.3 + 12 + 10) * k : 70, '', {
-      fontFamily: 'monospace', fontSize: uiPx(14, k), color: '#173a57',
-      backgroundColor: '#ffffffdd', padding: { x: 9 * k, y: 5 * k }, align: 'center',
-      ...(k > 1 ? { wordWrap: { width: this.scale.width - 48 * k } } : {}),
+    this.statusText = this.add.text(center, k > 1 ? (this.scale.width > this.scale.height ? 14 : 16 + 3 * 13 * 1.3 + 12 + 10) * k : 70, '', {
+      fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: uiPx(14, k), color: TINT.ink,
+      backgroundColor: `${TINT.paper}ee`, padding: { x: 9 * k, y: 5 * k }, align: 'center',
+      ...(k > 1 ? { wordWrap: { width: Math.min(this.scale.width - 48 * k, 420 * k) } } : {}),
     }).setOrigin(0.5, k > 1 ? 0 : 0.5).setDepth(101);
-    this.hudText = this.add.text(this.scale.width - 16 * k, 16 * k, '', {
-      fontFamily: 'monospace', fontSize: uiPx(13, k), color: '#ffffff', align: 'right',
-      backgroundColor: '#173a57dd', padding: { x: 8 * k, y: 6 * k },
+    this.hudText = this.add.text(header.right, 12 * k, '', {
+      fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: uiPx(13, k), color: TINT.ink, align: 'right',
+      backgroundColor: `${TINT.paper}ee`, padding: { x: 8 * k, y: 6 * k },
     }).setOrigin(1, 0).setDepth(101);
 
     this.difficultyButtons = SLED_DIFFICULTIES.map((difficulty, index) => {
@@ -469,10 +463,10 @@ export class SledRunScene extends Phaser.Scene {
       const button = this.makeButton(center - 118 * k + index * 118 * k, 112, label, () => this.chooseDifficulty(difficulty));
       return button;
     });
-    this.startButton = this.makeButton(center, 158, 'START RUN', () => this.startRace(), 18);
+    this.startButton = this.makeButton(center, 158, 'Start run', () => this.startRace(), 19);
     this.add.text(center, this.scale.height - 26 * k, touch ? 'Tap either side to steer' : '← / → or A / D  •  tap either side to steer', {
-      fontFamily: 'monospace', fontSize: uiPx(12, k), color: '#173a57',
-      backgroundColor: '#ffffffcc', padding: { x: 7 * k, y: 4 * k },
+      fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: uiPx(12, k), color: TINT.ink,
+      backgroundColor: `${TINT.paper}ee`, padding: { x: 7 * k, y: 4 * k },
     }).setOrigin(0.5).setDepth(101);
   }
 
@@ -484,18 +478,17 @@ export class SledRunScene extends Phaser.Scene {
     const diffY = top + (this.difficultyButtons[0]?.height ?? 0) / 2;
     this.difficultyButtons.forEach((button) => button.setY(diffY));
     const startTop = diffVisible ? diffY + (this.difficultyButtons[0]?.height ?? 0) / 2 + 12 * k : top;
-    this.startButton.setY(startTop + this.startButton.height / 2);
+    const wideScreen = this.scale.width > this.scale.height;
+    this.startButton.setY(wideScreen ? this.scale.height - 92 * k : startTop + this.startButton.height / 2);
   }
 
   private makeButton(x: number, y: number, label: string, action: () => void, fontSize = 14) {
     const k = this.k;
     const button = this.add.text(x, y, label, {
-      fontFamily: 'monospace', fontSize: uiPx(fontSize, k), color: '#ffffff',
-      backgroundColor: '#2d6f98', padding: { x: 12 * k, y: 7 * k },
+      fontFamily: HEAD_FONT, fontSize: uiPx(fontSize, k), color: TINT.white,
+      backgroundColor: TINT.deep, padding: { x: 16 * k, y: 8 * k },
     }).setOrigin(0.5).setDepth(105);
     makeTappable(button, k);
-    button.on('pointerover', () => button.setBackgroundColor('#4194c5'));
-    button.on('pointerout', () => button.setBackgroundColor('#2d6f98'));
     button.on('pointerdown', action);
     return button;
   }
@@ -541,14 +534,14 @@ export class SledRunScene extends Phaser.Scene {
     }
     for (const racer of this.snapshot.racers) {
       if (this.racerViews.has(racer.sessionId)) continue;
-      const tube = this.add.ellipse(0, 10, 54, 25, 0xf24f88).setStrokeStyle(4, 0xffffff);
+      const tube = this.add.ellipse(0, 14, 62, 30, 0xf7a8b8).setStrokeStyle(5, 0xffffff);
       const penguin = this.add.sprite(0, -4, 'penguin-down', 0).setTint(COLOR_TINT[racer.penguinColor] ?? 0x58a6ff);
       configurePlayerPenguin(penguin);
       const name = this.add.text(0, 32, racer.displayName, {
-        fontFamily: 'monospace', fontSize: '11px', color: '#173a57',
-        backgroundColor: '#ffffffcc', padding: { x: 3, y: 1 },
+        fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '11px', color: TINT.ink,
+        backgroundColor: `${TINT.paper}ee`, padding: { x: 3, y: 1 },
       }).setOrigin(0.5);
-      this.racerViews.set(racer.sessionId, this.add.container(0, 0, [tube, penguin, name]).setDepth(50));
+      this.racerViews.set(racer.sessionId, this.add.container(0, 0, [tube, penguin, name]).setDepth(50).setScale(1.5));
     }
   }
 
@@ -569,19 +562,19 @@ export class SledRunScene extends Phaser.Scene {
     const progress = local ? this.motionFor(local).progress : 0;
     const speed = local && !local.rank && !this.authoritativeView ? this.localSled.speed : (local?.speed ?? 0);
     const place = local?.rank ? `Finished #${local.rank}` : `${Math.round((progress / config.courseLength) * 100)}%`;
-    this.hudText.setText(`${snapshot.difficulty.toUpperCase()}\n${place}\n${Math.round(speed)} speed`);
+    this.hudText.setText(`${snapshot.difficulty[0]!.toUpperCase()}${snapshot.difficulty.slice(1)}\n${place}\n${Math.round(speed)} speed`);
     const cost = SLED_RUN_ENERGY_COST[snapshot.difficulty];
     const rested = State.hasEnergy(cost);
     const showLobby = snapshot.phase === 'lobby' || snapshot.phase === 'finished';
     this.parkButton.setVisible(showLobby || this.disconnected);
     this.startButton
       .setVisible(showLobby && leader && !this.disconnected)
-      .setText(snapshot.phase === 'finished' ? 'RUN AGAIN' : 'START RUN')
+      .setText(snapshot.phase === 'finished' ? 'Run again' : 'Start run')
       // Dimmed when the pet can't cover the run the leader has selected.
       .setAlpha(rested ? 1 : 0.55);
     this.difficultyButtons.forEach((button, index) => {
       const active = SLED_DIFFICULTIES[index] === snapshot.difficulty;
-      button.setVisible(snapshot.phase === 'lobby' && !this.disconnected).setAlpha(active ? 1 : 0.55);
+      button.setVisible(snapshot.phase === 'lobby' && !this.disconnected).setBackgroundColor(active ? TINT.deep : TINT.paper).setColor(active ? TINT.white : TINT.ink);
     });
     if (this.disconnected) {
       this.statusText.setText('Connection lost. This run is over.');
@@ -609,8 +602,17 @@ export class SledRunScene extends Phaser.Scene {
   }
 
 
+  private placeProp(x: number, y: number, key: string, tall: number) {
+    let prop = this.courseProps[this.propsInUse];
+    if (!prop) this.courseProps.push((prop = this.add.image(0, 0, key)));
+    this.propsInUse += 1;
+    prop.setTexture(key).setVisible(true).setPosition(x, y).setDepth(50 + Math.round(y));
+    prop.setScale(tall / prop.height);
+  }
+
   private renderCourse(localProgress: number) {
     const graphics = this.courseGraphics.clear();
+    this.propsInUse = 0;
     const center = this.scale.width / 2;
     const playerY = this.playerY;
     const config = sledDifficultyConfig(this.snapshot?.difficulty ?? 'easy');
@@ -621,30 +623,21 @@ export class SledRunScene extends Phaser.Scene {
       if (y < this.trackTopY || y > this.scale.height + 65) continue;
       const x = this.laneX(item.x, y, config.trackHalfWidth);
       if (item.kind === 'ice') {
-        graphics.fillStyle(0x72d9ee, 0.72).fillEllipse(x, y, 88, 40);
-        graphics.lineStyle(3, 0xd9fbff, 0.9).strokeEllipse(x, y, 76, 30);
-      } else if (item.kind === 'rock') {
-        graphics.fillStyle(0x677887, 1).fillPoints([
-          new Phaser.Geom.Point(x - 28, y + 18), new Phaser.Geom.Point(x - 19, y - 16),
-          new Phaser.Geom.Point(x + 12, y - 23), new Phaser.Geom.Point(x + 30, y + 14),
-        ], true);
-        graphics.lineStyle(3, 0x435361).strokePoints([
-          new Phaser.Geom.Point(x - 28, y + 18), new Phaser.Geom.Point(x - 19, y - 16),
-          new Phaser.Geom.Point(x + 12, y - 23), new Phaser.Geom.Point(x + 30, y + 14),
-        ], true);
+        graphics.fillStyle(0xa9cdf6, 0.95).fillEllipse(x, y, 90, 42);
+        graphics.fillStyle(0xd8ebff, 0.95).fillEllipse(x - 6, y - 4, 66, 24);
+        graphics.fillStyle(0xffffff, 0.9).fillEllipse(x - 18, y - 8, 22, 6);
       } else {
-        graphics.fillStyle(0x7b4b2b, 1).fillRect(x - 22, y - 18, 44, 36);
-        graphics.fillStyle(0xc78a50, 1).fillEllipse(x, y - 18, 44, 18);
-        graphics.lineStyle(3, 0x6a3d22).strokeEllipse(x, y - 18, 27, 10);
+        this.placeProp(x, y, item.kind === 'rock' ? 'rock' : 'stump', item.kind === 'rock' ? 54 : 50);
       }
     }
+    for (let i = this.propsInUse; i < this.courseProps.length; i += 1) this.courseProps[i]!.setVisible(false);
     const finish = this.snapshot ? config.courseLength : 0;
     const finishY = playerY + (finish - localProgress) * SLED_PROGRESS_TO_PIXELS;
     if (finishY > this.trackTopY && finishY < this.scale.height + 20) {
       const half = Math.round(this.trackEdgeAt(finishY));
-      graphics.fillStyle(0x1d3347).fillRect(center - half, finishY - 8, half * 2, 16);
+      graphics.fillStyle(0xf08aa5).fillRect(center - half, finishY - 8, half * 2, 16);
       for (let x = center - half; x < center + half; x += 28) {
-        graphics.fillStyle((Math.floor((x - center + half) / 28) % 2) ? 0xffffff : 0x1d3347).fillRect(x, finishY - 8, 14, 16);
+        graphics.fillStyle((Math.floor((x - center + half) / 28) % 2) ? 0xffffff : 0xf08aa5).fillRect(x, finishY - 8, 14, 16);
       }
     }
   }

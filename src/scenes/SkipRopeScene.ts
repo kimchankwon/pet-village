@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import {
   SKIP_ROPE_MILESTONE_JUMPS,
   SKIP_ROPE_TARGET,
@@ -16,8 +16,9 @@ import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZo
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
 import { playBandTop } from '../game/viewport';
 import { MINITEEN, miniteenDrawScale, miniteenTexPrefix } from '../systems/miniteen';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 
 const PET_GROUND_Y = 430;
 /** Height of the rope arc above its lowest point (the pet's feet). */
@@ -133,7 +134,7 @@ export class SkipRopeScene extends Phaser.Scene {
 
   create() {
     bindGameActivity(this, 'SkipRope');
-    generateTextures(this);
+    prepareArt(this);
     this.mode = 'ready';
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
@@ -150,21 +151,12 @@ export class SkipRopeScene extends Phaser.Scene {
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
-    this.cameras.main.setBackgroundColor('#1a2838');
     this.petX = cx;
     // Tall phone canvases: centre the 600px arena; the walls and floor stretch.
     const bandTop = playBandTop(viewH);
     this.bandTop = bandTop;
 
-    // Winter indoor playroom
-    this.add.rectangle(cx, (180 + bandTop) / 2, viewW, 180 + bandTop, 0x3a5068);
-    this.add.rectangle(cx, bandTop + 280, viewW, 220, 0x2e4258);
-    const floorTop = bandTop + 450;
-    const floorH = viewH - floorTop + 10;
-    this.add.rectangle(cx, floorTop + floorH / 2, viewW, floorH, 0xd8e6f2);
-    for (let i = 0; i < 8; i++) {
-      this.add.rectangle(50 + i * 100, bandTop + 70, 40, 8, 0x5a7088);
-    }
+    layBackdrop(this, 'hills', { floor: PET_GROUND_Y + bandTop - 6, horizon: PET_GROUND_Y + bandTop - 96 });
 
     this.petBaseY = PET_GROUND_Y + bandTop;
     this.petSprite = this.add
@@ -178,7 +170,8 @@ export class SkipRopeScene extends Phaser.Scene {
     this.ropeBottomY = Math.round(this.petBaseY + this.petSprite.displayHeight / 2);
     this.ropeTopY = this.ropeBottomY - ROPE_SPAN;
     this.handleCenterY = (this.ropeTopY + this.ropeBottomY) / 2;
-    this.add.rectangle(cx, this.ropeBottomY + 2, viewW, 4, 0x1a1a2e).setDepth(1);
+    this.add.ellipse(cx, this.ropeBottomY + 1, HANDLE_DX * 2.5, 34, 0xcdd8f0, 0.75).setDepth(1);
+    this.add.ellipse(cx, this.ropeBottomY + 1, 84, 13, 0xf7a8b8, 0.85).setDepth(1);
 
     // One NPC left + one right hold/turn the rope (no wooden posts).
     // Extra audience stands farther out on the sides.
@@ -205,23 +198,23 @@ export class SkipRopeScene extends Phaser.Scene {
     // Phones: the count drops below the bigger header and Best moves onto
     // the header row's right end.
     this.countText = this.add
-      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, `Jumps: 0 / ${SKIP_ROPE_TARGET}`, {
+      .text(k > 1 ? header.left : 20, k > 1 ? header.bottom + 6 * k : 44, `Jumps: 0 / ${SKIP_ROPE_TARGET}`, {
         ...FONT,
         fontSize: uiPx(16, k),
-        color: '#a8e6cf',
+        color: TINT.leaf,
       })
       .setScrollFactor(0);
     this.bestText = this.add
       .text(
-        k > 1 ? viewW - 18 * k : viewW - 52,
+        k > 1 ? header.right : viewW - 52,
         k > 1 ? header.back.y + header.back.height / 2 : 16,
         `Best: ${State.data.bestSkipRope || 0}`,
-        { ...FONT, fontSize: uiPx(14, k), color: '#c8c8dc' },
+        { ...FONT, fontSize: uiPx(14, k), color: TINT.soft },
       )
       .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
     this.feedbackText = this.add
-      .text(cx, bandTop + 110, '', { ...FONT, fontSize: uiPx(20, k), color: '#ffe066' })
+      .text(cx, bandTop + 110, '', { ...FONT, fontSize: uiPx(20, k), color: TINT.deep })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
@@ -232,7 +225,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .text(cx, viewH - 28 * k, hint, {
         ...FONT,
         fontSize: uiPx(12, k),
-        color: '#1a1a2e',
+        color: TINT.ink,
         ...(k > 1 ? { align: 'center', wordWrap: { width: viewW - 32 * k } } : {}),
       })
       .setOrigin(0.5)
@@ -260,6 +253,7 @@ export class SkipRopeScene extends Phaser.Scene {
 
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'game',
+      stage: { x: cx, y: this.ropeBottomY, half: HANDLE_DX + AUDIENCE_GAP + 130 },
       isBlocked: () => this.menuOpen || isUiBlocked(),
       onPinchStart: () => {
         this.ignoreClicksUntil = this.time.now + 200;
@@ -276,10 +270,10 @@ export class SkipRopeScene extends Phaser.Scene {
     // A visit is a run, so the rope is paid for here rather than per jump. Both
     // ways in — the booth outside and the panel's [ Try again ] — check first.
     State.spendEnergy(SKIP_ROPE_ENERGY_COST);
-    toast(this, cx, this.bandTop + 150, `-${SKIP_ROPE_ENERGY_COST} energy`, '#ffe066');
+    toast(this, cx, this.bandTop + 150, `-${SKIP_ROPE_ENERGY_COST} energy`, TINT.deep);
 
     this.ropeStartsAt = this.time.now + READY_MS;
-    this.feedbackText.setText('Get ready…').setColor('#c8c8dc').setAlpha(1);
+    this.feedbackText.setText('Get ready…').setColor(TINT.soft).setAlpha(1);
     this.hintText.setText('Get ready…');
     this.time.delayedCall(READY_MS, () => {
       if (this.mode !== 'ready') return;
@@ -288,7 +282,7 @@ export class SkipRopeScene extends Phaser.Scene {
       Phaser.Input.Keyboard.JustDown(this.keySpace);
       this.feedbackText.setAlpha(0);
       this.hintText.setText(hint);
-      this.flashFeedback('Go!', '#a8e6cf');
+      this.flashFeedback('Go!', TINT.leaf);
     });
   }
 
@@ -568,8 +562,8 @@ export class SkipRopeScene extends Phaser.Scene {
     const near = (frontness + 1) / 2; // 0 behind → 1 in front
     const endW = 2.8;
     const midW = Phaser.Math.Linear(1.4, 11, near);
-    const dark = Phaser.Display.Color.IntegerToColor(0x5a4034);
-    const light = Phaser.Display.Color.IntegerToColor(0xb08a72);
+    const dark = Phaser.Display.Color.IntegerToColor(0xc4456a);
+    const light = Phaser.Display.Color.IntegerToColor(0xff9fb4);
     const tint = Phaser.Display.Color.Interpolate.ColorWithColor(dark, light, 100, Math.round(near * 100));
     const color = Phaser.Display.Color.GetColor(tint.r, tint.g, tint.b);
 
@@ -631,7 +625,7 @@ export class SkipRopeScene extends Phaser.Scene {
       onComplete: () => {
         if (!this.petSprite.active) return;
         this.landFromJump();
-        if (abortEarly) this.flashFeedback('Too early!', '#ffb3d1');
+        if (abortEarly) this.flashFeedback('Too early!', TINT.deep);
       },
     });
   }
@@ -659,7 +653,7 @@ export class SkipRopeScene extends Phaser.Scene {
     );
     State.recordSkipRope(this.jumps);
     this.refreshHud();
-    this.flashFeedback('Nice!', '#a8e6cf');
+    this.flashFeedback('Nice!', TINT.leaf);
     this.crowdCheer();
 
     if (this.jumps >= SKIP_ROPE_TARGET) {
@@ -682,7 +676,7 @@ export class SkipRopeScene extends Phaser.Scene {
     this.airborne = false;
     this.backBtn.setVisible(false);
     const reward = State.rewardSkipRopeRun(this.jumps);
-    this.flashFeedback(reason, '#ff6b6b');
+    this.flashFeedback(reason, TINT.alert);
     this.crowdBoo();
 
     this.tweens.killTweensOf(this.petSprite);
@@ -748,7 +742,7 @@ export class SkipRopeScene extends Phaser.Scene {
     this.petSprite.stop();
     this.petSprite.setTexture(petTextureKey(State.data.petSpecies, 'happy'));
     this.crowdCheer(true);
-    toast(this, this.cameras.main.width / 2, this.bandTop + 150, `+${SKIP_ROPE_WIN_COINS} coins!`, '#a8e6cf');
+    toast(this, this.cameras.main.width / 2, this.bandTop + 150, `+${SKIP_ROPE_WIN_COINS} coins!`, TINT.leaf);
     this.time.delayedCall(450, () =>
       this.showResultPanel(true, { coins: SKIP_ROPE_WIN_COINS, happiness: SKIP_ROPE_WIN_HAPPINESS }),
     );
@@ -769,8 +763,9 @@ export class SkipRopeScene extends Phaser.Scene {
     const s = panelScale(this.k, 460, this.cameras.main.width);
     // Pink border like every other modal; the title carries the fail colour.
     const panel = this.add
-      .rectangle(cx, cy, 460 * s, 250 * s, 0x2a2440, 0.97)
-      .setStrokeStyle(3, 0xffb3d1)
+      .rectangle(cx, cy, 460 * s, 250 * s, hue(TINT.paper), 0.98)
+      .setRounded(26)
+      .setStrokeStyle(4, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
@@ -778,7 +773,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .text(cx, cy - 78 * s, cleared ? 'Skip Rope cleared!' : 'Skip Rope failed!', {
         ...FONT,
         fontSize: uiPx(22, s),
-        color: cleared ? '#ffe066' : '#ff6b6b',
+        color: cleared ? TINT.deep : TINT.alert,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
@@ -794,14 +789,14 @@ export class SkipRopeScene extends Phaser.Scene {
     const rewardLine =
       reward.coins > 0 || reward.happiness > 0
         ? `${this.jumps} jumps · +${reward.coins} coins · +${reward.happiness} happy`
-        : `${this.jumps} jumps — clear ${SKIP_ROPE_MILESTONE_JUMPS}+ for a reward`;
+        : `${this.jumps} jumps. Clear ${SKIP_ROPE_MILESTONE_JUMPS}+ for a reward`;
     const rewardText = this.add
       .text(cx, cy + 8 * s, rewardLine, { ...FONT, fontSize: panelPx(15, s, this.k) })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const bestLine = this.add
-      .text(cx, cy + 36 * s, `Best: ${State.data.bestSkipRope}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: '#c8c8dc' })
+      .text(cx, cy + 36 * s, `Best: ${State.data.bestSkipRope}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: TINT.soft })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
@@ -810,7 +805,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .text(cx - 120 * s, cy + 84 * s, cleared ? 'Play again' : 'Try again', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#a8e6cf',
+        color: TINT.leaf,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -819,7 +814,7 @@ export class SkipRopeScene extends Phaser.Scene {
     cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(SKIP_ROPE_ENERGY_COST)) {
-        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, SKIP_ROPE_ENERGY_COST), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, SKIP_ROPE_ENERGY_COST), TINT.deep);
         return;
       }
       this.scene.restart();
@@ -828,7 +823,7 @@ export class SkipRopeScene extends Phaser.Scene {
       .text(cx + 135 * s, cy + 84 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#ffb3d1',
+        color: TINT.deep,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -856,7 +851,7 @@ export class SkipRopeScene extends Phaser.Scene {
           onSelect: () => this.scene.start('WestPark', { spawn: 'skiprope' }),
         },
       ],
-      'Progress this run is lost — your best streak is saved',
+      'Progress this run is lost. Your best streak is saved',
     );
     menu.onClose = () => {
       this.menuOpen = false;

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import { State } from '../systems/GameState';
 import {
   PET_FLAP_DIFFICULTIES,
@@ -19,18 +19,17 @@ import { Menu, toast } from '../systems/UI';
 import { isUiBlocked } from '../systems/nav';
 import { markAsUi } from '../systems/cameraZoom';
 import { hapticFeedback } from '../embed/nativeBridge';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 const SESSION_BEST_KEY = 'petFlapSessionBest';
 const STEP = 1 / 60;
 /** Never simulate more than this per frame, so a stall can't fast-forward into a crash. */
 const MAX_FRAME_SECONDS = 0.1;
-const SKY = 0x9fd3f0;
-const PILLAR = 0xe6f4ff;
-const PILLAR_SHADE = 0xb4d0e8;
-const PILLAR_EDGE = 0x1a2838;
-const GROUND = 0xf2f6fa;
-const GROUND_EDGE = 0xc5dcf0;
+const PILLAR = 0xdbe8fb;
+const PILLAR_LIGHT = 0xf6faff;
+const PILLAR_SHADE = 0xb7cbee;
+const PILLAR_EDGE = 0x93aadb;
 
 type Mode = 'pick' | 'ready' | 'playing' | 'over';
 
@@ -64,7 +63,7 @@ export class PetFlapScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
     this.mode = 'pick';
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
@@ -74,7 +73,6 @@ export class PetFlapScene extends Phaser.Scene {
     const viewH = this.cameras.main.height;
     const k = sceneUiScale(this.scale);
     this.k = k;
-    this.cameras.main.setBackgroundColor(SKY);
 
     const header = addMiniGameHeader(this, {
       title: 'PET FLAP',
@@ -93,13 +91,7 @@ export class PetFlapScene extends Phaser.Scene {
     this.arenaH = Math.round(Phaser.Math.Clamp(viewH - top - 24 * k, 420, 1200));
     this.arenaTop = Math.max(top, viewH - this.arenaH - Math.round(24 * k));
     const groundTop = this.arenaTop + this.arenaH - PET_FLAP_PHYSICS.groundHeight;
-    this.add.rectangle(viewW / 2, (groundTop + viewH) / 2, viewW, viewH - groundTop, GROUND);
-    this.add.rectangle(viewW / 2, groundTop, viewW, 4, GROUND_EDGE);
-    for (let i = 0; i < 6; i++) {
-      const x = ((i * 157) % viewW) + 30;
-      const y = this.arenaTop + 40 + ((i * 89) % Math.max(60, this.arenaH - 200));
-      this.add.ellipse(x, y, 90, 26, 0xffffff, 0.55);
-    }
+    layBackdrop(this, 'sky', { floor: groundTop, horizon: groundTop - 6 });
     this.pillars = this.add.graphics().setDepth(5);
 
     this.pet = this.add
@@ -108,14 +100,14 @@ export class PetFlapScene extends Phaser.Scene {
       .setDepth(10);
 
     this.scoreText = this.add
-      .text(18 * k, k > 1 ? header.bottom + 6 * k : 48, '', { ...FONT, fontSize: uiPx(16, k), color: '#1a2838' })
+      .text(k > 1 ? header.left : 20, k > 1 ? header.bottom + 6 * k : 48, '', { ...FONT, fontSize: uiPx(16, k), color: TINT.ink })
       .setScrollFactor(0)
       .setDepth(30);
     this.modeText = this.add
-      .text(k > 1 ? viewW - 18 * k : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, 'Pick a mode', {
+      .text(k > 1 ? header.right : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, 'Pick a mode', {
         ...FONT,
         fontSize: uiPx(14, k),
-        color: '#1a2838',
+        color: TINT.ink,
       })
       .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0)
@@ -124,8 +116,8 @@ export class PetFlapScene extends Phaser.Scene {
       .text(viewW / 2, this.arenaTop + this.arenaH * 0.62, header.touch ? 'Tap to flap!' : 'Space / ↑ / click to flap!', {
         ...FONT,
         fontSize: uiPx(18, k),
-        color: '#1a2838',
-        backgroundColor: '#ffffffcc',
+        color: TINT.ink,
+        backgroundColor: `${TINT.paper}ee`,
         padding: { x: 10 * k, y: 6 * k },
       })
       .setOrigin(0.5)
@@ -156,7 +148,7 @@ export class PetFlapScene extends Phaser.Scene {
       const cost = PET_FLAP_ENERGY_COST[difficulty];
       const tired = !State.hasEnergy(cost);
       return {
-        label: `${cfg.label} · ${cfg.pillars} pillars · ${cost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${cfg.label} · ${cfg.pillars} pillars · ${cost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.beginRun(difficulty),
       };
@@ -166,7 +158,7 @@ export class PetFlapScene extends Phaser.Scene {
     const menu = new Menu(this, 'Pet Flap', [option('easy'), option('normal'), option('hard')], {
       subtitle: rested
         ? `Flap ${name} through every gap · energy is spent per run`
-        : `Too tired for even Easy — ${GAME_MIN_ENERGY.PetFlap} energy needed. Tuck ${name} into bed!`,
+        : `Too tired for even Easy. ${GAME_MIN_ENERGY.PetFlap} energy needed. Tuck ${name} into bed!`,
     });
     menu.onClose = () => {
       this.menuOpen = false;
@@ -195,7 +187,7 @@ export class PetFlapScene extends Phaser.Scene {
     this.modeText.setText(PET_FLAP_DIFFICULTIES[difficulty].label);
     this.pet.setTexture(petTextureKey(State.data.petSpecies, 'idle1'));
     this.draw();
-    toast(this, this.cameras.main.width / 2, this.arenaTop + 20 * this.k, `-${cost} energy · flap through ${PET_FLAP_DIFFICULTIES[difficulty].pillars} gaps!`, '#1a2838');
+    toast(this, this.cameras.main.width / 2, this.arenaTop + 20 * this.k, `-${cost} energy · flap through ${PET_FLAP_DIFFICULTIES[difficulty].pillars} gaps!`, TINT.ink);
   }
 
   private tapFlap() {
@@ -222,16 +214,17 @@ export class PetFlapScene extends Phaser.Scene {
     for (const p of s.pillars) {
       const gapTop = top + p.gapTop;
       const gapBottom = gapTop + p.gapHeight;
-      // Upper pillar runs off the top of the screen so tall phones see no seam.
-      g.fillStyle(PILLAR_EDGE).fillRect(p.x - 3, -10, w + 6, gapTop + 10 + 3);
-      g.fillStyle(PILLAR).fillRect(p.x, -10, w, gapTop + 10);
-      g.fillStyle(PILLAR_SHADE).fillRect(p.x + w - 14, -10, 14, gapTop + 10);
-      g.fillStyle(PILLAR_EDGE).fillRect(p.x - 3, gapBottom - 3, w + 6, groundTop - gapBottom + 3);
-      g.fillStyle(PILLAR).fillRect(p.x, gapBottom, w, groundTop - gapBottom);
-      g.fillStyle(PILLAR_SHADE).fillRect(p.x + w - 14, gapBottom, 14, groundTop - gapBottom);
-      // Snow caps on the gap edges.
-      g.fillStyle(0xffffff).fillRect(p.x - 6, gapTop - 12, w + 12, 12);
-      g.fillStyle(0xffffff).fillRect(p.x - 6, gapBottom, w + 12, 12);
+      for (const [y, tall] of [[-40, gapTop + 40], [gapBottom, groundTop - gapBottom + 14]] as const) {
+        g.fillStyle(PILLAR).fillRoundedRect(p.x, y, w, tall, 16);
+        g.fillStyle(PILLAR_LIGHT).fillRoundedRect(p.x + 7, y + 8, w * 0.2, tall - 16, 6);
+        g.fillStyle(PILLAR_SHADE).fillRoundedRect(p.x + w * 0.76, y + 4, w * 0.24, tall - 8, 10);
+        g.lineStyle(3, PILLAR_EDGE).strokeRoundedRect(p.x, y, w, tall, 16);
+      }
+      g.fillStyle(0xffffff).fillRoundedRect(p.x - 7, gapTop - 15, w + 14, 17, 8);
+      g.fillStyle(0xffffff).fillRoundedRect(p.x - 7, gapBottom - 2, w + 14, 20, 9);
+      g.lineStyle(2, PILLAR_SHADE);
+      g.strokeRoundedRect(p.x - 7, gapTop - 15, w + 14, 17, 8);
+      g.strokeRoundedRect(p.x - 7, gapBottom - 2, w + 14, 20, 9);
     }
     this.pet.setPosition(petX(s), top + s.y);
     this.pet.setAngle(s.started ? Phaser.Math.Clamp(s.vy / 14, -25, 60) : 0);
@@ -272,7 +265,7 @@ export class PetFlapScene extends Phaser.Scene {
       this.showEndPanel(
         `${PET_FLAP_DIFFICULTIES[this.difficulty].label} cleared!`,
         `All ${target} pillars!\n+${reward.coins} coins · +${reward.happiness} happiness`,
-        '#ffe066',
+        TINT.deep,
         'Play again',
       );
     } else {
@@ -280,7 +273,7 @@ export class PetFlapScene extends Phaser.Scene {
       hapticFeedback('warning');
       this.cameras.main.shake(160, 0.006);
       const banked = reward.coins > 0 ? `\n+${reward.coins} coin${reward.coins === 1 ? '' : 's'} for the effort` : '';
-      this.showEndPanel('Bonk!', `${s.passed}/${target} pillars.${banked}`, '#ff6b6b', 'Try again');
+      this.showEndPanel('Bonk!', `${s.passed}/${target} pillars.${banked}`, TINT.alert, 'Try again');
     }
   }
 
@@ -290,8 +283,9 @@ export class PetFlapScene extends Phaser.Scene {
     const cy = this.cameras.main.height / 2;
     const s = panelScale(this.k, 470, this.cameras.main.width);
     const panel = this.add
-      .rectangle(cx, cy, 470 * s, 226 * s, 0x2a2440, 0.98)
-      .setStrokeStyle(3, 0xffb3d1)
+      .rectangle(cx, cy, 470 * s, 226 * s, hue(TINT.paper), 0.98)
+      .setRounded(26)
+      .setStrokeStyle(4, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
@@ -301,25 +295,25 @@ export class PetFlapScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const detail = this.add
-      .text(cx, cy - 16 * s, summary, { ...FONT, fontSize: uiPx(16, s), color: '#ffffff', align: 'center' })
+      .text(cx, cy - 16 * s, summary, { ...FONT, fontSize: uiPx(16, s), color: TINT.ink, align: 'center' })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     const retry = this.add
-      .text(cx - 118 * s, cy + 62 * s, retryLabel, { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx - 118 * s, cy + 62 * s, retryLabel, { ...FONT, fontSize: uiPx(18, s), color: TINT.leaf, padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
     cardButton(retry, this.k, 'go');
     retry.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.PetFlap)) {
-        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.PetFlap), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.PetFlap), TINT.deep);
         return;
       }
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 128 * s, cy + 62 * s, 'Back outside', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx + 128 * s, cy + 62 * s, 'Back outside', { ...FONT, fontSize: uiPx(18, s), color: TINT.deep, padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);

@@ -4,11 +4,16 @@ import { ConvexAuthProvider } from '@convex-dev/auth/react';
 import { ConvexProviderWithAuth, ConvexReactClient } from 'convex/react';
 import { App, EmbeddedApp } from './App';
 import { getEmbedSession, isEmbedded, subscribeEmbedSession } from './embed/nativeBridge';
+import '@fontsource/jua/latin-400.css';
+import '@fontsource-variable/nunito/wght.css';
+import { gameFonts } from './ui/theme';
 import './styles.css';
+
+void gameFonts();
 
 const url = import.meta.env.VITE_CONVEX_URL;
 if (!url) {
-  throw new Error('Missing VITE_CONVEX_URL — run `npx convex dev` and check .env.local');
+  throw new Error('Missing VITE_CONVEX_URL, run `npx convex dev` and check .env.local');
 }
 
 const convex = new ConvexReactClient(url);

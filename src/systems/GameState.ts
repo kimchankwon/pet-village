@@ -48,6 +48,27 @@ import {
   type QuestProgress,
   type QuestProgressState,
 } from './quests';
+import {
+  chat,
+  claim,
+  discover,
+  emptyVillage,
+  favourOf,
+  finishFavour,
+  gift,
+  HEART_COINS,
+  HEART_STEPS,
+  normalizeVillage,
+  note,
+  startDay,
+  type VillageData,
+  type Warmth,
+} from '../village/village';
+import { happeningOn } from '../village/calendar';
+import { findNote } from '../village/talk';
+import { residentById } from '../village/residents';
+import { ALL_DONE_TREAT, type Deed } from '../village/plans';
+import type { Find } from '../village/finds';
 
 export const MULTIPLAYER_PROFILE_CHANGED_EVENT = 'pet-village:multiplayer-profile-changed';
 
@@ -114,20 +135,46 @@ export interface SaveData {
    * Keyed by quest id. Synced via cloud saves like quests.
    */
   questCounters?: Record<string, number>;
+  village?: VillageData;
+}
+
+export interface HeartReward {
+  heart: number;
+  coins: number;
+  keepsake?: string;
+}
+
+export interface NeighbourMoment extends Warmth {
+  rewards: HeartReward[];
 }
 
 export interface ItemDef {
   id: string;
   name: string;
   texture: string;
-  kind: 'food' | 'furniture' | 'bait';
+  kind: 'food' | 'furniture' | 'bait' | 'find';
   price: number;
   // food effects
   hunger?: number;
   happiness?: number;
   /** Caught in the wild — never sold in Daniel's shop. */
   catchOnly?: boolean;
+  sell?: number;
 }
+
+const FIND_PRICES: Record<string, number> = {
+  acorn: 3, pinecone: 3, feather: 4, ribbon: 5, button: 4, marble: 5, ticket: 5, shell: 4, conch: 6, starfish: 5,
+  oldkey: 9, bell: 9, teacup: 10, compass: 12, musicbox: 14, bottle: 9,
+  'gem-pink': 24, 'gem-blue': 24, 'gem-gold': 26, 'gem-clear': 30,
+};
+
+const treat = (id: string, name: string, price: number, hunger: number, happiness: number, wild?: { sell: number }): ItemDef => ({
+  id, name, texture: id, kind: 'food', price, hunger, happiness, ...(wild ? { catchOnly: true, ...wild } : {}),
+});
+
+const piece = (id: string, name: string, price: number): ItemDef => ({ id, name, texture: `item-${id}`, kind: 'furniture', price });
+
+const keyed = (items: ItemDef[]) => Object.fromEntries(items.map((item) => [item.id, item]));
 
 /** Happiness gained per throw on absolute stage 1; multiplies by stage number. */
 export const PAPER_TOSS_HAPPINESS_PER_STAGE = 2;
@@ -251,6 +298,7 @@ export const ITEMS: Record<string, ItemDef> = {
     hunger: 20,
     happiness: 8,
     catchOnly: true,
+    sell: 4,
   },
   'oceanfish-uncommon': {
     id: 'oceanfish-uncommon',
@@ -261,6 +309,7 @@ export const ITEMS: Record<string, ItemDef> = {
     hunger: 32,
     happiness: 14,
     catchOnly: true,
+    sell: 8,
   },
   'oceanfish-rare': {
     id: 'oceanfish-rare',
@@ -271,7 +320,22 @@ export const ITEMS: Record<string, ItemDef> = {
     hunger: 45,
     happiness: 22,
     catchOnly: true,
+    sell: 15,
   },
+  ...keyed([
+    treat('oceanfish-moon', 'Pale Moonfin', 0, 50, 30, { sell: 24 }),
+    treat('oceanfish-star', 'Deep Stargazer', 0, 48, 34, { sell: 28 }),
+    treat('oceanfish-ribbon', 'Silk Ribbonfish', 0, 44, 32, { sell: 22 }),
+    treat('tangerine', 'Winter Tangerine', 0, 12, 12, { sell: 5 }),
+    treat('watermelon', 'Mini Watermelon', 0, 20, 18, { sell: 8 }),
+    treat('onigiri', 'Onigiri', 9, 26, 8),
+    treat('cocoa', 'Hot Cocoa', 9, 10, 24),
+    treat('dumplings', 'Dumplings', 13, 34, 15),
+    treat('pudding', 'Wobbly Pudding', 15, 18, 38),
+    treat('ramen', 'Snow Ramen', 18, 45, 23),
+    treat('cake', 'Strawberry Cake', 24, 40, 50),
+    ...Object.entries(FIND_PRICES).map(([id, sell]): ItemDef => ({ id, name: findNote(id).name, texture: id, kind: 'find', price: 0, catchOnly: true, sell })),
+  ]),
   plant: { id: 'plant', name: 'Potted Plant', texture: 'item-plant', kind: 'furniture', price: 20 },
   flower: { id: 'flower', name: 'Flower Vase', texture: 'item-flower', kind: 'furniture', price: 15 },
   chair: { id: 'chair', name: 'Cozy Chair', texture: 'item-chair', kind: 'furniture', price: 30 },
@@ -288,7 +352,23 @@ export const ITEMS: Record<string, ItemDef> = {
     kind: 'furniture',
     price: 88,
   },
+  ...keyed([
+    piece('teaset', 'Tea Set', 38),
+    piece('dresser', 'Snowdrop Dresser', 55),
+    piece('sofa', 'Cloud Sofa', 70),
+    piece('photowall', 'Photo Wall', 72),
+    piece('guitar', 'Little Guitar', 80),
+    piece('tent', 'Star Tent', 95),
+    piece('fishtank', 'Fish Tank', 110),
+    piece('discoball', 'Disco Ball', 120),
+    piece('kitchen', 'Cosy Kitchen', 140),
+    piece('jukebox', 'Jukebox', 160),
+    piece('piano', 'Baby Piano', 180),
+    { ...piece('trophy', 'Golden Trophy', 0), catchOnly: true },
+  ]),
 };
+
+const DERBY_COINS: Partial<Record<FishTierId, number>> = { 'oceanfish-common': 4, 'oceanfish-uncommon': 8, 'oceanfish-rare': 14 };
 
 // Decay rates: points lost per hour.
 const DECAY_PER_HOUR = { hunger: 6, happiness: 4, energy: 3 };
@@ -333,6 +413,7 @@ export function defaultSave(): SaveData {
     npcGiftDays: {},
     quests: {},
     questCounters: {},
+    village: emptyVillage(),
   };
 }
 
@@ -441,6 +522,7 @@ export function normalizeSave(raw: unknown): SaveData {
     npcGiftDays: normalizeStringRecord(parsed.npcGiftDays),
     quests: normalizeQuestProgress(parsed.quests),
     questCounters: normalizeQuestCounters(parsed.questCounters),
+    village: normalizeVillage(parsed.village),
   };
 }
 
@@ -511,7 +593,113 @@ export class GameStateStore {
       ...(this.data.townPosition ? { townPosition: { ...this.data.townPosition } } : {}),
       quests: { ...(this.data.quests ?? {}) },
       questCounters: { ...(this.data.questCounters ?? {}) },
+      village: structuredClone(this.village),
     };
+  }
+
+  get village(): VillageData {
+    const village = (this.data.village ??= emptyVillage());
+    startDay(village);
+    return village;
+  }
+
+  noteDeed(deed: Deed, times = 1) {
+    note(this.village, deed, times);
+  }
+
+  private settle(id: string, warmth: Warmth): NeighbourMoment {
+    const rewards = warmth.reached.map((heart): HeartReward => {
+      const coins = HEART_COINS[heart - 1] ?? 0;
+      this.data.coins += coins;
+      const keepsake = heart === HEART_STEPS.length ? residentById(id)?.keepsake : undefined;
+      if (keepsake) this.data.inventory[keepsake] = (this.data.inventory[keepsake] ?? 0) + 1;
+      return { heart, coins, keepsake };
+    });
+    this.save();
+    return { ...warmth, rewards };
+  }
+
+  chatWith(id: string): NeighbourMoment | null {
+    const warmth = chat(this.village, id);
+    return warmth && this.settle(id, warmth);
+  }
+
+  giveGift(id: string, item: string): (NeighbourMoment & { loved: boolean }) | null {
+    if ((this.data.inventory[item] ?? 0) < 1) return null;
+    const warmth = gift(this.village, id, item);
+    if (!warmth) return null;
+    this.removeItem(item);
+    return { ...this.settle(id, warmth), loved: warmth.loved };
+  }
+
+  favourCoins(item: string): number {
+    const def = ITEMS[item];
+    return 10 + Math.round((def?.price || def?.sell || 0) * 1.5);
+  }
+
+  doFavour(id: string): (NeighbourMoment & { coins: number }) | null {
+    const item = favourOf(this.village, id);
+    if (!item || !this.removeItem(item)) return null;
+    const coins = this.favourCoins(item);
+    this.data.coins += coins;
+    return { ...this.settle(id, finishFavour(this.village, id)), coins };
+  }
+
+  claimPlan(planId: string): { coins: number; allDone: boolean } | null {
+    const reward = claim(this.village, planId);
+    if (!reward) return null;
+    this.data.coins += reward.coins;
+    if (reward.allDone) this.data.inventory[ALL_DONE_TREAT] = (this.data.inventory[ALL_DONE_TREAT] ?? 0) + 1;
+    this.save();
+    return reward;
+  }
+
+  pickUpFind(find: Find): { first: boolean } | null {
+    const { village } = this;
+    if (village.picked.includes(find.slot)) return null;
+    village.picked.push(find.slot);
+    note(village, 'find');
+    const first = !village.found[find.item];
+    this.addItem(find.item);
+    return { first };
+  }
+
+  readNews() {
+    this.village.news = this.village.day;
+    this.save();
+  }
+
+  watchShow(coins: number, happiness: number): boolean {
+    const { village } = this;
+    const first = !village.progress.show;
+    note(village, 'show');
+    if (first) {
+      this.data.coins += coins;
+      this.data.pet.happiness = clamp(this.data.pet.happiness + happiness);
+    }
+    this.save();
+    return first;
+  }
+
+  priceOf(id: string): number {
+    const def = ITEMS[id];
+    if (!def) return 0;
+    return def.kind === 'food' && happeningOn() === 'market' ? Math.ceil(def.price / 2) : def.price;
+  }
+
+  buyItem(id: string): boolean {
+    if (!this.spendCoins(this.priceOf(id))) return false;
+    this.noteDeed('buy');
+    this.addItem(id);
+    return true;
+  }
+
+  sellItem(id: string): number {
+    const worth = ITEMS[id]?.sell ?? 0;
+    if (!worth || !this.removeItem(id)) return 0;
+    this.noteDeed('sell');
+    this.addCoins(worth);
+    return worth;
   }
 
   setCloudSaver(saver: CloudSaver | null) {
@@ -628,6 +816,8 @@ export class GameStateStore {
 
   addItem(id: string, count = 1) {
     this.data.inventory[id] = (this.data.inventory[id] ?? 0) + count;
+    const def = ITEMS[id];
+    if (def?.kind === 'find' || (def?.kind === 'food' && def.catchOnly) || id === 'onigiri') discover(this.village, id);
     this.save();
   }
 
@@ -653,6 +843,8 @@ export class GameStateStore {
   /** Cheer for a landed fish — the fish itself was already added to the bag. */
   rewardFishingCatch(tier: FishTierId): number {
     const happiness = FISHING_CATCH_HAPPINESS[tier] ?? 0;
+    this.noteDeed('fish');
+    if (happeningOn() === 'derby') this.data.coins += DERBY_COINS[tier] ?? 0;
     this.data.pet.happiness = clamp(this.data.pet.happiness + happiness);
     this.save();
     return happiness;
@@ -660,6 +852,7 @@ export class GameStateStore {
 
   /** Win rewards for clearing Skip Rope (energy was paid at the start of the run). */
   rewardSkipRopeWin() {
+    this.noteDeed('win');
     this.data.coins += SKIP_ROPE_WIN_COINS;
     this.data.pet.happiness = clamp(this.data.pet.happiness + SKIP_ROPE_WIN_HAPPINESS);
     this.noteSkipRopeClear();
@@ -685,6 +878,7 @@ export class GameStateStore {
 
   /** Pet Flap result (energy was paid at the start of the run). A crash still banks a little. */
   rewardPetFlap(difficulty: PetFlapDifficulty, won: boolean, passed: number): { coins: number; happiness: number } {
+    if (won) this.noteDeed('win');
     const reward = won
       ? PET_FLAP_WIN_REWARDS[difficulty]
       : { coins: petFlapConsolationCoins(difficulty, passed), happiness: 0 };
@@ -699,6 +893,7 @@ export class GameStateStore {
   /** Cafe table result (energy was paid when the game started). */
   rewardBoardGame(game: BoardGame, difficulty: BoardDifficulty, winner: BoardWinner): { coins: number; happiness: number } {
     const reward = boardReward(game, difficulty, winner);
+    if (winner === 1) this.noteDeed('win');
     if (reward.coins > 0 || reward.happiness > 0) {
       this.data.coins += reward.coins;
       this.data.pet.happiness = clamp(this.data.pet.happiness + reward.happiness);
@@ -733,13 +928,15 @@ export class GameStateStore {
   }
 
   /** Pay a mini-game's energy cost up front (e.g. starting a Bump bout). */
-  spendEnergy(cost: number) {
+  spendEnergy(cost: number, deed: Deed | null = 'play') {
+    if (deed) this.noteDeed(deed);
     this.data.pet.energy = clamp(this.data.pet.energy - cost);
     this.save();
   }
 
   /** Win rewards for toppling a Bump opponent (energy was paid at bout start). */
   rewardBumpWin(difficulty: BumpDifficulty): { coins: number; happiness: number } {
+    this.noteDeed('win');
     const reward = BUMP_REWARDS[difficulty];
     this.data.coins += reward.coins;
     this.data.pet.happiness = clamp(this.data.pet.happiness + reward.happiness);
@@ -749,6 +946,7 @@ export class GameStateStore {
 
   /** Win rewards for clearing every note in a Get track. */
   rewardGetWin(difficulty: GetDifficulty): { coins: number; happiness: number } {
+    this.noteDeed('win');
     const reward = GET_WIN_REWARDS[difficulty];
     this.data.coins += reward.coins;
     this.data.pet.happiness = clamp(this.data.pet.happiness + reward.happiness);
@@ -765,6 +963,7 @@ export class GameStateStore {
     difficulty: ExpeditionDifficulty,
     flawless: boolean,
   ): { coins: number; happiness: number; key: string } {
+    this.noteDeed('win');
     const coins = winCoins(boss, difficulty, flawless);
     const happiness = winHappiness(boss, difficulty);
     const key = winKey(boss, difficulty);
@@ -866,6 +1065,7 @@ export class GameStateStore {
     if ((this.data.inventory[foodId] ?? 0) < 1) return false;
     this.applyOfflineDecay();
     if (!this.removeItem(foodId)) return false;
+    this.noteDeed('feed');
     applyPetFoodStats(this.data.pet, def);
     this.save();
     return true;
@@ -882,6 +1082,7 @@ export class GameStateStore {
   }
 
   petSleep() {
+    this.noteDeed('rest');
     this.applyOfflineDecay();
     // Full rest, but waking up a bit peckish and only slightly less cheerful.
     this.data.pet.energy = 100;
@@ -917,6 +1118,7 @@ export class GameStateStore {
 
   placeItem(id: string, gx: number, gy: number): boolean {
     if (!this.removeItem(id)) return false;
+    this.noteDeed('place');
     this.data.placed.push({ id, gx, gy });
     this.save();
     return true;

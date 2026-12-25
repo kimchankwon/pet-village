@@ -16,18 +16,23 @@ import { SledRunScene } from '../scenes/SledRunScene';
 import { ExpeditionScene } from '../scenes/ExpeditionScene';
 import { PetFlapScene } from '../scenes/PetFlapScene';
 import { CafeBoardScene } from '../scenes/CafeBoardScene';
+import { ShowScene } from '../scenes/ShowScene';
+import { startAudio } from '../systems/audio';
 import { State } from '../systems/GameState';
 import { isTextEntryOpen, registerKeyboardCapture, syncKeyboardCapture } from '../systems/textEntry';
 import { BASE_HEIGHT, BASE_WIDTH, designSizeForHost } from './viewport';
 import { installFastCameraClear } from './fastCameraClear';
+import { crispFactor, installCrispCanvas, installCrispText } from './crispCanvas';
+import { TINT } from '../ui/theme';
 
-function applyHostAspect(game: Phaser.Game, parent: HTMLElement) {
+function applyHostAspect(game: Phaser.Game, parent: HTMLElement, sharpen: (factor: number) => void) {
   const { width, height } = designSizeForHost(parent.clientWidth, parent.clientHeight);
   if (game.scale.width !== width || game.scale.height !== height) {
     game.scale.resize(width, height);
   }
   game.scale.displaySize.setAspectRatio(width / height);
   game.scale.refresh();
+  sharpen(crispFactor(game.scale.displaySize.width, width, height, window.devicePixelRatio || 1));
 }
 
 export interface StartGameOptions {
@@ -37,9 +42,11 @@ export interface StartGameOptions {
 export function startGame(parent: HTMLElement, options: StartGameOptions = {}): Phaser.Game {
   // Size matches the host aspect (expanded from 800×600). FIT then scales
   // uniformly to fill the host — no letterbox, no stretched pixels.
+  installCrispText();
+  startAudio();
   const initial = designSizeForHost(parent.clientWidth || BASE_WIDTH, parent.clientHeight || BASE_HEIGHT);
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.WEBGL,
     parent,
     scale: {
       mode: Phaser.Scale.FIT,
@@ -47,8 +54,8 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
       width: initial.width,
       height: initial.height,
     },
-    pixelArt: true,
-    backgroundColor: '#1a1626',
+    render: { antialias: true, antialiasGL: false, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' },
+    backgroundColor: TINT.blush,
     callbacks: {
       preBoot: (bootingGame) => {
         bootingGame.registry.set('restoreTownPosition', options.restoreTownPosition ?? true);
@@ -86,6 +93,7 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
       ExpeditionScene,
       PetFlapScene,
       CafeBoardScene,
+      ShowScene,
     ],
   });
 
@@ -110,10 +118,14 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
   };
   game.events.on(Phaser.Core.Events.PRE_STEP, keepKeyboardReleased);
 
-  const onResize = () => applyHostAspect(game, parent);
+  let sharpen: (factor: number) => void = () => undefined;
+  const onResize = () => applyHostAspect(game, parent, sharpen);
   window.addEventListener('resize', onResize);
-  game.events.once(Phaser.Core.Events.READY, () => applyHostAspect(game, parent));
-  queueMicrotask(() => applyHostAspect(game, parent));
+  game.events.once(Phaser.Core.Events.READY, () => {
+    sharpen = installCrispCanvas(game);
+    onResize();
+  });
+  queueMicrotask(onResize);
 
   // save() persists locally and arms the cloud debounce; flush fires it now.
   const persistNow = () => {

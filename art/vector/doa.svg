@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+    <path id="inner-ear-left" fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"
+      d="M 176 178
+         C 182 192, 180 206, 168 216
+         C 175 231, 171 249, 158 261
+         C 161 275, 155 289, 142 299"/>
+
+    <g id="head-shell">
+      <path fill="#f8e8c5" stroke="#1a1418" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"
+        d="M 256 54
+           C 272 54, 286 60, 294 69
+           C 309 61, 330 63, 344 77
+           C 363 73, 386 81, 398 99
+           C 418 102, 437 118, 441 139
+           C 459 151, 469 173, 462 195
+           C 478 211, 480 237, 467 256
+           C 473 279, 460 304, 437 313
+           C 414 322, 386 315, 370 299
+           C 350 326, 309 341, 256 341
+           C 203 341, 162 326, 142 299
+           C 126 315, 98 322, 75 313
+           C 52 304, 39 279, 45 256
+           C 32 237, 34 211, 50 195
+           C 43 173, 53 151, 71 139
+           C 75 118, 94 102, 114 99
+           C 126 81, 149 73, 168 77
+           C 182 63, 203 61, 218 69
+           C 226 60, 240 54, 256 54 Z"/>
+      <use href="#inner-ear-left"/>
+      <use href="#inner-ear-left" transform="translate(512 0) scale(-1 1)"/>
+    </g>
+
+    <circle id="beauty-mark" cx="300" cy="268" r="5.2" fill="#1a1418"/>
+
+    <path id="nose" fill="#1a1418"
+      d="M 243 241
+         C 243 236.5, 269 236.5, 269 241
+         C 269 247, 260 255.5, 256 255.5
+         C 252 255.5, 243 247, 243 241 Z"/>
+
+    <g id="eyes-open">
+      <ellipse cx="206" cy="222" rx="14.5" ry="20.5" fill="#1a1418"/>
+      <ellipse cx="201" cy="214" rx="5.2" ry="6.2" fill="#ffffff"/>
+      <ellipse cx="306" cy="222" rx="14.5" ry="20.5" fill="#1a1418"/>
+      <ellipse cx="301" cy="214" rx="5.2" ry="6.2" fill="#ffffff"/>
+    </g>
+
+    <g id="eyes-happy" fill="none" stroke="#1a1418" stroke-width="9" stroke-linecap="round">
+      <path d="M 189 227 Q 206 208 223 227"/>
+      <path d="M 289 227 Q 306 208 323 227"/>
+    </g>
+
+    <g id="eyes-sad">
+      <ellipse cx="206" cy="229" rx="14.5" ry="19" fill="#1a1418"/>
+      <ellipse cx="201" cy="222" rx="4.5" ry="5.2" fill="#ffffff"/>
+      <ellipse cx="306" cy="229" rx="14.5" ry="19" fill="#1a1418"/>
+      <ellipse cx="301" cy="222" rx="4.5" ry="5.2" fill="#ffffff"/>
+    </g>
+
+    <g id="brows-idle" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round">
+      <path d="M 197 181 Q 206 177 215 174"/>
+      <path d="M 315 181 Q 306 177 297 174"/>
+    </g>
+
+    <g id="brows-happy" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round">
+      <path d="M 195 177 Q 206 170 217 173"/>
+      <path d="M 317 177 Q 306 170 295 173"/>
+    </g>
+
+    <g id="brows-sad" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round">
+      <path d="M 189 195 Q 203 188 216 176"/>
+      <path d="M 323 195 Q 309 188 296 176"/>
+    </g>
+
+    <g id="mouth-tongue">
+      <path fill="#e6a6a6" stroke="#1a1418" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"
+        d="M 244 270 C 243 295, 269 295, 268 270 Z"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+        d="M 256 254 L 256 268"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+        d="M 235 266 Q 245.5 277 256 268 Q 266.5 277 277 266"/>
+    </g>
+
+    <g id="mouth-happy">
+      <path fill="#e6a6a6" stroke="#1a1418" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"
+        d="M 240 270 C 239 302, 273 302, 272 270 Z"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+        d="M 256 254 L 256 268"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+        d="M 232 265 Q 244 278 256 268 Q 268 278 280 265"/>
+    </g>
+
+    <g id="mouth-sad" fill="none" stroke="#1a1418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 256 254 L 256 270"/>
+      <path d="M 238 283 Q 256 269 274 283"/>
+    </g>
+
+    <g id="head-idle">
+      <use href="#head-shell"/>
+      <use href="#brows-idle"/>
+      <use href="#eyes-open"/>
+      <use href="#nose"/>
+      <use href="#mouth-tongue"/>
+      <use href="#beauty-mark"/>
+    </g>
+
+    <g id="head-jump">
+      <use href="#head-shell"/>
+      <use href="#brows-happy"/>
+      <use href="#eyes-open"/>
+      <use href="#nose"/>
+      <use href="#mouth-happy"/>
+      <use href="#beauty-mark"/>
+    </g>
+
+    <g id="head-happy">
+      <use href="#head-shell"/>
+      <use href="#brows-happy"/>
+      <use href="#eyes-happy"/>
+      <use href="#nose"/>
+      <use href="#mouth-happy"/>
+      <use href="#beauty-mark"/>
+    </g>
+
+    <g id="head-sad">
+      <use href="#head-shell"/>
+      <use href="#brows-sad"/>
+      <use href="#eyes-sad"/>
+      <use href="#nose"/>
+      <use href="#mouth-sad"/>
+      <use href="#beauty-mark"/>
+    </g>
+
+    <ellipse id="belly-patch" cx="256" cy="410" rx="34" ry="39" fill="#ffffff"/>
+
+
+    <g id="shapes-idle">
+      <path d="M 188 330
+               L 324 330
+               C 327 368, 326 436, 323 476
+               C 322 485, 315 489, 304 489
+               L 270 489
+               C 262 489, 258 485, 256 479
+               C 254 485, 250 489, 242 489
+               L 208 489
+               C 197 489, 190 485, 189 476
+               C 186 436, 185 368, 188 330 Z"/>
+      <path d="M 196 340
+               C 168 350, 148 378, 144 405
+               C 141 423, 156 435, 173 431
+               C 186 428, 196 414, 200 398 Z"/>
+      <path d="M 316 340
+               C 344 350, 364 378, 368 405
+               C 371 423, 356 435, 339 431
+               C 326 428, 316 414, 312 398 Z"/>
+    </g>
+
+    <g id="shapes-walk">
+      <path d="M 192 330
+               L 320 330
+               C 326 370, 324 415, 316 446
+               L 196 446
+               C 188 415, 186 370, 192 330 Z"/>
+      <path d="M 196 410
+               L 262 410
+               C 258 446, 250 472, 243 482
+               C 238 488, 230 489, 218 489
+               L 194 489
+               C 181 489, 174 482, 177 471
+               C 183 451, 191 432, 196 410 Z"/>
+      <path d="M 254 414
+               L 314 406
+               C 326 426, 338 444, 348 456
+               C 356 466, 350 478, 336 481
+               L 318 484
+               C 304 486, 294 481, 286 472
+               C 276 460, 265 446, 254 432 Z"/>
+      <path d="M 198 342
+               C 170 356, 148 382, 139 406
+               C 133 422, 147 435, 164 432
+               C 180 429, 194 413, 202 396 Z"/>
+      <path d="M 310 340
+               C 334 334, 360 328, 378 334
+               C 394 340, 396 359, 382 372
+               C 366 386, 338 394, 314 396 Z"/>
+    </g>
+
+    <g id="body-walk">
+      <use href="#shapes-walk" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+      <use href="#shapes-walk" fill="#f8e8c5" stroke="none"/>
+      <use href="#belly-patch" transform="translate(0 -4)"/>
+      <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"
+        d="M 262 453 C 270 443, 279 434, 290 427"/>
+    </g>
+
+    <g id="shapes-jump">
+      <path d="M 192 322
+               L 320 322
+               C 326 364, 326 408, 316 440
+               C 298 449, 278 452, 256 452
+               C 234 452, 214 449, 196 440
+               C 186 408, 186 364, 192 322 Z"/>
+      <path d="M 200 336
+               C 172 332, 142 324, 122 318
+               C 104 313, 98 333, 111 348
+               C 129 369, 162 384, 198 390 Z"/>
+      <path d="M 312 336
+               C 340 332, 370 324, 390 318
+               C 408 313, 414 333, 401 348
+               C 383 369, 350 384, 314 390 Z"/>
+      <path d="M 198 408
+               C 176 422, 168 442, 174 462
+               C 180 480, 198 489, 216 489
+               C 233 489, 244 477, 241 462
+               C 238 448, 228 438, 222 432 Z"/>
+      <path d="M 314 408
+               C 336 422, 344 442, 338 462
+               C 332 480, 314 489, 296 489
+               C 279 489, 268 477, 271 462
+               C 274 448, 284 438, 290 432 Z"/>
+    </g>
+
+    <g id="shapes-happy">
+      <path d="M 188 330
+               L 324 330
+               C 327 368, 326 436, 323 476
+               C 322 485, 315 489, 304 489
+               L 270 489
+               C 262 489, 258 485, 256 479
+               C 254 485, 250 489, 242 489
+               L 208 489
+               C 197 489, 190 485, 189 476
+               C 186 436, 185 368, 188 330 Z"/>
+      <path d="M 198 338
+               C 170 332, 140 322, 120 315
+               C 102 309, 97 330, 111 346
+               C 130 368, 162 384, 196 392 Z"/>
+      <path d="M 316 342
+               C 343 352, 362 378, 365 403
+               C 368 421, 353 433, 336 429
+               C 324 426, 315 412, 312 396 Z"/>
+    </g>
+
+    <g id="shapes-sad">
+      <path d="M 192 336
+               L 320 336
+               C 323 372, 322 438, 319 476
+               C 318 485, 311 489, 301 489
+               L 269 489
+               C 262 489, 258 485, 256 479
+               C 254 485, 250 489, 243 489
+               L 211 489
+               C 201 489, 194 485, 193 476
+               C 190 438, 189 372, 192 336 Z"/>
+      <path d="M 198 346
+               C 174 358, 162 386, 160 420
+               C 159 438, 173 447, 187 443
+               C 196 440, 200 428, 201 412 Z"/>
+      <path d="M 314 346
+               C 338 358, 350 386, 352 420
+               C 353 438, 339 447, 325 443
+               C 316 440, 312 428, 311 412 Z"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <use href="#shapes-idle" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-idle" fill="#f8e8c5" stroke="none"/>
+    <use href="#belly-patch"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" d="M 256 485 L 256 452"/>
+    <use href="#head-idle"/>
+  </g>
+
+  <g transform="translate(512 0)">
+    <use href="#body-walk"/>
+    <use href="#head-idle" transform="translate(0 -3) rotate(3 256 260)"/>
+  </g>
+
+  <g transform="translate(1024 0)">
+    <use href="#body-walk" transform="translate(512 0) scale(-1 1)"/>
+    <use href="#head-idle" transform="translate(0 -3) rotate(-3 256 260)"/>
+  </g>
+
+  <g transform="translate(0 512)">
+    <use href="#shapes-jump" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-jump" fill="#f8e8c5" stroke="none"/>
+    <use href="#belly-patch" transform="translate(0 -12)"/>
+    <use href="#head-jump" transform="translate(0 -10)"/>
+  </g>
+
+  <g transform="translate(512 512)">
+    <use href="#shapes-happy" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-happy" fill="#f8e8c5" stroke="none"/>
+    <use href="#belly-patch"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" d="M 256 485 L 256 452"/>
+    <use href="#head-happy" transform="translate(0 -2) rotate(-2.5 256 260)"/>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <use href="#shapes-sad" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-sad" fill="#f8e8c5" stroke="none"/>
+    <use href="#belly-patch" transform="translate(0 6)"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" d="M 256 485 L 256 456"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" d="M 199 428 C 202 414, 202 398, 199 384"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" d="M 313 428 C 310 414, 310 398, 313 384"/>
+    <use href="#head-sad" transform="translate(0 8)"/>
+  </g>
+</svg>

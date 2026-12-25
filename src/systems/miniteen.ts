@@ -5,8 +5,12 @@ import {
   scaleToDisplayHeight,
 } from './characterScale';
 import { State } from './GameState';
-import { Menu, toast, type MenuOption } from './UI';
+import { toast, type MenuOption } from './UI';
+import { openNeighbour } from './neighbour';
+import { playSound } from './audio';
+import { favourOf } from '../village/village';
 import { WandererNpc, type NpcTalkCallbacks } from './WandererNpc';
+import { TINT } from '../ui/theme';
 
 /**
  * The 13 MINITEEN villagers — SEVENTEEN's official mini characters
@@ -63,7 +67,7 @@ export const MINITEEN: MiniteenDef[] = [
     bio: 'Shy but buff rabbit · cherry tail',
     lines: [
       'Hmph. These muscles? Just… rabbit stuff.',
-      'Don’t look at me too much. I get shy. But also — look at me.',
+      'Don’t look at me too much. I get shy. But also, look at me.',
       'My cherry tail? It’s not a snack. Stop asking.',
       'Cherry season is the best season. For… no reason.',
       'I did 100 hops this morning. Casually.',
@@ -94,7 +98,7 @@ export const MINITEEN: MiniteenDef[] = [
     member: 'Joshua',
     bio: 'A gentle deer · washes three times a day',
     lines: [
-      'Oh, hello. Careful — the path is a bit dusty today.',
+      'Oh, hello. Careful, the path is a bit dusty today.',
       'I collect perfumes. This one is “Morning Meadow No. 17”.',
       'No bugs near the pond today. A perfect afternoon.',
       'I washed my antlers twice already. Third time soon.',
@@ -128,7 +132,7 @@ export const MINITEEN: MiniteenDef[] = [
     lines: [
       'Horanghae! Rub the tummy for good luck. Gently!!',
       'I was thinking about CARATs again. And rolling. Mostly rolling.',
-      'Tigers bring luck. Lucky you — I live here now.',
+      'Tigers bring luck. Lucky you, I live here now.',
       'My tummy told me today is a lucky day!',
       'If you see me rolling, join in. That’s the rule.',
     ],
@@ -272,6 +276,7 @@ export function miniteenTexPrefix(id: string) {
 }
 
 const TILE = 48;
+const WISH_TALL = 22;
 
 /** Waypoints spread around the villager's home anchor. */
 function homeWaypoints(def: MiniteenDef, i: number): { x: number; y: number }[] {
@@ -292,6 +297,7 @@ function homeWaypoints(def: MiniteenDef, i: number): { x: number; y: number }[] 
 export class MiniteenNpc extends WandererNpc {
   readonly defId: string;
   private def: MiniteenDef;
+  private readonly wish: Phaser.GameObjects.Image;
 
   constructor(
     scene: Phaser.Scene,
@@ -308,52 +314,52 @@ export class MiniteenNpc extends WandererNpc {
       speed: 40 + (index % 4) * 6,
     });
     this.def = def;
+    this.wish = scene.add.image(0, 0, 'envelope').setVisible(false);
+    this.wish.setScale(WISH_TALL / this.wish.height);
     this.defId = def.id;
   }
 
   protected override openTalk(cbs: NpcTalkCallbacks) {
-    const line = this.pickLine(this.def.lines);
     this.playBounce();
-    const canGift = State.canClaimNpcGift(this.def.id);
-    const options: MenuOption[] = [
+    openNeighbour(
       {
-        label: canGift ? `Accept today's gift (+${this.def.gift} coins)` : 'Gift claimed — come back tomorrow!',
-        icon: 'coin',
-        disabled: !canGift,
-        onSelect: () => {
-          if (!State.claimNpcGift(this.def.id, this.def.gift)) return;
-          toast(this.scene, this.sprite.x, this.sprite.y - 30, `+${this.def.gift} coins!`, '#ffe066');
-          this.emote('happy', 1000);
-        },
+        id: this.def.id,
+        scene: this.scene,
+        face: this.faceKey(),
+        spot: () => this.sprite,
+        cheer: (ms = 1000) => this.emote('happy', ms),
+        hop: () => this.hop(),
+        about: `${this.def.member}’s MINITEEN · ${this.def.bio}`,
+        lines: this.def.lines,
+        more: () => (State.canClaimNpcGift(this.def.id) ? [this.pocketMoney()] : []),
       },
-      {
-        label: `Who are you, ${this.def.name}?`,
-        onSelect: () => {
-          cbs.keepMenuOpen();
-          this.emote('happy', 1200);
-          const follow = new Menu(
-            this.scene,
-            this.def.name,
-            [{ label: 'Nice to meet you!', onSelect: () => undefined }],
-            {
-              subtitle: `${this.def.member}’s MINITEEN · ${this.def.bio}`,
-              anchor: 'bottom',
-              face: this.faceKey(),
-            },
-          );
-          follow.onClose = cbs.onClose;
-        },
+      cbs,
+    );
+  }
+
+  private pocketMoney(): MenuOption {
+    return {
+      label: `Take today's pocket money (+${this.def.gift} coins)`,
+      icon: 'coin',
+      onSelect: () => {
+        if (!State.claimNpcGift(this.def.id, this.def.gift)) return;
+        playSound('coin');
+        toast(this.scene, this.sprite.x, this.sprite.y - 30, `+${this.def.gift} coins!`, TINT.deep);
+        this.emote('happy', 1000);
       },
-      {
-        label: 'Wave goodbye',
-        onSelect: () => this.hop(),
-      },
-    ];
-    const menu = new Menu(this.scene, this.def.name, options, {
-      subtitle: line,
-      anchor: 'bottom',
-      face: this.faceKey(),
-    });
-    menu.onClose = cbs.onClose;
+    };
+  }
+
+  override update() {
+    super.update();
+    const wants = this.isPresent() && !this.isConversing() && favourOf(State.village, this.def.id) !== null;
+    this.wish.setVisible(wants && this.sprite.visible).setAlpha(this.sprite.alpha);
+    this.wish.setPosition(this.sprite.x, this.sprite.y - this.sprite.displayHeight / 2 - 12 + Math.sin(this.scene.time.now / 320) * 2);
+    this.wish.setDepth(this.sprite.depth + 1);
+  }
+
+  override destroy() {
+    this.wish.destroy();
+    super.destroy();
   }
 }

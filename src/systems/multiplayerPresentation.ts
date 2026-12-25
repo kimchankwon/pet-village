@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { Facing, GameActivity } from '@pet-village/multiplayer-protocol';
+import { TINT } from '../ui/theme';
 
 export function isVisibleRemotePlayer(
   sessionId: string,
@@ -248,7 +249,7 @@ export function remotePlayerPresentation(player: {
     petLabel: player.petName,
     alpha: inGame ? 0.6 : 1,
     interactive: !inGame,
-    labelColor: inGame ? '#ffe26f' : '#ffffff',
+    labelColor: inGame ? TINT.deep : TINT.ink,
   };
 }
 

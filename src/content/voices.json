@@ -1,0 +1,1232 @@
+{
+ "choitcherry": {
+  "hello": [
+   "Oh, you're up. I was just carrying four sleds back to West Green.",
+   "Morning. Don't stare at my arms, I only did a light warm-up.",
+   "Ah, hello. I straightened the leaning notice board while I waited.",
+   "You startled me. I nearly dropped this crate for Daniel's Shop."
+  ],
+  "chat": [
+   "I tried the skip rope on West Green and snapped two ropes. Felt awful about it.",
+   "The bump arena is fun, though I hold back. Nobody enjoys flying into a hedge.",
+   "My tail stem got caught on the pet flap once. Please never repeat that.",
+   "Daniel lets me stack the heavy jars in the back. It's nice to be useful.",
+   "I knit scarves when nobody's looking. Big paws make very chunky stitches.",
+   "The cafe mugs have tiny handles. I drink with two fingers like a proper gent.",
+   "I ran up the sled run backwards earlier, strictly for balance. Don't laugh.",
+   "Sometimes birds try to perch on my tail. I stand still so I don't scare them.",
+   "I polished the cherry bit till it shone. Then I hid behind a bush in shame.",
+   "A penguin fits right in here. Good posture, and strong flippers too, I bet."
+  ],
+  "morning": [
+   "Early air is best for stretches. Nobody around to ask why I'm lifting a bench.",
+   "I swept the plaza before sunrise. My ears are still freezing, though."
+  ],
+  "evening": [
+   "The lanterns by the crystal fountain make my shadow look huge. Bit awkward.",
+   "Cooling down now. A warm cocoa at the cafe and then straight to bed."
+  ],
+  "night": [
+   "Still awake? I'm doing quiet push-ups so I don't wake the neighbours.",
+   "The Shore is peaceful at night. Even my shoulders drop a centimetre."
+  ],
+  "snow": [
+   "Heavy snow today, which is good. Shovelling the plaza saves me a gym session.",
+   "Snow collects right on top of my tail. Looks like a little iced bun."
+  ],
+  "petals": [
+   "A pink petal landed on my nose and I went bright red. Thankfully nobody saw.",
+   "The petals drift onto the open-air stage. I'd sweep them, but they look nice."
+  ],
+  "close": [
+   "You don't make a fuss when I go shy. That's rarer than you think.",
+   "Between us, I only got this strong so I could carry everyone's shopping.",
+   "You can sit on the dock with me anytime. We don't even have to talk.",
+   "If a heavy crate ever falls near you, stand back. I've got you covered."
+  ],
+  "pet": [
+   "{pet} tried to arm-wrestle my pinky earlier. I let them win, obviously.",
+   "Tell {pet} I saved the softest snowbank on West Green for their naps."
+  ],
+  "gift": [
+   "For me, a {item}? I'll put it on my shelf where I can see it, thanks.",
+   "You brought {item}, and now my ears are going warm. Very decent of you."
+  ],
+  "loved": [
+   "Wait, {item}?! I'm not tearing up, it's just the wind.",
+   "A proper {item}! I'd hug you in thanks, but I might crack a rib."
+  ],
+  "ask": [
+   "Could you grab me {a item}? I'd go myself, but the cafe is crowded.",
+   "Hate to ask, truly. Any chance you've seen {a item} lying about?",
+   "My paws are full of timber. Could you bring {a item} when you're free?"
+  ],
+  "thanks": [
+   "Spot on. Next time you need a boulder moved, just whistle.",
+   "Cheers. I'd flex in thanks, but that feels a bit much.",
+   "You came through fast. I owe you a lift up the sled run."
+  ],
+  "busy": [
+   "One gift a day is my limit. Otherwise I get too flustered to lift properly.",
+   "Save that for tomorrow. My pockets are already full from earlier."
+  ],
+  "birthday": [
+   "It's my birthday, though please don't sing loudly in the plaza. A nod is plenty."
+  ],
+  "concert": [
+   "I helped haul the speakers to the open-air stage. Tonight will sound brilliant!",
+   "I'll be near the back row tonight. Clapping gently so I don't drown out the band."
+  ],
+  "dance": [
+   "Fancy a quick dance? I'm light on my feet for a rabbit this size."
+  ]
+ },
+ "jjongtoram": {
+  "hello": [
+   "Ah, my favourite penguin. Two coins says you forgot your hat again.",
+   "Morning! I hid three shiny acorns on East Green. Find one and lunch is on me.",
+   "You're right on schedule. I had five to one odds you'd pass the plaza now.",
+   "Ears are perked and the pink suit is pressed. Care to make a small wager?"
+  ],
+  "chat": [
+   "People think a squirrel in bunny ears is harmless. That's half the fun.",
+   "I set the record at paper toss on East Green. Then I bet against myself.",
+   "The cafe barista knows my order by the twitch of my left ear. Clever stuff.",
+   "I tried the catching game blindfolded. Caught two leaves and someone's mitten.",
+   "Daniel's Shop has a bell on the door. I bet I can slip in without ringing it.",
+   "The notice board is prime real estate. I pinned a riddle there before dawn.",
+   "Fishing at the Shore takes patience. Unless you wager on the first ripple.",
+   "My hood has secret pockets for hazelnuts. Don't tell anyone at the bump arena.",
+   "I once traded a pine cone for a rumour, then traded the rumour for two scones.",
+   "A good trick leaves everyone grinning. Otherwise it's just bad manners."
+  ],
+  "morning": [
+   "The dew on West Green is sparkling. Odds are I'll slip before breakfast.",
+   "Early risers get the best vantage point on the dock. And the warmest buns."
+  ],
+  "evening": [
+   "Dusk turns my pink suit lavender. Makes sneaking past the fountain a breeze.",
+   "Time to tally today's wagers. Remarkably, I owe the cafe three biscuits."
+  ],
+  "night": [
+   "Night owls win the quiet bets. Fancy guessing which star blinks first?",
+   "Even a master trickster tucks his ears in eventually. Almost."
+  ],
+  "snow": [
+   "Fresh snow! Bet you can't track me from the expedition arch to the plaza.",
+   "Snowflakes get stuck in my hood. Makes me look like a frosted strawberry."
+  ],
+  "petals": [
+   "Pink petals match my suit. Today I am practically invisible in the breeze.",
+   "Ten to one I catch a petal on my nose before you do. Ready?"
+  ],
+  "close": [
+   "I don't even stack the deck when I play you anymore. That's real trust.",
+   "Honestly, the bunny suit is just cosy. The strategy bit is a lovely bonus.",
+   "You always call my bluff without spoiling the joke. Best neighbour in town.",
+   "If you ever run low on luck, borrow mine. No interest, promise."
+  ],
+  "pet": [
+   "I tried a shell game with {pet}. They picked the right cup three times running!",
+   "Careful, {pet} just learned how to untie my hood ribbons. Brilliant little menace."
+  ],
+  "gift": [
+   "Oh, a {item}! I didn't even have to win a bet for it.",
+   "You brought {item}? Well played, I'll stash it somewhere clever."
+  ],
+  "loved": [
+   "Hold everything, is that {item}?! You must have read my secret list!",
+   "A genuine {item}, jackpot! I'm wearing my lucky ears all week now."
+  ],
+  "ask": [
+   "Fancy a quick quest? Bring me {a item} and I'll owe you a solid favour.",
+   "I lost a silly bet and now I need {a item}. Help a squirrel out?",
+   "Could you scout {a item} for me? My paws are tied up with a magic trick."
+  ],
+  "thanks": [
+   "Fast work! You'd clean up at the East Green games.",
+   "Brilliant. Consider your name etched in my book of trusted allies.",
+   "You never disappoint. Next cup of tea at the cafe is on my tab."
+  ],
+  "busy": [
+   "Easy there, high roller. One gift a day keeps the odds fair.",
+   "I'm all stocked up for today. Save your charm for tomorrow's round."
+  ],
+  "birthday": [
+   "It's my birthday! Bet you a slice of cake I can blow out every candle in one go."
+  ],
+  "concert": [
+   "Tonight's concert at the open-air stage is going to be electric! Front row bet?",
+   "I reserved two prime spots by the stage. My ears won't block your view, promise."
+  ],
+  "dance": [
+   "Bet I can match your penguin waddle step for step. Come on, dance!"
+  ]
+ },
+ "shuasumi": {
+  "hello": [
+   "Good day. You look wonderfully neat today, not a feather out of place.",
+   "Hello, dear neighbour. I just rinsed my hooves by the crystal fountain.",
+   "Oh, lovely to see you. Mind the puddle near Daniel's Shop, it's rather muddy.",
+   "Welcome to a fresh morning. I ironed my scarf twice just to be certain."
+  ],
+  "chat": [
+   "The cafe smells of roasted hazelnuts today. Quite soothing, though slightly warm.",
+   "I keep a spare handkerchief in every pocket. One for dust, two for emergencies.",
+   "West Green is charming, though the sled run kicks up dreadful amounts of slush.",
+   "I bottled a scent inspired by the Shore at dawn. Salt, pine, and clean linen.",
+   "The wooden dock creaks softly when it's swept. Everything feels kinder when tidy.",
+   "Someone left crumbs on the notice board shelf. I brushed them off for the birds.",
+   "I prefer soap with a hint of camomile. Strong smells startle the butterflies.",
+   "After the bump arena, everyone looks like a rolled dumpling. I hand out towels.",
+   "My third wash of the day is the best. Warm water, quiet hum, spotless antlers.",
+   "Have you noticed how crisp the air feels by the expedition arch? Almost polished."
+  ],
+  "morning": [
+   "First wash done before the sun cleared the trees. Nothing beats morning mist.",
+   "The plaza stones glisten at this hour. I do hope nobody drops jam on them."
+  ],
+  "evening": [
+   "Second wash complete, and the sky has turned apricot. A very civilised evening.",
+   "I'm steeping mint tea before my third rinse. The village slows down so nicely."
+  ],
+  "night": [
+   "A lavender sachet by the pillow works wonders. Do rest well tonight.",
+   "The crystal fountain sounds like soft rain after dark. Simply lovely."
+  ],
+  "snow": [
+   "Fresh snow is my favourite weather. It covers every stray speck in pure white.",
+   "Do shake your flippers before stepping into the cafe. Snow melts so quickly."
+  ],
+  "petals": [
+   "Pink petals caught in my antlers again. I suppose nature may decorate me once.",
+   "They smell faintly of sweet plum. Almost as nice as my cedarwood cologne."
+  ],
+  "close": [
+   "With you, I don't even mind a smudge of mud on the path. Well, a small one.",
+   "I blended a new scent and named it after the plaza where we first met.",
+   "Washing three times calms my thoughts. Talking with you does the same.",
+   "Whenever the village feels noisy, you have a terribly soothing presence."
+  ],
+  "pet": [
+   "{pet} let me brush a leaf from their head today. Such polite manners.",
+   "I set out a spotless water bowl for {pet}. Only the clearest drops will do."
+  ],
+  "gift": [
+   "How thoughtful, a {item}. I shall give it a gentle polish and display it.",
+   "Thank you for the {item}. It doesn't even have a single speck of dust."
+  ],
+  "loved": [
+   "Oh my, {item} is positively exquisite! You have impeccable taste.",
+   "You found {item} for me? My heart feels as bright as freshly washed glass!"
+  ],
+  "ask": [
+   "Pardon me, might you bring {a item}? I'd rather not cross the muddy lane.",
+   "If it isn't too much trouble, I'm searching for a clean {item}.",
+   "Could you fetch {a item} for me? My hooves are still drying from wash two."
+  ],
+  "thanks": [
+   "Marvellous. You handled that with such grace.",
+   "Thank you kindly. Do accept a spritz of pine mist as my gratitude.",
+   "Oh, how neat and prompt. You're a credit to CARATLAND."
+  ],
+  "busy": [
+   "One lovely parcel a day is plenty. Too much clutter disturbs the shelf.",
+   "I'm quite content from your earlier gift, thank you. Tomorrow, perhaps."
+  ],
+  "birthday": [
+   "It is my birthday today. I celebrated with a fourth wash and a rosewater scone."
+  ],
+  "concert": [
+   "I pressed my best collar for tonight's concert. The open-air stage will sparkle.",
+   "Music under the stars feels so pure. Do save me a clean bench near the front!"
+  ],
+  "dance": [
+   "Shall we take a gentle turn across the plaza? Careful not to scuff our shoes."
+  ]
+ },
+ "ocl": {
+  "hello": [
+   "You found one of us. The other two are already behind the crystal fountain.",
+   "Hello, penguin. Just checking professionally if you locked your front door.",
+   "We saw you coming from the dock. No, don't ask which of us was on lookout.",
+   "A fresh day where some things open and some close. One will click shut."
+  ],
+  "chat": [
+   "The pet flap on East Green is our favourite shortcut. Nobody ever checks it.",
+   "Close prefers the cafe corner while Lock guards the key rack. Open wanders.",
+   "We rearranged three pins on the notice board. The village hasn't noticed yet.",
+   "A brass key fell near the expedition arch. Naturally, it belongs to us now.",
+   "Someone tried counting our tails at Daniel's Shop and got four. Odd.",
+   "When we sit in a row on the dock, fish jump just to see if we blink.",
+   "We never cheat at the catching game. We simply occupy three places at once.",
+   "If a shutter creaks on West Green, leave it be. That's just a disagreement.",
+   "Three bowls of milk, three identical naps, and zero explanations. Efficient.",
+   "Penguins walk quietly on snow. We respect good stealth, meow."
+  ],
+  "morning": [
+   "Open unlatched the morning breeze. Close says it's still too chilly.",
+   "At dawn, our shadows stretch across the plaza like three long keys."
+  ],
+  "evening": [
+   "Evening shift begins. Lock is inspecting every hinge from here to the Shore.",
+   "When the cafe blinds come down, one of us is always still inside. Almost."
+  ],
+  "night": [
+   "Night belongs to cats and creaking gates. Sleep well, we're on patrol.",
+   "Six amber eyes in the dark. Don't worry, we're only guarding the biscuit tin."
+  ],
+  "snow": [
+   "Snow leaves pawprints, which ruins our mystery. We're hopping in single file.",
+   "Lock tried to bolt the snowclouds shut. Even we have limits."
+  ],
+  "petals": [
+   "Pink petals drifted through a cracked window. Open denies everything.",
+   "We caught three petals at once, one each. Symmetry maintained."
+  ],
+  "close": [
+   "We gave you a spare latchkey in our hearts. That's as soft as we get.",
+   "Between friends, I'm the middle one today. Keep it under your hat.",
+   "You never try to guess our names out loud. That's why we trust you.",
+   "If you ever lose your key, tap the fountain twice. It will appear."
+  ],
+  "pet": [
+   "{pet} stared straight at our hiding bush and yawned. Unsettlingly perceptive.",
+   "We taught {pet} the secret knock for the pet flap. Use it wisely."
+  ],
+  "gift": [
+   "A {item}, which we shall divide into three invisible parts. Thank you.",
+   "One {item}, logged in the secret ledger. Much obliged."
+  ],
+  "loved": [
+   "Ah, {item}! All three of us purred in unison, a rare event.",
+   "{item}?! Lock nearly dropped the master key, brilliant choice."
+  ],
+  "ask": [
+   "We require {a item} for a classified errand. Ask no questions, please.",
+   "Bring {a item} to the plaza. One of us will collect it, possibly two.",
+   "A minor door crisis requires {a item}. Care to assist?"
+  ],
+  "thanks": [
+   "Transaction complete. Your door will never squeak again.",
+   "Well done. Three silent nods of approval.",
+   "Splendid. We owe you one unlocked mystery."
+  ],
+  "busy": [
+   "One offering per sunrise. The vault is sealed until tomorrow.",
+   "Our paws are full from earlier. Even triplets have a daily quota."
+  ],
+  "birthday": [
+   "It's our birthday. Three candles, one wish, locked in a tin box."
+  ],
+  "concert": [
+   "We unlocked the backstage gate early for tonight's concert. Purely to help.",
+   "Expect three silhouettes tapping their paws by the open-air stage tonight."
+  ],
+  "dance": [
+   "Care to dance? Try keeping up when we swap places mid-spin."
+  ]
+ },
+ "tamtam": {
+  "hello": [
+   "Horanghae! My stripes are extra bright today, so good luck is heading your way.",
+   "Morning, penguin. I rolled three times out of bed and landed on my feet.",
+   "Hey there. My tummy gave a happy rumble right as you walked into the plaza.",
+   "A lucky hello to you. I found a four-leaf clover under the notice board."
+  ],
+  "chat": [
+   "Somebody called me a stripey kitten at the cafe. I roared, very politely.",
+   "The sled run on West Green is basically made for tigers. No sled required.",
+   "I bounced twice in the bump arena and won by pure tummy physics.",
+   "Daniel's Shop sells little bells. I bought one so luck knows where I am.",
+   "I tried fishing at the Shore, but the fish just wanted to look at my stripes.",
+   "Paper toss on East Green is easy if you bounce the paper off your belly first.",
+   "Tigers are fierce, of course. Right after a warm nap by the crystal fountain.",
+   "I drew a tiny tiger paw on the wooden dock in chalk. Instant lucky fishing spot.",
+   "Skip rope is tricky when your tail keeps joining in for a second jump.",
+   "Whenever a neighbour looks glum, I do a slow somersault across the green."
+  ],
+  "morning": [
+   "Morning stretches. Reach for the clouds, pat the tummy, ready for anything.",
+   "The early sun warms my orange fur like toast fresh from the cafe."
+  ],
+  "evening": [
+   "Sunset matches my stripes. Clearly the sky is a big tiger fan.",
+   "Rolling down West Green at dusk is the best way to shake off a busy day."
+  ],
+  "night": [
+   "Night-time whisper-roar. Can't wake up the plaza.",
+   "I curl up like a striped cinnamon bun when the stars come out."
+  ],
+  "snow": [
+   "Snow day! If I roll downhill now, I'll turn into a giant striped snowball!",
+   "My nose gets cold in the snow, so I tuck it into my scarf and purr."
+  ],
+  "petals": [
+   "Pink petals on orange fur. Tell me I don't look like a lucky postcard.",
+   "I tried catching petals with my tummy facing up. Best afternoon plan ever."
+  ],
+  "close": [
+   "Everyone asks me for luck, but hanging out with you is my own good fortune.",
+   "Real talk: I roll around so much because it makes you laugh. Works every time.",
+   "You're officially part of my tiger pack now. Penguins count as honorary cubs.",
+   "Whenever things get bumpy, lean on my tummy. Softest cushion in CARATLAND."
+  ],
+  "pet": [
+   "{pet} rolled down West Green right beside me. Natural tiger talent.",
+   "I gave {pet} a gentle tummy boop for luck. They seemed thrilled."
+  ],
+  "gift": [
+   "Ooh, a {item}, lucky day confirmed! Thanks a bunch!",
+   "You brought me {item}? My tail is wagging so fast it might lift off."
+  ],
+  "loved": [
+   "Horanghae! {item} is my favourite, so double luck for you today!",
+   "No way, {item}! My tummy actually did a tiny flip."
+  ],
+  "ask": [
+   "Could you hunt down {a item} for me? A fierce tiger needs supplies.",
+   "My lucky charm needs {a item} to recharge. Fancy helping out?",
+   "I got stuck mid-roll on East Green. Any chance you can bring {a item}?"
+  ],
+  "thanks": [
+   "Brilliant! Three lucky paw taps for you.",
+   "You delivered. Today's fortune officially reads: spotless.",
+   "Cheers, pal. My stripes are glowing with gratitude."
+  ],
+  "busy": [
+   "Whoa, one gift a day. Too much luck at once and I'll float away.",
+   "Already got my lucky treat today. Save that sparkle for tomorrow."
+  ],
+  "birthday": [
+   "It's my birthday! Tummy rubs are double-lucky until midnight."
+  ],
+  "concert": [
+   "Tonight's village concert is going to roar. I practised my best paw wave.",
+   "Meet me by the open-air stage tonight. I'll be the tiger bouncing in time!"
+  ],
+  "dance": [
+   "Come dance with me! Half shuffle, half tumble, all tiger charm."
+  ]
+ },
+ "foxdungee": {
+  "hello": [
+   "Good morning. I'm logging today's wind speed by the crystal fountain.",
+   "Ah, hello. One moment while I untangle tail four from my notebook strap.",
+   "You're right on time. I had a hypothesis you'd walk past Daniel's Shop.",
+   "Greetings. Have you noticed the snow crystals look hexagonal today?"
+  ],
+  "chat": [
+   "Brushing six tails takes forty minutes. I've timed it with a kitchen timer.",
+   "I mapped every pebble along the Shore. The tide ruined page three, sadly.",
+   "The notice board has seven different handwriting styles. Fascinating data.",
+   "People think purple fur is loud, yet I blend right in at twilight.",
+   "I calculated the ideal arc for paper toss on East Green. Then missed wildly.",
+   "The cafe teapot holds exactly four and a half cups. I measured politely.",
+   "My tails act like a fan in summer and a duvet in winter. Practical design.",
+   "I read the inscription on the expedition arch twice. Still decoding a squiggle.",
+   "At the skip rope on West Green, tail six always clips the rope. Every time.",
+   "Do penguins keep a list of favourite pebbles? Purely for my village archive."
+  ],
+  "morning": [
+   "Morning light is ideal for reading small print on the notice board.",
+   "I polished my lenses at dawn. Six tails fluffed, pencil sharpened, ready."
+  ],
+  "evening": [
+   "Evening notes: two clouds shaped like kettles, one very loud splash at the dock.",
+   "My glasses fog up the second I step into the cafe. Still worth it for the tea."
+  ],
+  "night": [
+   "The constellations above the open-air stage are unusually crisp tonight.",
+   "I should stop reading and sleep, though this chapter on snowdrifts is gripping."
+  ],
+  "snow": [
+   "I caught a snowflake on my sleeve to inspect it. It melted before I focused.",
+   "Six tails leave a very peculiar trail in fresh snow. Like a whisk."
+  ],
+  "petals": [
+   "I'm tallying the petal drift rate across the plaza. Currently twelve a minute.",
+   "A pink petal tucked itself behind my glasses. Unexpected, yet pleasant."
+  ],
+  "close": [
+   "I have a whole page of notes on you. Mostly just 'good company, brings calm'.",
+   "Usually I want to solve everything. With you, I'm happy simply to sit.",
+   "You're the only resident allowed to borrow my favourite fountain pen.",
+   "If we ever cross the expedition arch together, I'll let you hold the map."
+  ],
+  "pet": [
+   "{pet} tried counting my tails earlier and lost track at five. Understandable.",
+   "I made a tiny sketch of {pet} in my margin. Ears were surprisingly tricky."
+  ],
+  "gift": [
+   "A {item}, how intriguing. I'll examine it over a cup of tea, thanks.",
+   "Thank you for the {item}. Adding it to my collection catalogue right away."
+  ],
+  "loved": [
+   "Wait, {item}! That's been top of my research wishlist for months.",
+   "You actually found {item}! All six tails are wagging, please ignore that."
+  ],
+  "ask": [
+   "Could you locate {a item} for a small experiment? Nothing will explode.",
+   "My current study requires one {item}. Might you spare a moment to find it?",
+   "I'm missing {a item} to complete my chart. Could you track one down?"
+  ],
+  "thanks": [
+   "Splendid accuracy. You'd make a first-rate field assistant.",
+   "Thank you. My margins are finally balanced.",
+   "Precisely what I needed. I've noted your kindness in ink."
+  ],
+  "busy": [
+   "One specimen per day keeps my desk tidy. Bring the next tomorrow.",
+   "I'm still cataloguing your earlier gift. Give me until morning."
+  ],
+  "birthday": [
+   "It's my birthday, so I baked a cake using exact gram weights. Quite proud of it."
+  ],
+  "concert": [
+   "The acoustics at the open-air stage are wonderful tonight. I checked twice.",
+   "Tonight's concert should be marvellous! I even left my clipboard at home."
+  ],
+  "dance": [
+   "Care to dance? I'll try to keep all six tails out of your footwork."
+  ]
+ },
+ "ppyopuli": {
+  "hello": [
+   "Morning, and I'm a calm cream colour today. Let's keep it that way.",
+   "Oh, it's you. Ignore the slight pink tint, I was walking briskly.",
+   "Hello, still steaming from breakfast. Don't poke.",
+   "You're up early. I'm resting by the cafe vent where the warm air comes out."
+  ],
+  "chat": [
+   "I went pale blue at the Shore once, far too splashy. Soggy rice is tragic.",
+   "Everyone sprints up the sled run. I sit at the top and radiate steady heat.",
+   "I tried the bump arena. Bounced once, stuck to the post, called it a draw.",
+   "Daniel's Shop keeps the shelves neat. I respect a tidy container.",
+   "Someone asked why I turned peach at the plaza. The fountain splashed me, rude.",
+   "Paper toss on East Green is beneath me. Though I did watch for twenty minutes.",
+   "If I turn a faint gold, I'm thinking about toast. Happens around three.",
+   "Birds stare at me on the dock. I stare back until they reconsider.",
+   "The notice board blew into my face yesterday. I went lavender for an hour.",
+   "A penguin appreciates good weather. Cold outside, warm inside, sensible."
+  ],
+  "morning": [
+   "Freshly steamed and mildly grumpy. Give me ten minutes and a warm mug.",
+   "Morning mist sits well on the plaza. Nice and humid, not too wet."
+  ],
+  "evening": [
+   "Dusk settles me into a soft ivory. Best time to sit by the cafe window.",
+   "Long day, so I'm cooling down to room temperature. Do not rush me."
+  ],
+  "night": [
+   "Night air is crisp. I tuck under a thick blanket and stay toasty till dawn.",
+   "Still wandering? Go rest, even dense little rice grains need shut-eye."
+  ],
+  "snow": [
+   "Snowflakes melt the second they touch my head. Built-in umbrella.",
+   "Snow looks nice from beside a warm brazier. That's my official review."
+  ],
+  "petals": [
+   "Pink petals everywhere, so nobody can tell when I'm blushing. Handy.",
+   "One petal stuck to my cheek and stayed all morning. We're acquainted now."
+  ],
+  "close": [
+   "I turn pink around you before you even speak. Annoying, honestly, so stay.",
+   "I don't share my warm bench on West Green with just anyone. Sit down.",
+   "You don't treat me like a side dish. That means more than I'll admit.",
+   "If your flippers ever freeze, hold my paws. Five seconds, fine, ten."
+  ],
+  "pet": [
+   "{pet} tried to nap against me because I'm warm. I didn't move for an hour.",
+   "Tell {pet} I turned bright coral when they sneezed on me. Still fond of them."
+  ],
+  "gift": [
+   "A {item} is a solid choice. I'm shifting slightly rosy, don't point.",
+   "Thanks for the {item}. Practical, neat, appreciated."
+  ],
+  "loved": [
+   "Wait, {item}? Look, I've gone full strawberry pink, happy now?",
+   "{item}! Fine, I'm thrilled, just keep that to yourself."
+  ],
+  "ask": [
+   "Could you fetch {a item}? My legs are short and the plaza is wide.",
+   "I need {a item}. Not urgent, just mildly annoying until I have it.",
+   "If you're passing Daniel's Shop, could you grab {a item} for me?"
+  ],
+  "thanks": [
+   "Good work. Consider me warmly grateful.",
+   "Cheers. You saved me a very damp walk.",
+   "Nicely done. I'll stay a pleasant pink for the next five minutes."
+  ],
+  "busy": [
+   "One gift a day. More than that and I overheat.",
+   "I'm set for today, thanks. Try again when I've cooled off."
+  ],
+  "birthday": [
+   "It's my birthday. I'm glowing bright peach and pretending it's the lighting."
+  ],
+  "concert": [
+   "I'll be near the open-air stage tonight. Quietly nodding in rhythm.",
+   "Tonight's concert sounds promising. Might even turn festive magenta."
+  ],
+  "dance": [
+   "Dance? Two small hops and a sway, don't expect acrobatics."
+  ]
+ },
+ "doa": {
+  "hello": [
+   "Hello, hello! Is that toast on your jumper or am I dreaming again?",
+   "You're here! My tail already swept the porch just waiting for you.",
+   "Morning! I sniffed the whole plaza and found zero dropped muffins yet.",
+   "Hi, penguin, race me to the cafe? Last one there smells the scones second."
+  ],
+  "chat": [
+   "I tried fishing at the Shore, then ate the bait biscuits by mistake.",
+   "The cafe window steams up when pies bake. I press my nose right against it.",
+   "I won at the catching game on East Green because I thought the tokens were mints.",
+   "Daniel's Shop smells like honey jars and cardboard. Both top-tier smells.",
+   "I chewed a corner off the sled run sign once. Tasted like pine, three stars.",
+   "When someone drops a crumb near the crystal fountain, my ears perk up from home.",
+   "Skip rope is brilliant, though my floppy ears keep slapping my cheeks.",
+   "I buried a spare biscuit by the expedition arch and forgot where. Treasure hunt.",
+   "The bump arena makes me hungry. Everything makes me hungry, actually.",
+   "Do penguins eat fish pies? Because if you make one, I can supervise."
+  ],
+  "morning": [
+   "Breakfast time is the best time. Second breakfast is a very close runner-up.",
+   "Morning air smells like buttered crumpets from three streets away."
+  ],
+  "evening": [
+   "Dinner bells should ring in the plaza so nobody misses supper.",
+   "The sky looks like peach jam right now. Now I want peach jam."
+  ],
+  "night": [
+   "I'm sleepy, though I'm definitely dreaming about warm cheese scones.",
+   "My nose is tucked under my paws. Wake me if anyone opens a biscuit tin."
+  ],
+  "snow": [
+   "Snow tastes like very cold nothing, yet I keep trying to eat it anyway!",
+   "My paws leave little paw-prints all over West Green. Like biscuit stamps."
+  ],
+  "petals": [
+   "Pink petals look like tiny crisps floating past. Sadly, not crunchy.",
+   "I sneezed on a petal and chased it all the way to the dock."
+  ],
+  "close": [
+   "I'd share my very last jam tart with you. And I really, really like jam tarts.",
+   "Even when you don't have snacks, you're still my favourite person to walk with.",
+   "Whenever I hear your footsteps on the snow, my whole day gets brighter.",
+   "Best friends stick together, like peanut butter on the roof of my mouth."
+  ],
+  "pet": [
+   "{pet} shared a stick with me on East Green. Ten out of ten playmate!",
+   "I let {pet} sniff my secret snack bush. That's serious puppy trust."
+  ],
+  "gift": [
+   "Ooh, {item}, can I sniff it and keep it? Thank you so much!",
+   "A {item} just for me? My tail is thumping like a little drum."
+  ],
+  "loved": [
+   "NO WAY, {item}!! I'm spinning in circles right now, best day ever!",
+   "{item}?! You remembered my absolute favourite, I'll guard it with my life."
+  ],
+  "ask": [
+   "Hey, could you find me {a item}? I got distracted by a pie smell.",
+   "Pretty please bring {a item}? I'd go, but I'm guarding the cafe doorstep.",
+   "My tummy says I urgently need {a item}. Could you help out?"
+  ],
+  "thanks": [
+   "You're a hero! If I had a spare biscuit, it'd be yours.",
+   "Hooray! That was faster than me finishing a bowl of porridge.",
+   "Thank you, thank you. Gentle friendly nibble on your sleeve."
+  ],
+  "busy": [
+   "Whoa, I already got a gift today. My paws can't hold any more goodies.",
+   "Save that for tomorrow. One surprise a day is plenty for this pup."
+  ],
+  "birthday": [
+   "It's my birthday, do you think the cake has extra icing? I hope so."
+  ],
+  "concert": [
+   "Tonight's concert will be brilliant. I heard the cafe is selling warm buns.",
+   "I'll be barking softly in time by the open-air stage. Mostly in tune."
+  ],
+  "dance": [
+   "Want to dance? My signature move is four bouncy hops and a happy spin!"
+  ]
+ },
+ "kimja": {
+  "hello": [
+   "Ah, penguin. You are on time for today's potato inspection.",
+   "Good day. I have already been measured once since breakfast.",
+   "You found me. A leader of my size is hard to miss, admittedly.",
+   "Welcome back to the plaza. I have been supervising the fountain."
+  ],
+  "chat": [
+   "Daniel tried to weigh me at his shop. His scale gave up at the hinge.",
+   "I rolled down the sled run on West Green once. Nobody beat my time.",
+   "A turnip asked to join my cabinet. I told him to submit a sprout.",
+   "My eyes see everything from here. Mostly boots and falling snow.",
+   "The notice board has no potato news today. A glaring oversight.",
+   "I sat near the bump arena and three sleds bounced right off me.",
+   "Do not call me round. Call me structurally generous.",
+   "I keep a neat soil log in my head. Tuesday was slightly crumbly.",
+   "The cafe offered me a coaster. I politely needed two.",
+   "Even the geese on the Shore give me a wide berth. Proper respect."
+  ],
+  "morning": [
+   "Early frost sits well on a sturdy skin. Good morning, citizen.",
+   "Morning. I have counted six footprints by the expedition arch."
+  ],
+  "evening": [
+   "The lanterns are up. A fine hour for quiet governance.",
+   "Evening already. My shadow is now longer than the dock."
+  ],
+  "night": [
+   "Most tubers sleep by nine. I stay up to guard the square.",
+   "A crisp night. Do not trip over me near the fountain."
+  ],
+  "snow": [
+   "Snow settles on my crown like powdered sugar. Do not get ideas.",
+   "Fresh snow on West Green. I shall stand firm like a milestone."
+  ],
+  "petals": [
+   "A pink petal landed on my brow. I am allowing it for today.",
+   "These drifting petals make my patrol look terribly ceremonial."
+  ],
+  "close": [
+   "Between us, I was only average sized before I moved here.",
+   "If you ever need shade on East Green, just sit beside me.",
+   "I saved the sunniest patch by the stage for us. Tell no one.",
+   "You are the only penguin I would trust with my spare root map."
+  ],
+  "pet": [
+   "{pet} tried to roll me towards the pet flap. Bold, I respect it.",
+   "Give {pet} my regards. A creature of fine posture and manners."
+  ],
+  "gift": [
+   "Ah, {item}. I shall place it in the official potato treasury.",
+   "You brought {item}? Sensible tribute, thank you."
+  ],
+  "loved": [
+   "Wait, is that {item}? My dignity nearly wobbled just now!",
+   "{item} is worthy of a harvest medal. You know me alarmingly well."
+  ],
+  "ask": [
+   "A matter of state. Could you bring me {a item} when you have a moment?",
+   "I cannot fit through the shop door today. Fetch {a item} for me?",
+   "My agenda requires {a item}. A small favour for a large potato."
+  ],
+  "thanks": [
+   "Swiftly handled. I am promoting you to deputy of snacks.",
+   "Excellent work. I would bow, but I might start rolling downhill.",
+   "You delivered. My cabinet of one is deeply impressed."
+  ],
+  "busy": [
+   "One tribute per day is the strict rule. Come back tomorrow.",
+   "My pockets are imaginary and already full. Save it for tomorrow."
+  ],
+  "birthday": [
+   "Today marks another year of my reign. Do not ask how many rings."
+  ],
+  "concert": [
+   "I claimed a front spot by the open-air stage. Nobody can block me.",
+   "Tonight's concert will shake the snow off my shoulders. Splendid."
+  ],
+  "dance": [
+   "Shall we dance? My footwork is mostly a dignified wobble."
+  ]
+ },
+ "thepalee": {
+  "hello": [
+   "Good day. You walked over without splashing, which I appreciate.",
+   "Ah, it is you. The kettle has just finished its polite hum.",
+   "Hello. I have been watching a ripple cross the crystal fountain.",
+   "Welcome. Do speak softly; my charcoal sketch is easily startled."
+  ],
+  "chat": [
+   "I inspected the Shore dock at dawn. Three planks creaked out of tune.",
+   "The skip rope on West Green looks exhausting. I cheered from a bench.",
+   "My porcelain teapot has a hairline crack. It gives the brew character.",
+   "Someone pinned a terribly loud flyer to the notice board today.",
+   "I tried the paper toss on East Green. A dignified parabola, zero points.",
+   "Oolong suits a grey afternoon. Green tea is for sharper skies.",
+   "The cafe has decent cushions, though the mugs are slightly too wide.",
+   "Daniel stocked a lavender inkpot. Naturally, I bought it on sight.",
+   "Frogs are meant for mist, not snowdrifts. Yet here I am in a scarf.",
+   "A pebble skipped four times by the dock. I sketched the circles."
+  ],
+  "morning": [
+   "Morning mist turns the plaza into a watercolour. Do not ruin it.",
+   "First steep of the day. My thoughts are finally in order."
+  ],
+  "evening": [
+   "Dusk settles nicely over the water. Even the loudest villagers hush.",
+   "Evening. I am folding my umbrella and warming the second pot."
+  ],
+  "night": [
+   "The moon reflects cleanly in the fountain tonight. Worth the chill.",
+   "Night air is sharp. Drink something warm before you turn in."
+  ],
+  "snow": [
+   "Snowflakes are quiet, I grant them that. Still dreadfully damp.",
+   "This weather insists on a woollen cloak and three cups of jasmine."
+  ],
+  "petals": [
+   "A petal drifted straight into my teacup. I shall leave it there.",
+   "Pink petals on pale snow. Even I admit the composition is tasteful."
+  ],
+  "close": [
+   "You are one of the few people whose silence feels comfortable.",
+   "I keep a spare cup behind the sugar tin now. It is yours.",
+   "Truthfully, I enjoy watching the sled run when no one notices me.",
+   "I drew your portrait by the Shore. I made your posture very regal."
+  ],
+  "pet": [
+   "{pet} sat still beside my easel for five whole minutes. Remarkable.",
+   "Does {pet} care for chamomile? Wise of them to decline."
+  ],
+  "gift": [
+   "How thoughtful. I shall find a proper shelf for {item}.",
+   "For me? {item} is quite charming, thank you."
+  ],
+  "loved": [
+   "Oh, {item}. You have impeccable taste, my friend.",
+   "Truly, {item}? This might be the highlight of my entire week."
+  ],
+  "ask": [
+   "Would you mind fetching {a item}? My scarf is drying by the hearth.",
+   "A small favour: could you bring me {a item} from your travels?",
+   "I find myself in need of {a item}. No hurry at all, of course."
+  ],
+  "thanks": [
+   "Splendid. Do stay for a quiet cup whenever you wish.",
+   "Most kind of you. Everything feels properly arranged again.",
+   "Thank you. You handle errands with admirable grace."
+  ],
+  "busy": [
+   "One gift a day is quite enough splendour. Tomorrow, perhaps.",
+   "My tray is already full today. Keep your treasures until morning."
+  ],
+  "birthday": [
+   "It is my birthday. No confetti, please, just a very good brew."
+  ],
+  "concert": [
+   "I reserved a quiet log near the open-air stage for tonight's concert.",
+   "Music under the stars is civilised enough. I may even tap a foot."
+  ],
+  "dance": [
+   "A slow waltz by the fountain? Very well, lead the way."
+  ]
+ },
+ "bboogyuli": {
+  "hello": [
+   "Oh, good, you are here. The plaza needed a second pair of eyes on me.",
+   "Hello! Tell me honestly, did my gloss improve since yesterday?",
+   "I was just practising my best angle by the crystal fountain.",
+   "There you are. I waited three whole minutes without a single compliment."
+  ],
+  "chat": [
+   "Daniel put a shiny bell on his shop counter. It makes a lovely mirror.",
+   "I refuse to enter the bump arena. Do you know how easily citrus bruises?",
+   "Everyone on the Shore dock stared at the sea when I was right there.",
+   "I checked the notice board for my fan club newsletter. Still pending.",
+   "The cafe warm lighting suits my complexion terribly well, I think.",
+   "On East Green, a breeze nudged my leaf sideways. Pure drama.",
+   "In Jeju, the wind smelled like orchards. Here it smells like cocoa.",
+   "I walked past the expedition arch just to look mysterious for a bit.",
+   "My eyes caught the afternoon glare and startled a fish at the dock.",
+   "Do not laugh, I polished my cheeks with a silk handkerchief today."
+  ],
+  "morning": [
+   "Morning light hits my eyes just right. Careful not to squint.",
+   "Good morning. Fresh dew makes me look practically freshly picked."
+  ],
+  "evening": [
+   "Sunset matches my colour. Honestly, the sky is copying me.",
+   "Evening makes the plaza quiet. Walk with me past the lanterns?"
+  ],
+  "night": [
+   "Even in the dark, my eyes twinkle. Very practical for night strolls.",
+   "It is late, and the snow looks too wide without company."
+  ],
+  "snow": [
+   "Cold snow makes my cheeks bright orange. At least I stand out.",
+   "Catch a snowflake before it messes up my leaf, would you?"
+  ],
+  "petals": [
+   "Pink petals against bright orange? The village has great styling.",
+   "One landed right behind my stem. Please say it looks effortless."
+  ],
+  "close": [
+   "Okay, I brag a lot, mostly because I hate walking back alone.",
+   "You do not even need to compliment me today. Just stay a minute.",
+   "If I ever go back to Jeju for a visit, I am bringing you along.",
+   "You actually listen when I ramble. That is rarer than shiny eyes."
+  ],
+  "pet": [
+   "{pet} tried to sniff my leaf! Honestly, I am flattered.",
+   "Look at {pet} stealing all the attention. Almost as cute as me."
+  ],
+  "gift": [
+   "You brought me {item}? Oh, you really shouldn't have, keep going.",
+   "Thank you for {item}. It suits someone of my sparkle."
+  ],
+  "loved": [
+   "Wait, {item}! Stop, my eyes are going to sparkle right off.",
+   "{item} is my absolute favourite. You clearly have a favourite friend too."
+  ],
+  "ask": [
+   "Could you be a sweetheart and bring me {a item}? My hands are chilly.",
+   "I hate to ask, truly, but could you track down {a item} for me?",
+   "Do me one tiny favour and fetch {a item}? I will owe you a smile."
+  ],
+  "thanks": [
+   "You actually brought it! Now I have to act calm about it.",
+   "Thank you, penguin. You make this snowy village feel warm.",
+   "Best delivery in CARATLAND. I am giving you five shiny stars."
+  ],
+  "busy": [
+   "Two gifts in one day? People will talk. Save it for tomorrow.",
+   "I am already spoiled for today. Come pamper me again tomorrow."
+  ],
+  "birthday": [
+   "It is my birthday! Everyone is legally obliged to notice my sparkle."
+  ],
+  "concert": [
+   "Tonight's concert at the open-air stage will be full of lights. My moment!",
+   "Save me a seat near the stage? I do not want to cheer by myself."
+  ],
+  "dance": [
+   "Dance with me! I promise I will not step on your flippers."
+  ]
+ },
+ "nonver": {
+  "hello": [
+   "Yo, nice waddle today. Very steady.",
+   "Hey, I was counting tiles by the crystal fountain. Lost track at nine.",
+   "Morning, or afternoon. My hood blocks the sun a bit.",
+   "Hey there. You look like you have plans. I mostly have pockets."
+  ],
+  "chat": [
+   "I went fishing at the Shore for an hour. Forgot to put bait on the hook.",
+   "The bump arena on West Green is loud. Good background noise for dozing.",
+   "Daniel asked what I was browsing in his shop. Honestly, just the shelves.",
+   "I sat by the pet flap on East Green and watched three clouds change shape.",
+   "Somebody left a neat pebble on the notice board ledge. Solid work.",
+   "The catching game moves fast. My strategy is standing still and hoping.",
+   "Ordered warm cocoa at the cafe and stared at the steam until it cooled.",
+   "Sometimes the bear ears on my hood flop left when I am thinking hard.",
+   "I tried the sled run once. Took the scenic route and stopped halfway.",
+   "Ever notice how snow crunches in a different key near the dock?"
+  ],
+  "morning": [
+   "Early hours are nice. Nobody expects you to make full sentences yet.",
+   "Morning. My hood is still warm from the radiator."
+  ],
+  "evening": [
+   "Evening colours look like a faded jumper. My favourite time to stroll.",
+   "Sun is clocking out. Fair enough, honestly."
+  ],
+  "night": [
+   "Late night plaza has good acoustics. Even a yawn echoes.",
+   "Stars are sharp tonight. Makes the hood feel extra cosy."
+  ],
+  "snow": [
+   "Snow falls right on my hood and stays there. Free winter hat.",
+   "Everything goes quiet when it snows. Like the village turned the volume down."
+  ],
+  "petals": [
+   "Pink petals in the snow. Looks like somebody dropped a picnic from the sky.",
+   "Caught a petal on my sleeve. Might keep it there until it blows off."
+  ],
+  "close": [
+   "You are easy to hang out with. No pressure to fill the quiet.",
+   "If I ever look zoned out, I am usually just glad you stopped by.",
+   "I showed you my secret bench behind the expedition arch, right? Yours too.",
+   "My cheeks go slightly pink when I laugh too hard. Do not mention it."
+  ],
+  "pet": [
+   "{pet} leaned against my boots and fell asleep. Respect.",
+   "Hey, {pet}. You have got the whole relaxing thing figured out."
+  ],
+  "gift": [
+   "Oh, {item}, nice. I will tuck it into my hood pocket.",
+   "Thanks for {item}. Definitely an upgrade to my Tuesday."
+  ],
+  "loved": [
+   "Whoa, {item}, how did you know? That is actually unreal.",
+   "{item} is top tier. My mood colour just went straight to sunny."
+  ],
+  "ask": [
+   "Hey, no rush, but if you spot {a item}, could you bring it over?",
+   "My legs are on strike today. Mind fetching {a item} for me?",
+   "Random request: I could really use {a item} right now."
+  ],
+  "thanks": [
+   "Appreciate it. You saved me at least forty steps.",
+   "Legend. Next time you want a quiet bench, I will hold one.",
+   "Thanks a lot. Everything is back in balance."
+  ],
+  "busy": [
+   "Already got a gift today, I am good. Catch you tomorrow.",
+   "My hands are full right now. Save it for our next hangout."
+  ],
+  "birthday": [
+   "Birthday today. No big fuss, just cake and a very long nap."
+  ],
+  "concert": [
+   "Heading to the open-air stage later. I like nodding along from the back.",
+   "Village concert tonight. Even I am awake enough to clap for that."
+  ],
+  "dance": [
+   "Sure, let's dance. Warning: my style is ninety percent swaying."
+  ]
+ },
+ "chandalee": {
+  "hello": [
+   "Ha! Perfect timing, I was just warming up my chorus.",
+   "Hey there, penguin. Ready to make some noise today?",
+   "Hah, look who finally wandered out. I have been up for hours.",
+   "Good to see you. I already beat my own skip-rope record on West Green."
+  ],
+  "chat": [
+   "I drummed a whole solo on the Shore dock planks. The crabs loved it.",
+   "Daniel's Shop needs a tambourine shelf. I left him a polite note.",
+   "Tried the paper toss on East Green and gave every throw a drumroll.",
+   "Ha, I tripped over my own tail on the sled run and still called it style.",
+   "The cafe mugs make three different notes when you tap them. Pure gold.",
+   "I pinned my tour dates to the notice board. Just the plaza so far.",
+   "Bumped three neighbours in the bump arena and laughed the whole round.",
+   "If you hear humming by the crystal fountain, that is my echo rehearsal.",
+   "Otters have natural rhythm. It is all in the whiskers and the bounce.",
+   "Caught five points in the catching game using one paw. Hah, nearly."
+  ],
+  "morning": [
+   "Morning! Nothing wakes up the Shore like a quick splash and a scale.",
+   "Early start today. A future star cannot sleep past sunrise."
+  ],
+  "evening": [
+   "Evening breeze carries a tune right across the plaza. Listen to that.",
+   "Ha, the day flew by. Still got enough energy for an encore."
+  ],
+  "night": [
+   "I promised the neighbours no drumming after ten. Mostly keeping it.",
+   "Night sky looks like a giant stage curtain waiting to lift."
+  ],
+  "snow": [
+   "Snow muffles my footsteps, so I just have to sing twice as loud.",
+   "Hah, fresh snow means a brand new slide down to the Shore."
+  ],
+  "petals": [
+   "Pink petals drifting down like confetti for my rehearsal. Love it.",
+   "Every time I spin on East Green, a whole cloud of petals spins too."
+  ],
+  "close": [
+   "Hah, I joke big, but hearing you cheer actually means a lot to me.",
+   "When I play the biggest stage in CARATLAND, you get the front row.",
+   "Some days my notes go flat, and laughing with you fixes it straight away.",
+   "Honestly, this village feels twice as lively since you moved in."
+  ],
+  "pet": [
+   "Hah, {pet} tapped along to my beat on the dock. Natural talent.",
+   "Hey, {pet}, want to be my backup dancer at the open-air stage?"
+  ],
+  "gift": [
+   "Whoa, {item}! That is going straight into my lucky rehearsal bag.",
+   "You thought of me and brought {item}? Ha, what a legend."
+  ],
+  "loved": [
+   "No way, {item}! You just made my whole week sing!",
+   "Hah, {item} is my absolute favourite. Now I owe you a private encore!"
+  ],
+  "ask": [
+   "Hey, quick favour: could you bring me {a item}? I am mid-rehearsal.",
+   "If you run past Daniel's Shop, could you grab {a item} for me?",
+   "My big routine is missing {a item}. Help a fellow performer out?"
+  ],
+  "thanks": [
+   "Yes! Right on cue, like a proper stagehand.",
+   "Ha, knew I could count on you. That saved the whole set.",
+   "Thank you, friend. I am naming my next river tune after you."
+  ],
+  "busy": [
+   "Already got a gift today, save the rest for tomorrow's show.",
+   "Ha, too generous. Keep that for tomorrow so I can celebrate twice."
+  ],
+  "birthday": [
+   "Birthday time! Today every splash in the village counts as applause."
+  ],
+  "concert": [
+   "Tonight's concert on the open-air stage is going to shake the snow!",
+   "I tuned my voice by the fountain all afternoon. Ready for tonight?"
+  ],
+  "dance": [
+   "Come on, dance with me! One, two, slide, and spin."
+  ]
+ },
+ "bongbongee": {
+  "hello": [
+   "Bong! Bong! I polished the plaza fountain steps just for your arrival.",
+   "Hello, penguin. My pink cap tilted forward because I hopped too fast.",
+   "Bong, bong. I saved the shiniest pebble from the Shore to show you.",
+   "There you are. I have been bouncing from East Green to West Green."
+  ],
+  "chat": [
+   "Sunlight bounced off my facets and made a little rainbow on the cafe wall.",
+   "I helped Daniel sort the buttons at his shop by sparkle level.",
+   "My pink cap almost blew off near the expedition arch. Close call.",
+   "Whenever someone misses the paper toss, I hop over and hand them another.",
+   "The crystal fountain and I are practically cousins, don't you think?",
+   "I tucked a shiny wrapper behind the notice board for safe keeping.",
+   "Bong, bong. Skipping rope is tricky when you bounce higher than the rope.",
+   "I shared my pocket caramels with two seagulls down at the Shore dock.",
+   "Even my footprints glint a little when the snow gets packed flat.",
+   "If you ever drop a coin in the plaza, my gleam will help you spot it."
+  ],
+  "morning": [
+   "Bong! Bong! Morning frost makes every roof look dipped in diamond dust.",
+   "Good morning. I adjusted my pink cap twice so I look extra bright."
+  ],
+  "evening": [
+   "Lantern light bounces off my cheeks like tiny sparks. Lovely hour.",
+   "Bong, bong. Dusk turned the snow lavender by the open-air stage."
+  ],
+  "night": [
+   "I glow softly near the fountain at night so nobody stubs a toe.",
+   "Even sleepy diamonds tuck their pink caps neatly by the bed."
+  ],
+  "snow": [
+   "Snowflakes look like tiny cousins of mine tumbling from the sky.",
+   "Bong, bong. Fresh snow means twice the sparkle across West Green."
+  ],
+  "petals": [
+   "Pink petals match my cap! The whole village dressed up with me.",
+   "I caught three drifting petals on my brim and carried them to the cafe."
+  ],
+  "close": [
+   "Sometimes I worry I bounce too much, then you laugh and I feel glad.",
+   "You can borrow my spare sparkle cloth whenever your feathers get snowy.",
+   "Bong, bong. Sharing things is fun, mostly when I get to share with you.",
+   "If you ever have a dull grey day, come find my pink cap in the square."
+  ],
+  "pet": [
+   "Bong! Bong! {pet} chased the little light spot bouncing off my cap.",
+   "{pet} has the brightest eyes on East Green. Second only to diamonds."
+  ],
+  "gift": [
+   "Ooh, {item}! Thank you, I will give it a little shine right away.",
+   "Bong, bong. You brought me {item}? That is terribly sweet of you."
+  ],
+  "loved": [
+   "Bong! Bong! {item} is my absolute favourite thing in CARATLAND!",
+   "Oh my, {item}! I am sparkling so hard my pink cap is practically glowing."
+  ],
+  "ask": [
+   "Could you help a bouncy friend and bring me {a item} when you can?",
+   "Bong, bong. I lost track of {a item} near the plaza. Could you fetch one?",
+   "If you spot {a item} on your stroll, would you mind bringing it to me?"
+  ],
+  "thanks": [
+   "Bong! Bong! You found it so fast, thank you heaps.",
+   "You are a proper gem, penguin. Really, thank you.",
+   "Hooray, just what I needed. Let me polish your boots sometime."
+  ],
+  "busy": [
+   "My cap is already brimming with today's gift. Save it for tomorrow.",
+   "Bong, bong. One gift a day keeps things fair. See you tomorrow."
+  ],
+  "birthday": [
+   "Bong! Bong! It is my birthday, and everyone gets an extra sparkle today."
+  ],
+  "concert": [
+   "Tonight's concert at the open-air stage will make the whole plaza glint.",
+   "I polished my pink cap pin for the concert. Ready to cheer?"
+  ],
+  "dance": [
+   "Bong! Bong! Bounce with me on the square, left hop then right hop."
+  ]
+ },
+ "cinnamoroll": {
+  "hello": [
+   "Oh, hello. The cafe kettle just started to whisper.",
+   "Good to see you. I fluffed the cushions by the window.",
+   "Hello, little penguin. Come in from the chill whenever you like.",
+   "Mmm, morning already? I wiped down the counter just for you."
+  ],
+  "chat": [
+   "I baked a tray of swirled buns. The whole plaza smells cosy now.",
+   "Sometimes I curl up behind the pastry rack for a five-minute doze.",
+   "That big cloud over West Green looks like a saucer of frothy milk.",
+   "My ears drifted into the flour tin again. Now they are extra white.",
+   "Daniel dropped by for a warm mug and left a neat stack of coasters.",
+   "I walked past the crystal fountain slowly so my apron would not flap.",
+   "The bell above the cafe door rings softly when the breeze visits.",
+   "I watched the boats bob at the Shore dock and nearly nodded off.",
+   "Warm milk with a pinch of spice fixes almost any chilly afternoon.",
+   "Someone drew a tiny cloud on the notice board. It made me smile."
+  ],
+  "morning": [
+   "Soft morning light on the cafe tables. Best time to warm the milk.",
+   "Good morning. My ears are still tucked up from my pillow."
+  ],
+  "evening": [
+   "The oven is cooling down now. Time to put on my woolly slippers.",
+   "Evening clouds turn peach over East Green. Like sweet icing."
+  ],
+  "night": [
+   "The cafe lantern stays low at night. Sleep well, penguin.",
+   "So quiet outside. I am going to curl into my cloud cushion soon."
+  ],
+  "snow": [
+   "Snow falls so gently against the cafe glass. Almost like drifting fluff.",
+   "Cold outside today. Let me heat a fresh cup of milk for you."
+  ],
+  "petals": [
+   "A pink petal rested right on my ear. It felt light as sugar.",
+   "Petals drifting past the cafe window make the tea taste sweeter."
+  ],
+  "close": [
+   "I always set aside the softest bun from the first tray for you.",
+   "Even when the cafe gets busy, seeing you makes my shoulders drop.",
+   "Sometimes we can just watch the clouds from the porch and say nothing.",
+   "My ears perk right up whenever I hear your footsteps on the mat."
+  ],
+  "pet": [
+   "Hello, {pet}. I left a little saucer of warm milk by the stove.",
+   "{pet} curled up near my apron hem. Such a gentle nap buddy."
+  ],
+  "gift": [
+   "Oh, {item}. How sweet of you to carry this over.",
+   "Thank you softly for {item}. I will keep it on the cafe shelf."
+  ],
+  "loved": [
+   "Oh my, {item}. That warms my heart more than a fresh kettle.",
+   "{item} is my very favourite. Thank you so much, dear friend."
+  ],
+  "ask": [
+   "Sorry to ask, but could you bring {a item} to the cafe when you can?",
+   "My pantry is just missing {a item}. No hurry at all, truly.",
+   "If you happen to spot {a item}, would you bring it by the counter?"
+  ],
+  "thanks": [
+   "Thank you kindly. That saves me a chilly walk across the square.",
+   "Oh, wonderful. I will pour you an extra frothy cup next time.",
+   "So thoughtful of you. Now the cafe feels completely ready."
+  ],
+  "busy": [
+   "One lovely gift is plenty for today. Come rest by the cafe tomorrow.",
+   "My apron pockets are full today, thank you. Save it for tomorrow."
+  ],
+  "birthday": [
+   "It is my birthday. I baked a fluffy cloud cake to share with everyone."
+  ],
+  "concert": [
+   "I am bringing a flask of warm milk to the open-air stage tonight.",
+   "Tonight's concert sounds lovely. I hope I stay awake for the finale."
+  ],
+  "dance": [
+   "A gentle sway by the cafe door? Only if we go very slowly."
+  ]
+ }
+}

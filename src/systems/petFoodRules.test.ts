@@ -65,7 +65,7 @@ test('a pet within rounding of full reads as full rather than +0', () => {
   });
   assert.equal(
     petFoodEffectLabel({ hunger: 99.7, happiness: 99.6 }, cookie),
-    'no effect — already full',
+    'no effect, already full',
   );
 });
 
@@ -75,7 +75,7 @@ test('menu hints list only the needs that move', () => {
   assert.equal(petFoodEffectLabel({ hunger: 100, happiness: 40 }, cookie), '+15 happy');
   assert.equal(
     petFoodEffectLabel({ hunger: 100, happiness: 100 }, cookie),
-    'no effect — already full',
+    'no effect, already full',
   );
 });
 

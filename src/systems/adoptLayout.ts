@@ -1,137 +1,147 @@
-/**
- * Where everything on the Adopt screen goes, as plain numbers (no Phaser).
- *
- * Landscape keeps the original 800×600 layout exactly. Portrait phones get a
- * 640-wide canvas shown in ~370 CSS px, so the same layout would render at
- * ~0.6 size in a thin middle band; there every size is scaled by `k` (up to
- * the UI scale, but only as far as still fits) and long rows wrap.
- */
-
 export type AdoptGroup = 'classic' | 'mascot' | 'puffle';
 
-export interface RowPlan {
-  heading: number;
-  /** Centre y of each wrapped row of cards. */
-  rows: number[];
-  perRow: number;
-  spacing: number;
-  cardW: number;
-  cardH: number;
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface CardSize {
+  w: number;
+  h: number;
 }
 
 export interface AdoptPlan {
   k: number;
-  /** Null when the host already shows the game's name (the app's top bar). */
-  title: number | null;
-  choose: number;
-  groups: Record<AdoptGroup, RowPlan>;
-  nameLabel: number;
-  nameInput: number;
-  error: number;
-  start: number;
+  title: Point | null;
+  choose: Point;
+  headings: Partial<Record<AdoptGroup, Point>>;
+  cells: Record<AdoptGroup, Point[]>;
+  cards: Record<AdoptGroup, CardSize>;
+  preview: { x: number; y: number; tall: number } | null;
+  form: { x: number; label: number; input: number; error: number; start: number; wide: number };
+}
+
+export interface SideInsets {
+  left: number;
+  right: number;
 }
 
 export const ADOPT_GROUP_SIZES: Record<AdoptGroup, number> = { classic: 7, mascot: 3, puffle: 10 };
 
-const BASE = {
-  classic: { spacing: 88, cardH: 84 },
-  // Portrait: three friends share a row on a 640-wide canvas.
-  mascot: { spacing: 140, portraitSpacing: 120, cardH: 100 },
-  puffle: { spacing: 72, cardH: 88 },
+const ORDER: AdoptGroup[] = ['classic', 'mascot', 'puffle'];
+const TOTAL = ORDER.reduce((sum, group) => sum + ADOPT_GROUP_SIZES[group], 0);
+const LANDSCAPE = { perRow: 7, cardW: 116, cardH: 112, gap: 10, head: 58, panel: 250 };
+const PORTRAIT = {
+  classic: { spacing: 88, cardH: 84, cap: 4 },
+  mascot: { spacing: 120, cardH: 100, cap: 3 },
+  puffle: { spacing: 72, cardH: 88, cap: 5 },
 } as const;
+const MIN_K = 0.6;
 
-function row(width: number, n: number, spacing: number, cardH: number, k: number, heading: number, first: number, perRowCap: number): RowPlan {
-  const perRow = Math.max(1, Math.min(n, perRowCap));
-  const s = Math.min(spacing, (width - 16) / perRow);
-  const pitch = cardH + 10 * k;
-  const count = Math.ceil(n / perRow);
+function shrinkToFit(from: number, fits: (k: number) => boolean): number {
+  let k = from;
+  while (k > MIN_K && !fits(k)) k = Math.max(MIN_K, k - 0.05);
+  return k;
+}
+
+function landscape(width: number, height: number, uiScale: number, insets: SideInsets): AdoptPlan {
+  const rows = Math.ceil(TOTAL / LANDSCAPE.perRow);
+  const gridTall = (k: number) => (LANDSCAPE.head + rows * (LANDSCAPE.cardH + LANDSCAPE.gap)) * k;
+  const k = shrinkToFit(Math.max(1, uiScale), (size) => gridTall(size) <= height - 24 && LANDSCAPE.panel * size <= width * 0.42);
+  const margin = 16 * k;
+  const panelW = LANDSCAPE.panel * k;
+  const left = Math.max(insets.left, margin);
+  const right = Math.max(insets.right, margin);
+  const gridW = width - left - right - panelW - margin;
+  const pitch = Math.min((LANDSCAPE.cardW + LANDSCAPE.gap) * k, gridW / LANDSCAPE.perRow);
+  const slack = Math.max(0, (gridW - pitch * LANDSCAPE.perRow) / 3);
+  const gridX = left + slack;
+  const top = Math.max(8 * k, (height - gridTall(k)) / 2);
+  const cardH = LANDSCAPE.cardH * k;
+  const middle = gridX + (pitch * LANDSCAPE.perRow) / 2;
+
+  let index = 0;
+  const cells = {} as AdoptPlan['cells'];
+  for (const group of ORDER) {
+    cells[group] = Array.from({ length: ADOPT_GROUP_SIZES[group] }, () => {
+      const row = Math.floor(index / LANDSCAPE.perRow);
+      const inRow = Math.min(LANDSCAPE.perRow, TOTAL - row * LANDSCAPE.perRow);
+      const x = middle + ((index % LANDSCAPE.perRow) - (inRow - 1) / 2) * pitch;
+      index += 1;
+      return { x, y: top + LANDSCAPE.head * k + row * (cardH + LANDSCAPE.gap * k) + cardH / 2 };
+    });
+  }
+  const card = { w: pitch - LANDSCAPE.gap * k, h: cardH };
+  const panelX = width - right - slack - panelW / 2;
+  const bottom = top + gridTall(k);
+  const start = bottom - 34 * k;
   return {
-    heading,
-    rows: Array.from({ length: count }, (_, i) => first + i * pitch),
-    perRow,
-    spacing: s,
-    cardW: Math.min(180 * k, s - 8 * k),
-    cardH,
+    k,
+    title: null,
+    choose: { x: middle, y: top + (LANDSCAPE.head / 2) * k - 2 * k },
+    headings: {},
+    cells,
+    cards: { classic: card, mascot: card, puffle: card },
+    preview: { x: panelX, y: top + 172 * k, tall: 128 * k },
+    form: { x: panelX, label: start - 126 * k, input: start - 92 * k, error: start - 50 * k, start, wide: panelW },
   };
 }
 
-function landscape(width: number, height: number): AdoptPlan {
-  const oy = Math.max(0, Math.round((height - 600) / 2));
-  const n = ADOPT_GROUP_SIZES;
-  return {
-    k: 1,
-    title: oy + 36,
-    choose: oy + 68,
-    groups: {
-      classic: row(width, n.classic, BASE.classic.spacing, BASE.classic.cardH, 1, oy + 113, oy + 168, n.classic),
-      mascot: row(width, n.mascot, BASE.mascot.spacing, BASE.mascot.cardH, 1, oy + 232, oy + 288, n.mascot),
-      puffle: row(width, n.puffle, BASE.puffle.spacing, BASE.puffle.cardH, 1, oy + 352, oy + 408, n.puffle),
-    },
-    nameLabel: oy + 468,
-    nameInput: oy + 500,
-    error: oy + 534,
-    start: oy + 568,
-  };
-}
-
-function portraitAt(width: number, k: number, hostTitled: boolean): { plan: AdoptPlan; height: number } {
-  const n = ADOPT_GROUP_SIZES;
-  const fit = (spacing: number) => Math.max(1, Math.floor((width - 16) / (spacing * k)));
-  // Every line dropped here buys a bigger k: the whole screen has to fit
-  // without scrolling, so on a short phone the pets and their names grow.
+function portraitAt(width: number, height: number, k: number, hostTitled: boolean): { plan: AdoptPlan; tall: number } {
+  const middle = width / 2;
   let y = hostTitled ? 0 : 36 * k;
-  const title = hostTitled ? null : y;
-  const choose = (y += (hostTitled ? 26 : 32) * k);
-
-  const group = (count: number, spacing: number, cardH: number, cap: number) => {
-    const heading = (y += 30 * k);
-    const plan = row(width, count, spacing * k, cardH * k, k, heading, heading + 14 * k + (cardH * k) / 2, cap);
-    y = plan.rows[plan.rows.length - 1]! + (cardH * k) / 2;
-    return plan;
-  };
-  // Even wraps read better than 6+1 or 9+1.
-  const classic = group(n.classic, BASE.classic.spacing, BASE.classic.cardH, Math.min(4, fit(BASE.classic.spacing)));
-  const mascot = group(n.mascot, BASE.mascot.portraitSpacing, BASE.mascot.cardH, fit(BASE.mascot.portraitSpacing));
-  const puffle = group(n.puffle, BASE.puffle.spacing, BASE.puffle.cardH, Math.min(5, fit(BASE.puffle.spacing)));
-
-  const nameLabel = (y += 30 * k);
-  // Room for a 40pt field, a line of error text and a 44pt button.
-  const nameInput = (y += 42 * k);
+  const title = hostTitled ? null : { x: middle, y };
+  const choose = { x: middle, y: (y += (hostTitled ? 26 : 32) * k) };
+  const headings: AdoptPlan['headings'] = {};
+  const cells = {} as AdoptPlan['cells'];
+  const cards = {} as AdoptPlan['cards'];
+  for (const group of ORDER) {
+    const look = PORTRAIT[group];
+    const count = ADOPT_GROUP_SIZES[group];
+    const perRow = Math.max(1, Math.min(count, look.cap, Math.floor((width - 16) / (look.spacing * k))));
+    const pitch = Math.min(look.spacing * k, (width - 16) / perRow);
+    const cardH = look.cardH * k;
+    headings[group] = { x: middle, y: (y += 30 * k) };
+    const first = y + 14 * k + cardH / 2;
+    cells[group] = Array.from({ length: count }, (_, i) => {
+      const row = Math.floor(i / perRow);
+      const inRow = Math.min(perRow, count - row * perRow);
+      return { x: middle + ((i % perRow) - (inRow - 1) / 2) * pitch, y: first + row * (cardH + 10 * k) };
+    });
+    cards[group] = { w: pitch - 8 * k, h: cardH };
+    y = cells[group].at(-1)!.y + cardH / 2;
+  }
+  const label = (y += 30 * k);
+  const input = (y += 42 * k);
   const error = (y += 36 * k);
   const start = (y += 40 * k);
   y += 30 * k;
-  return { plan: { k, title, choose, groups: { classic, mascot, puffle }, nameLabel, nameInput, error, start }, height: y };
-}
-
-function shift(plan: AdoptPlan, dy: number): AdoptPlan {
-  const g = (r: RowPlan): RowPlan => ({ ...r, heading: r.heading + dy, rows: r.rows.map((v) => v + dy) });
+  const lift = Math.max(0, Math.round((height - y) / 2));
+  const drop = (point: Point): Point => ({ x: point.x, y: point.y + lift });
   return {
-    ...plan,
-    title: plan.title === null ? null : plan.title + dy,
-    choose: plan.choose + dy,
-    groups: { classic: g(plan.groups.classic), mascot: g(plan.groups.mascot), puffle: g(plan.groups.puffle) },
-    nameLabel: plan.nameLabel + dy,
-    nameInput: plan.nameInput + dy,
-    error: plan.error + dy,
-    start: plan.start + dy,
+    tall: y,
+    plan: {
+      k,
+      title: title && drop(title),
+      choose: drop(choose),
+      headings: Object.fromEntries(ORDER.map((group) => [group, drop(headings[group]!)])),
+      cells: { classic: cells.classic.map(drop), mascot: cells.mascot.map(drop), puffle: cells.puffle.map(drop) },
+      cards,
+      preview: null,
+      form: { x: middle, label: label + lift, input: input + lift, error: error + lift, start: start + lift, wide: width - 32 * k },
+    },
   };
 }
 
-/**
- * @param portrait whether the canvas is a portrait design (isPortraitDesign)
- * @param uiScale how much bigger UI should be to read at CSS size (uiScaleFor)
- * @param hostTitled the host shows "Pet Village" itself (the app), so the portrait layout skips its own title
- */
-export function adoptLayout(width: number, height: number, portrait: boolean, uiScale: number, hostTitled = false): AdoptPlan {
-  if (!portrait) return landscape(width, height);
-  let k = Math.max(1, uiScale);
-  let result = portraitAt(width, k, hostTitled);
-  while (k > 1 && result.height > height - 16) {
-    k = Math.max(1, k - 0.05);
-    result = portraitAt(width, k, hostTitled);
-  }
-  // Barely-portrait canvases (a squarish window) can't fit the wrapped layout
-  // even at 1×; the original single-row layout always fits 600px.
-  if (result.height > height) return landscape(width, height);
-  return shift(result.plan, Math.max(0, Math.round((height - result.height) / 2)));
+export function adoptLayout(
+  width: number,
+  height: number,
+  portrait: boolean,
+  uiScale: number,
+  hostTitled = false,
+  insets: SideInsets = { left: 0, right: 0 },
+): AdoptPlan {
+  if (!portrait) return landscape(width, height, uiScale, insets);
+  const k = shrinkToFit(Math.max(1, uiScale), (size) => portraitAt(width, height, size, hostTitled).tall <= height - 16);
+  return k < 1 ? landscape(width, height, uiScale, insets) : portraitAt(width, height, k, hostTitled).plan;
 }

@@ -16,7 +16,7 @@ export interface QuestMenuCallbacks {
 }
 
 /** Q / Quest button — active quests first, then completed. */
-export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
+export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks, back?: () => void) {
   cbs.keepMenuOpen();
   const progress = State.data.quests;
   const active = listActiveQuestDefs(progress);
@@ -35,14 +35,14 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
     options.push({
       label: `● ${quest.title}`,
       icon: itemIcon(quest),
-      onSelect: () => openQuestDetail(scene, cbs, quest, 'active'),
+      onSelect: () => openQuestDetail(scene, cbs, quest, 'active', back),
     });
   }
   for (const quest of completed) {
     options.push({
       label: `✓ ${quest.title}`,
       icon: itemIcon(quest),
-      onSelect: () => openQuestDetail(scene, cbs, quest, 'completed'),
+      onSelect: () => openQuestDetail(scene, cbs, quest, 'completed', back),
     });
   }
 
@@ -52,12 +52,13 @@ export function openQuestMenu(scene: Phaser.Scene, cbs: QuestMenuCallbacks) {
     active.length === 0 && completed.length === 0
       ? touch
         ? 'Look for ! above villagers'
-        : 'Q opens the quest log · look for ! above villagers'
-      : `Active ${active.length} · Completed ${completed.length}${touch ? '' : ' · Q toggles this log'}`;
+        : 'Look for ! above villagers'
+      : `Active ${active.length} · Completed ${completed.length}`;
 
   const menu = new Menu(scene, 'Quests', options, {
     subtitle,
     face: 'penguin-down',
+    ...(back ? { back: { label: '← Back to Journal', onSelect: back } } : {}),
   });
   menu.onClose = cbs.closeMenu;
 }
@@ -72,12 +73,13 @@ function openQuestDetail(
   cbs: QuestMenuCallbacks,
   quest: QuestDef,
   status: 'active' | 'completed',
+  back?: () => void,
 ) {
   cbs.keepMenuOpen();
   const progressLine =
     status === 'active'
       ? `Progress: ${objectiveProgressLabel(quest, State.data.inventory, State.data.questCounters)}`
-      : 'Completed — rewards already claimed';
+      : 'Completed, rewards already claimed';
   const subtitle = [
     quest.objective,
     progressLine,
@@ -101,7 +103,7 @@ function openQuestDetail(
       subtitle,
       back: {
         label: '← Back to Quests',
-        onSelect: () => openQuestMenu(scene, cbs),
+        onSelect: () => openQuestMenu(scene, cbs, back),
       },
     },
   );

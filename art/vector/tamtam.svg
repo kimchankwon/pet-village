@@ -1,0 +1,407 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+    <path id="ear-left-shape"
+      d="M 149 74
+         C 133 52, 101 54, 90 76
+         C 80 96, 89 124, 112 132
+         L 149 112 Z"/>
+
+    <clipPath id="ear-left-clip">
+      <use href="#ear-left-shape"/>
+    </clipPath>
+
+    <g id="ear-left">
+      <use href="#ear-left-shape" fill="#fde975"/>
+      <g clip-path="url(#ear-left-clip)">
+        <path fill="#8e744e"
+          d="M 108 48 C 125 48, 144 55, 156 68 L 142 78 C 131 67, 118 61, 105 61 Z"/>
+        <ellipse cx="118" cy="102" rx="14.5" ry="12.5" transform="rotate(-30 118 102)" fill="#8e744e"/>
+      </g>
+      <use href="#ear-left-shape" fill="none" stroke="#1a1418" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+
+    <path id="head-shape"
+      d="M 256 55
+         C 328 55, 392 88, 404 152
+         C 414 202, 403 247, 364 273
+         C 334 291, 297 295, 256 295
+         C 215 295, 178 291, 148 273
+         C 109 247, 98 202, 108 152
+         C 120 88, 184 55, 256 55 Z"/>
+
+    <clipPath id="head-clip">
+      <use href="#head-shape"/>
+    </clipPath>
+
+    <g id="cheek-stripes-left" fill="#8e744e">
+      <path d="M 92 203
+               L 142 194
+               C 155 192, 159 209, 146 213
+               L 94 227 Z"/>
+      <path d="M 98 243
+               L 150 223
+               C 164 218, 172 236, 159 244
+               L 114 270 Z"/>
+    </g>
+
+    <g id="head-shell">
+      <use href="#ear-left"/>
+      <use href="#ear-left" transform="translate(512 0) scale(-1 1)"/>
+
+      <use href="#head-shape" fill="#fde975"/>
+
+      <g clip-path="url(#head-clip)">
+        <path fill="#8e744e"
+          d="M 244 44
+             L 268 44
+             L 268 70
+             L 279 70
+             C 291 70, 291 91, 279 91
+             L 268 91
+             L 268 104
+             C 268 117, 244 117, 244 104
+             L 244 91
+             L 233 91
+             C 221 91, 221 70, 233 70
+             L 244 70 Z"/>
+        <use href="#cheek-stripes-left"/>
+        <use href="#cheek-stripes-left" transform="translate(512 0) scale(-1 1)"/>
+      </g>
+
+      <use href="#head-shape" fill="none" stroke="#1a1418" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+
+    <path id="nose" fill="#1a1418"
+      d="M 244 196
+         C 244 192.5, 268 192.5, 268 196
+         C 268 201, 260 209, 256 209
+         C 252 209, 244 201, 244 196 Z"/>
+
+    <g id="eyes-idle" fill="none" stroke="#1a1418" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 171 180 Q 199 176 224 189"/>
+      <path d="M 341 180 Q 313 176 288 189"/>
+    </g>
+
+    <g id="eyes-happy" fill="none" stroke="#1a1418" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 168 185 Q 197 164 224 187"/>
+      <path d="M 344 185 Q 315 164 288 187"/>
+    </g>
+
+    <g id="eyes-sad" fill="none" stroke="#1a1418" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="8.5" d="M 177 158 Q 198 151 215 142"/>
+      <path stroke-width="8.5" d="M 335 158 Q 314 151 297 142"/>
+      <path stroke-width="9" d="M 170 192 Q 196 182 222 183"/>
+      <path stroke-width="9" d="M 342 192 Q 316 182 290 183"/>
+    </g>
+
+    <g id="mouth-smile" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 256 207 L 256 219"/>
+      <path d="M 230 218 Q 243 229 256 219 Q 269 229 282 218"/>
+    </g>
+
+    <g id="mouth-open" stroke="#1a1418" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#df9fa9" stroke-width="8"
+        d="M 244 221 C 244 247, 268 247, 268 221 Z"/>
+      <path fill="none" stroke-width="8.5" d="M 256 207 L 256 218"/>
+      <path fill="none" stroke-width="8.5" d="M 232 217 Q 244 228 256 218 Q 268 228 280 217"/>
+    </g>
+
+    <g id="mouth-sad" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 256 207 L 256 216"/>
+      <path d="M 237 230 Q 256 215 275 230"/>
+    </g>
+
+    <g id="head-idle">
+      <use href="#head-shell"/>
+      <use href="#eyes-idle"/>
+      <use href="#nose"/>
+      <use href="#mouth-smile"/>
+    </g>
+
+    <g id="head-happy">
+      <use href="#head-shell"/>
+      <use href="#eyes-happy"/>
+      <use href="#nose"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="head-jump">
+      <use href="#head-shell"/>
+      <use href="#eyes-idle"/>
+      <use href="#nose"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="head-sad">
+      <use href="#head-shell"/>
+      <use href="#eyes-sad"/>
+      <use href="#nose"/>
+      <use href="#mouth-sad"/>
+    </g>
+
+
+    <path id="belly-standing" fill="#ffffff"
+      d="M 188 286
+         L 324 286
+         C 334 328, 333 382, 314 409
+         C 299 428, 279 432, 256 432
+         C 233 432, 213 428, 198 409
+         C 179 382, 178 328, 188 286 Z"/>
+
+    <path id="torso-legs-standing"
+      d="M 176 280
+         L 336 280
+         C 343 322, 345 366, 344 408
+         C 344 436, 349 462, 355 475
+         C 359 484, 350 489, 334 489
+         L 292 489
+         C 278 489, 272 482, 268 468
+         C 264 454, 261 446, 256 446
+         C 251 446, 248 454, 244 468
+         C 240 482, 234 489, 220 489
+         L 178 489
+         C 162 489, 153 484, 157 475
+         C 163 462, 168 436, 168 408
+         C 167 366, 169 322, 176 280 Z"/>
+
+    <clipPath id="torso-legs-standing-clip">
+      <use href="#torso-legs-standing"/>
+    </clipPath>
+
+    <g id="leg-stripes-standing" fill="#8e744e">
+      <path d="M 146 424 C 158 424, 174 423, 184 425 C 194 427, 194 441, 184 443 C 174 445, 158 444, 146 444 Z"/>
+      <path d="M 140 455 C 152 455, 170 454, 180 456 C 190 458, 190 472, 180 474 C 170 476, 152 475, 140 475 Z"/>
+      <path d="M 366 424 C 354 424, 338 423, 328 425 C 318 427, 318 441, 328 443 C 338 445, 354 444, 366 444 Z"/>
+      <path d="M 372 455 C 360 455, 342 454, 332 456 C 322 458, 322 472, 332 474 C 342 476, 360 475, 372 475 Z"/>
+    </g>
+
+    <g id="body-idle">
+      <use href="#torso-legs-standing"/>
+      <path d="M 192 276
+               C 156 294, 131 336, 128 378
+               C 127 396, 138 408, 152 408
+               C 164 408, 172 397, 176 378
+               L 196 312 Z"/>
+      <path d="M 320 276
+               C 356 294, 381 336, 384 378
+               C 385 396, 374 408, 360 408
+               C 348 408, 340 397, 336 378
+               L 316 312 Z"/>
+    </g>
+
+    <path id="torso-legs-walk1"
+      d="M 176 280
+         L 336 280
+         C 341 316, 342 352, 341 384
+         C 340 400, 366 420, 384 444
+         C 394 457, 386 472, 369 475
+         L 336 478
+         C 320 479, 308 471, 297 458
+         C 285 444, 275 437, 266 437
+         C 258 437, 252 448, 245 467
+         C 240 482, 233 489, 217 489
+         L 168 489
+         C 150 489, 142 483, 146 473
+         C 153 456, 165 434, 168 408
+         C 167 366, 169 322, 176 280 Z"/>
+
+    <clipPath id="torso-legs-walk1-clip">
+      <use href="#torso-legs-walk1"/>
+    </clipPath>
+
+    <g id="body-walk1">
+      <use href="#torso-legs-walk1"/>
+      <path d="M 192 276
+               C 154 294, 123 332, 111 368
+               C 104 387, 115 402, 131 404
+               C 146 406, 161 394, 172 370
+               L 196 310 Z"/>
+      <path d="M 320 278
+               C 356 284, 392 300, 414 320
+               C 428 333, 425 354, 409 363
+               C 392 372, 368 370, 350 364
+               C 340 361, 336 372, 336 388
+               L 314 314 Z"/>
+    </g>
+
+    <g id="body-walk2" transform="translate(512 0) scale(-1 1)">
+      <use href="#body-walk1"/>
+    </g>
+
+    <path id="torso-legs-jump"
+      d="M 180 266
+         L 332 266
+         C 337 302, 340 338, 341 372
+         C 342 384, 355 390, 366 402
+         C 380 417, 383 438, 374 457
+         C 365 475, 344 487, 320 489
+         C 305 490, 291 483, 287 470
+         C 283 458, 290 445, 302 437
+         C 287 433, 271 429, 256 427
+         C 241 429, 225 433, 210 437
+         C 222 445, 229 458, 225 470
+         C 221 483, 207 490, 192 489
+         C 168 487, 147 475, 138 457
+         C 129 438, 132 417, 146 402
+         C 157 390, 170 384, 171 372
+         C 172 338, 175 302, 180 266 Z"/>
+
+    <clipPath id="torso-legs-jump-clip">
+      <use href="#torso-legs-jump"/>
+    </clipPath>
+
+    <g id="body-jump">
+      <use href="#torso-legs-jump"/>
+      <path d="M 192 272
+               C 164 262, 130 242, 107 218
+               C 91 201, 72 213, 75 236
+               C 78 261, 102 294, 138 318
+               C 157 330, 168 342, 174 362
+               L 194 316 Z"/>
+      <path d="M 320 272
+               C 348 262, 382 242, 405 218
+               C 421 201, 440 213, 437 236
+               C 434 261, 410 294, 374 318
+               C 355 330, 344 342, 338 362
+               L 318 316 Z"/>
+    </g>
+
+    <g id="body-happy">
+      <use href="#torso-legs-standing"/>
+      <path d="M 192 276
+               C 152 292, 128 322, 130 356
+               C 132 383, 152 399, 176 399
+               C 202 399, 220 385, 219 366
+               C 218 349, 203 337, 185 336
+               L 196 296 Z"/>
+      <path d="M 320 280
+               C 352 274, 386 256, 408 234
+               C 424 218, 443 230, 440 253
+               C 437 278, 412 312, 376 336
+               C 357 348, 346 360, 341 378
+               L 318 314 Z"/>
+    </g>
+
+    <path id="torso-legs-sad"
+      d="M 180 290
+         L 332 290
+         C 338 330, 340 370, 339 410
+         C 339 436, 342 462, 346 475
+         C 349 484, 342 489, 326 489
+         L 288 489
+         C 275 489, 270 482, 267 468
+         C 264 454, 261 446, 256 446
+         C 251 446, 248 454, 245 468
+         C 242 482, 237 489, 224 489
+         L 186 489
+         C 170 489, 163 484, 166 475
+         C 170 462, 173 436, 173 410
+         C 172 370, 174 330, 180 290 Z"/>
+
+    <clipPath id="torso-legs-sad-clip">
+      <use href="#torso-legs-sad"/>
+    </clipPath>
+
+    <g id="body-sad">
+      <use href="#torso-legs-sad"/>
+      <path d="M 194 290
+               C 160 310, 141 350, 139 392
+               C 138 410, 148 421, 161 421
+               C 171 421, 177 411, 180 396
+               L 194 328 Z"/>
+      <path d="M 318 290
+               C 352 310, 371 350, 373 392
+               C 374 410, 364 421, 351 421
+               C 341 421, 335 411, 332 396
+               L 318 328 Z"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <use href="#body-idle" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-idle" fill="#fde975" stroke="none"/>
+    <g clip-path="url(#torso-legs-standing-clip)">
+      <use href="#belly-standing"/>
+      <use href="#leg-stripes-standing"/>
+    </g>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 167 401 C 171 378, 176 356, 182 340"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 345 401 C 341 378, 336 356, 330 340"/>
+    <use href="#head-idle"/>
+  </g>
+
+  <g transform="translate(512 0)">
+    <use href="#body-walk1" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-walk1" fill="#fde975" stroke="none"/>
+    <g clip-path="url(#torso-legs-walk1-clip)">
+      <use href="#belly-standing"/>
+      <path fill="#8e744e" d="M 144 424 C 156 424, 174 423, 184 425 C 194 427, 194 441, 184 443 C 174 445, 156 444, 144 444 Z"/>
+      <path fill="#8e744e" d="M 134 455 C 146 455, 166 454, 176 456 C 186 458, 186 472, 176 474 C 166 476, 146 475, 134 475 Z"/>
+      <path fill="#8e744e" d="M 370 403 C 358 406, 344 410, 336 413 C 326 417, 330 432, 341 430 C 351 428, 365 424, 376 420 Z"/>
+      <path fill="#8e744e" d="M 390 433 C 378 436, 363 440, 355 443 C 345 447, 349 462, 360 460 C 370 458, 385 454, 396 450 Z"/>
+    </g>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 167 394 C 171 376, 176 358, 181 344"/>
+    <use href="#head-idle" transform="translate(0 -3) rotate(2.5 256 290)"/>
+  </g>
+
+  <g transform="translate(1024 0)">
+    <use href="#body-walk2" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-walk2" fill="#fde975" stroke="none"/>
+    <g transform="translate(512 0) scale(-1 1)" clip-path="url(#torso-legs-walk1-clip)">
+      <use href="#belly-standing"/>
+      <path fill="#8e744e" d="M 144 424 C 156 424, 174 423, 184 425 C 194 427, 194 441, 184 443 C 174 445, 156 444, 144 444 Z"/>
+      <path fill="#8e744e" d="M 134 455 C 146 455, 166 454, 176 456 C 186 458, 186 472, 176 474 C 166 476, 146 475, 134 475 Z"/>
+      <path fill="#8e744e" d="M 370 403 C 358 406, 344 410, 336 413 C 326 417, 330 432, 341 430 C 351 428, 365 424, 376 420 Z"/>
+      <path fill="#8e744e" d="M 390 433 C 378 436, 363 440, 355 443 C 345 447, 349 462, 360 460 C 370 458, 385 454, 396 450 Z"/>
+    </g>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 345 394 C 341 376, 336 358, 331 344"/>
+    <use href="#head-idle" transform="translate(0 -3) rotate(-2.5 256 290)"/>
+  </g>
+
+  <g transform="translate(0 512)">
+    <use href="#body-jump" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-jump" fill="#fde975" stroke="none"/>
+    <g clip-path="url(#torso-legs-jump-clip)">
+      <use href="#belly-standing" transform="translate(0 -14)"/>
+      <path fill="#8e744e" d="M 122 414 C 136 413, 152 412, 162 414 C 173 416, 173 430, 162 431 C 151 433, 135 432, 122 432 Z"/>
+      <path fill="#8e744e" d="M 130 448 C 144 445, 160 441, 170 441 C 181 441, 183 455, 172 458 C 161 460, 145 464, 134 466 Z"/>
+      <path fill="#8e744e" d="M 390 414 C 376 413, 360 412, 350 414 C 339 416, 339 430, 350 431 C 361 433, 377 432, 390 432 Z"/>
+      <path fill="#8e744e" d="M 382 448 C 368 445, 352 441, 342 441 C 331 441, 329 455, 340 458 C 351 460, 367 464, 378 466 Z"/>
+    </g>
+    <use href="#head-jump" transform="translate(0 -14)"/>
+  </g>
+
+  <g transform="translate(512 512)">
+    <use href="#body-happy" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-happy" fill="#fde975" stroke="none"/>
+    <g clip-path="url(#torso-legs-standing-clip)">
+      <use href="#belly-standing"/>
+      <use href="#leg-stripes-standing"/>
+    </g>
+    <path fill="#fde975" stroke="none"
+      d="M 164 398 C 195 402, 222 389, 220 368 C 218 350, 203 338, 184 337 L 156 358 Z"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"
+      d="M 156 401 C 190 407, 222 391, 220 368 C 218 350, 203 339, 185 337"/>
+    <use href="#head-happy"/>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <use href="#body-sad" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body-sad" fill="#fde975" stroke="none"/>
+    <g clip-path="url(#torso-legs-sad-clip)">
+      <use href="#belly-standing" transform="translate(0 10)"/>
+      <path fill="#8e744e" d="M 150 431 C 162 431, 176 430, 185 432 C 195 434, 195 447, 185 449 C 176 451, 162 450, 150 450 Z"/>
+      <path fill="#8e744e" d="M 148 459 C 160 459, 174 458, 183 460 C 193 462, 193 475, 183 477 C 174 479, 160 478, 148 478 Z"/>
+      <path fill="#8e744e" d="M 362 431 C 350 431, 336 430, 327 432 C 317 434, 317 447, 327 449 C 336 451, 350 450, 362 450 Z"/>
+      <path fill="#8e744e" d="M 364 459 C 352 459, 338 458, 329 460 C 319 462, 319 475, 329 477 C 338 479, 352 478, 364 478 Z"/>
+    </g>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 171 416 C 175 398, 179 378, 183 358"/>
+    <path fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round"
+      d="M 341 416 C 337 398, 333 378, 329 358"/>
+    <use href="#head-sad" transform="translate(0 10)"/>
+  </g>
+</svg>

@@ -69,5 +69,5 @@ export const GameView = memo(forwardRef<GameViewHandle, GameViewProps>(function 
 }));
 
 const styles = StyleSheet.create({
-  web: { flex: 1, backgroundColor: colors.night },
+  web: { flex: 1, backgroundColor: colors.sky },
 });

@@ -4,7 +4,7 @@ import type Phaser from 'phaser';
 const TILE = 48;
 
 /**
- * Two-tile-wide pink/brown door mat at the bottom of a room.
+ * Two-tile-wide door mat at the bottom of a room.
  * Returns the center of the mat (spawn / exit interact point) and both grid xs.
  */
 export function placeDoorMat(
@@ -13,18 +13,14 @@ export function placeDoorMat(
   roomY: number,
   cols: number,
   rows: number,
-  tint: number,
 ): { centerX: number; centerY: number; doorGxs: [number, number] } {
   const leftGx = Math.floor(cols / 2) - 1;
   const rightGx = leftGx + 1;
   const y = roomY + (rows - 1) * TILE + TILE / 2;
-  for (const gx of [leftGx, rightGx]) {
-    scene.add
-      .image(roomX + gx * TILE + TILE / 2, y, 'item-rug')
-      .setDepth(-99)
-      .setTint(tint)
-      .setScale(1.3);
-  }
+  scene.add
+    .image(roomX + (leftGx + 1) * TILE, y, 'door-mat')
+    .setDepth(-99)
+    .setDisplaySize(TILE * 1.9, TILE * 0.9);
   return {
     centerX: roomX + ((leftGx + rightGx) / 2) * TILE + TILE / 2,
     centerY: y,

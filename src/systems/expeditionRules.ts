@@ -99,7 +99,7 @@ export const ABILITIES: readonly AbilityDef[] = [
   { id: 'tail-whip', name: 'Tail Whip', mana: 1, arcs: 3, dmgPerArc: 10 },
   {
     id: 'puffle-volley',
-    name: 'Puffle Volley',
+    name: 'Gemling Volley',
     mana: 2,
     arcs: 4,
     dmgPerArc: 11,

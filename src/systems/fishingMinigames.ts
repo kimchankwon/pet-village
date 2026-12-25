@@ -36,7 +36,7 @@ export function fishSizeNorm(sizeCm: number): number {
 }
 
 /* ============================================================
-   Keep It In — hold to lift a bar, keep the fish inside it
+   Keep It In, hold to lift a bar, keep the fish inside it
    ============================================================ */
 
 export interface KeepItInTuning {
@@ -193,7 +193,7 @@ export function stepKeepItIn(
 }
 
 /* ============================================================
-   The Sweep — tap when the needle crosses the target arc
+   The Sweep, tap when the needle crosses the target arc
    ============================================================ */
 
 export interface SweepTuning {

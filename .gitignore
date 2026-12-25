@@ -11,3 +11,4 @@ dist/
 .vite/
 .playwright-shots/
 scripts/tmp/
+art/work/

@@ -13,6 +13,7 @@ import {
 } from './accessories';
 import { clampToMovementBounds, type MovementBounds } from './movementBounds';
 import { multiplayerBridge } from './multiplayerBridge';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 /**
  * Companion that stays a short distance *behind* the player along their
@@ -63,10 +64,10 @@ export class Pet {
       .setScale(petDrawScale(scene, this.species()));
     this.nameLabel = scene.add
       .text(x, y, State.data.petName || 'Pet', {
-        fontFamily: 'monospace',
+        fontFamily: BODY_FONT, fontStyle: 'bold',
         fontSize: '11px',
-        color: '#ffffff',
-        stroke: '#101826',
+        color: TINT.white,
+        stroke: TINT.ink,
         strokeThickness: 3,
       })
       .setOrigin(0.5, 0);
@@ -277,7 +278,7 @@ export class Pet {
   /** The pet says something fitting its needs/personality. */
   speak() {
     const line = petLine();
-    toast(this.scene, this.sprite.x, this.sprite.y - 30, line, '#ffe6f2');
+    toast(this.scene, this.sprite.x, this.sprite.y - 30, line, TINT.ink);
     const expr = State.petExpression();
     if (expr === 'happy') {
       this.showEmotion('happy', 1000);
@@ -368,7 +369,7 @@ export class Pet {
   }
 
   celebrate(msg: string) {
-    toast(this.scene, this.sprite.x, this.sprite.y - 24, msg, '#ffb3d1');
+    toast(this.scene, this.sprite.x, this.sprite.y - 24, msg, TINT.deep);
     this.showEmotion('happy', 1400);
     this.emitHearts();
   }

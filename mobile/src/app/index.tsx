@@ -12,7 +12,7 @@ export default function Index() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.mint} />
+        <ActivityIndicator color={colors.deep} />
       </View>
     );
   }
@@ -21,5 +21,5 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.night },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.sky },
 });

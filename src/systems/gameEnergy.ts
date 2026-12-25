@@ -129,5 +129,5 @@ export const GAME_MIN_ENERGY: Record<MiniGameKey, number> = {
 
 /** One wording for every refusal, so being tired always reads the same way. */
 export function tooTiredMessage(petName: string, cost: number): string {
-  return `${petName || 'Your pet'} needs ${cost} energy to play — time for a nap!`;
+  return `${petName || 'Your pet'} needs ${cost} energy to play. Time for a nap!`;
 }

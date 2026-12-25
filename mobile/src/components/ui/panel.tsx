@@ -9,10 +9,11 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
 
 const styles = StyleSheet.create({
   panel: {
-    backgroundColor: colors.panelRaised,
-    borderWidth: 3,
+    backgroundColor: colors.paper,
+    borderWidth: 2,
     borderColor: colors.rose,
-    padding: 20,
-    gap: 12,
+    borderRadius: 26,
+    padding: 18,
+    gap: 10,
   },
 });

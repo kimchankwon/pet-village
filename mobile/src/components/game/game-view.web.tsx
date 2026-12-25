@@ -36,7 +36,7 @@ export const GameView = forwardRef<GameViewHandle, GameViewProps>(function GameV
       title="Pet Village"
       allow="autoplay; fullscreen"
       onError={() => onLoadError("The village didn't load")}
-      style={{ flex: 1, width: "100%", height: "100%", border: 0, display: "block", background: colors.night }}
+      style={{ flex: 1, width: "100%", height: "100%", border: 0, display: "block", background: colors.sky }}
     />
   );
 });

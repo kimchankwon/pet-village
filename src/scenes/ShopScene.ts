@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 import { worldSceneSpawn } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures } from '../sprites/pixelart';
+import { configurePlayerPenguin, layRoom, prepareArt } from '../sprites';
 import { State, ITEMS, type ItemDef } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
 import { Pet } from '../systems/Pet';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { playSound, setMood } from '../systems/audio';
 import { ClickMove } from '../systems/ClickMove';
 import { feetDepth } from '../systems/depth';
+import { placeRoomProps } from '../systems/decor';
 import { placeDoorMat } from '../systems/doorMat';
 import { isInteractSuppressed, isPointerUiBlocked, isUiBlocked } from '../systems/nav';
 import { Joystick } from '../systems/Joystick';
@@ -19,6 +21,8 @@ import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
+import { TINT } from '../ui/theme';
+import { happeningOn } from '../village/calendar';
 
 const TILE = 48;
 const COLS = 12;
@@ -59,60 +63,39 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
+    setMood('indoors');
+    playSound('door');
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.pointerHeld = false;
     this.ignoreClicksUntil = 0;
 
-    this.cameras.main.setBackgroundColor('#1a2838');
-
-    // Walls + floor — cool winter shop interior
-    for (let gy = 0; gy < ROWS; gy++) {
-      for (let gx = 0; gx < COLS; gx++) {
-        const tex = gy < WALL_ROWS ? 'tile-wall' : 'tile-floor';
-        const img = this.add.image(this.roomX + gx * TILE + TILE / 2, ROOM_Y + gy * TILE + TILE / 2, tex).setDepth(-100);
-        if (gy < WALL_ROWS) img.setTint(0xb8c8e0);
-      }
-    }
-    addWorldBezel(
-      this,
-      { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE },
-      0x1a2838,
-    );
-    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS, 0x8d6e63);
+    layRoom(this, 'shop', this.roomX, ROOM_Y, COLS, ROWS, WALL_ROWS);
+    addWorldBezel(this, { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE });
+    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS);
     this.doorCenterX = door.centerX;
     this.doorCenterY = door.centerY;
 
-    // Counter across the middle-top with Daniel behind it
-    for (let gx = 4; gx <= 7; gx++) {
-      const t = this.add
-        .image(this.roomX + gx * TILE + TILE / 2, ROOM_Y + 3 * TILE + TILE / 2, 'item-table')
-        .setScale(1.3);
-      t.setDepth(t.y);
-    }
+    placeRoomProps(this, this.roomX, ROOM_Y, [
+      ['window', 3, 1, 62],
+      ['wall-art', 6, 0.95, 44],
+      ['window', 9, 1, 62],
+      ['shop-shelf', 1.5, 2.5, 92],
+      ['shop-shelf', 10.5, 2.5, 92],
+      ['item-plant', 1.4, 5.5, 58],
+      ['item-lamp', 10.6, 5.5, 66],
+      ['item-lightstick', 10.5, 4, 48],
+      ['shop-counter', 6, 3.5, 74],
+    ]);
     this.bunny = this.add
-      .image(this.roomX + 6 * TILE, ROOM_Y + 2.7 * TILE, 'bunny')
+      .image(this.roomX + 6 * TILE, ROOM_Y + 2.55 * TILE, 'bunny')
       .setScale(1.4);
     this.bunny.setDepth(this.bunny.y);
 
-    // Shelf dressing: wares on display
-    const dressing: [number, number, string][] = [
-      [1.5, 2.6, 'item-bookshelf'],
-      [10.5, 2.6, 'item-bookshelf'],
-      [1.5, 5.5, 'item-plant'],
-      [10.5, 5.5, 'item-lamp'],
-      [10.5, 4, 'item-lightstick'],
-    ];
-    for (const [gx, gy, tex] of dressing) {
-      const img = this.add.image(this.roomX + gx * TILE, ROOM_Y + gy * TILE, tex).setScale(1.2);
-      img.setDepth(img.y);
-    }
-
     const shopHint = addRoomHint(this, {
-      desktop: "Daniel's Shop — E / Space / tap Daniel to browse · ESC / door to leave",
+      desktop: "Daniel's Shop · E / Space / tap Daniel to browse · ESC / door to leave",
       touch: "Daniel's Shop",
-      color: '#c8c8dc',
     });
     markAsUi(this, shopHint);
 
@@ -189,11 +172,11 @@ export class ShopScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => this.openInventory() },
-        { name: 'Pet', key: 'P', onTap: () => this.openPetMenu() },
-        { name: 'Quest', key: 'Q', onTap: () => this.openQuests() },
-        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => this.openInventory() },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => this.openPetMenu() },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => this.openQuests() },
+        { name: 'Chat', icon: 'chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', icon: 'dance', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -201,7 +184,7 @@ export class ShopScene extends Phaser.Scene {
     );
 
     this.cameras.main.setBounds(this.roomX - TILE / 2, 0, COLS * TILE + TILE, ROOM_Y + ROWS * TILE + 18);
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'hub',
       isBlocked: () => this.menuOpen || isUiBlocked(),
@@ -264,7 +247,7 @@ export class ShopScene extends Phaser.Scene {
         x: this.bunny.x,
         y: this.bunny.y,
         radius: 90,
-        label: 'E / Space / click — Talk to Daniel',
+        label: 'E / Space / click: Talk to Daniel',
         action: () => this.openShop(),
         targets: [this.bunny],
       };
@@ -276,7 +259,7 @@ export class ShopScene extends Phaser.Scene {
         x: this.doorCenterX,
         y: this.doorCenterY,
         radius: 55,
-        label: 'E / Space / click — Leave shop',
+        label: 'E / Space / click: Leave shop',
         action: () => this.scene.start('Town', { spawn: 'shop' }),
       };
     }
@@ -308,7 +291,7 @@ export class ShopScene extends Phaser.Scene {
           onSelect: () => this.openShopCategory('food', 'Food & snacks'),
         },
         {
-          label: `Fishing bait · ${baitCount} kinds`,
+          label: `Fishing bait · ${baitCount} ${baitCount === 1 ? "kind" : "kinds"}`,
           icon: 'bait',
           onSelect: () => this.openShopCategory('bait', 'Fishing bait'),
         },
@@ -317,9 +300,14 @@ export class ShopScene extends Phaser.Scene {
           icon: 'item-plant',
           onSelect: () => this.openShopCategory('furniture', 'Furniture'),
         },
+        {
+          label: 'Sell finds and fish',
+          icon: 'coin',
+          onSelect: () => this.openSelling(),
+        },
       ],
       {
-        subtitle: `You have ${State.coins} coins · food, bait, and furniture are separate`,
+        subtitle: `You have ${State.coins} coins${happeningOn() === 'market' ? ' · Snack Market: every snack is half price today!' : ''}`,
         anchor: 'bottom',
         face: 'bunny',
       },
@@ -330,10 +318,10 @@ export class ShopScene extends Phaser.Scene {
   private openShopCategory(kind: ItemDef['kind'], title: string) {
     this.menuOpen = true;
     const options = shopItems(kind).map((item) => ({
-      label: `${item.name} — ${item.price}c`,
+      label: `${item.name} · ${State.priceOf(item.id)}c`,
       icon: item.texture,
-      disabled: State.coins < item.price,
-      onSelect: () => this.confirmBuy(item.id, item.name, item.price, kind, title),
+      disabled: State.coins < State.priceOf(item.id),
+      onSelect: () => this.confirmBuy(item.id, item.name, State.priceOf(item.id), kind, title),
     }));
     if (options.length === 0) {
       options.push({
@@ -356,6 +344,34 @@ export class ShopScene extends Phaser.Scene {
     menu.onClose = () => this.closeMenu();
   }
 
+  private openSelling() {
+    this.menuOpen = true;
+    const options = Object.values(ITEMS)
+      .filter((item) => item.sell && (State.data.inventory[item.id] ?? 0) > 0)
+      .map((item) => ({
+        label: `${item.name} ×${State.data.inventory[item.id]} · sell one for ${item.sell}c`,
+        icon: item.texture,
+        disabled: false,
+        onSelect: () => {
+          const worth = State.sellItem(item.id);
+          if (worth) {
+            playSound('coin');
+            toast(this, this.player.x, this.player.y - 50, `+${worth} coins`, TINT.leaf);
+            this.hud.refresh();
+          }
+          this.openSelling();
+        },
+      }));
+    if (options.length === 0) options.push({ label: 'Nothing to sell. Look for finds outdoors!', icon: 'acorn', disabled: true, onSelect: () => undefined });
+    const menu = new Menu(this, 'Sell to Daniel', options, {
+      subtitle: `You have ${State.coins} coins. Neighbours love some of these as gifts!`,
+      anchor: 'bottom',
+      face: 'bunny',
+      back: { label: "← Back to Daniel's Shop", onSelect: () => this.openShop() },
+    });
+    menu.onClose = () => this.closeMenu();
+  }
+
   private confirmBuy(
     id: string,
     name: string,
@@ -371,9 +387,9 @@ export class ShopScene extends Phaser.Scene {
         {
           label: `Buy for ${price}c`,
           onSelect: () => {
-            if (State.spendCoins(price)) {
-              State.addItem(id);
-              toast(this, this.player.x, this.player.y - 50, `Bought ${name}!`, '#a8e6cf');
+            if (State.buyItem(id)) {
+              playSound('coin');
+              toast(this, this.player.x, this.player.y - 50, `Bought ${name}!`, TINT.leaf);
               this.hud.refresh();
             }
             this.openShopCategory(kind, categoryTitle);
@@ -408,7 +424,7 @@ export class ShopScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — ask Daniel!',
+        emptyHint: 'no food, ask Daniel!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -446,7 +462,7 @@ export class ShopScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -522,7 +538,7 @@ export class ShopScene extends Phaser.Scene {
       this.setHighlight(undefined);
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

@@ -16,6 +16,7 @@ export const SWEEP_SCENES = [
   'pet-flap',
   'east-green',
   'shore',
+  'show',
 ];
 
 /** Scene files and scene-only rule modules → the scenes they draw. */
@@ -39,6 +40,8 @@ const SCENE_FILES = {
   'src/scenes/GetScene.ts': ['east-green'],
   'src/scenes/ExpeditionScene.ts': ['east-green'],
   'src/scenes/FishingScene.ts': ['shore'],
+  'src/scenes/ShowScene.ts': ['show'],
+  'src/village/show.ts': ['show'],
 };
 
 /** Files that can't change what the game draws. */

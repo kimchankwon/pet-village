@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { refreshPenguin } from '../sprites/pixelart';
+import { refreshPenguin } from '../sprites';
 import { ACCESSORY_LIST } from './accessories';
 import { ITEMS, State, type ItemDef } from './GameState';
 import type { Pet } from './Pet';
@@ -30,6 +30,7 @@ export function openInventoryMenu(scene: Phaser.Scene, cbs: InventoryMenuCallbac
   const food = itemTotal('food');
   const bait = itemTotal('bait');
   const furniture = itemTotal('furniture');
+  const finds = itemTotal('find');
   const menu = new Menu(
     scene,
     'Your Inventory',
@@ -53,6 +54,11 @@ export function openInventoryMenu(scene: Phaser.Scene, cbs: InventoryMenuCallbac
         label: `Furniture · ${furniture}`,
         icon: 'item-plant',
         onSelect: () => openItemList(scene, cbs, 'furniture', 'Furniture'),
+      },
+      {
+        label: `Finds · ${finds}`,
+        icon: 'acorn',
+        onSelect: () => openItemList(scene, cbs, 'find', 'Finds'),
       },
     ],
     {
@@ -85,7 +91,7 @@ function openPlayerClothes(
 
   if (options.length === 0) {
     options.push({
-      label: 'No clothes yet — visit Cafe Cinnamon!',
+      label: 'No clothes yet. Visit Cafe Cinnamon!',
       disabled: true,
       onSelect: () => undefined,
     });
@@ -142,10 +148,12 @@ function openItemList(
   if (empty) {
     const emptyLabel =
       kind === 'food'
-        ? 'No food — shop or go fishing!'
+        ? 'No food yet. Visit the shop or go fishing!'
         : kind === 'bait'
-          ? `No bait — Daniel sells it for ${ITEMS.bait.price} coins!`
-          : 'No furniture — visit Daniel!';
+          ? `No bait. Daniel sells it for ${ITEMS.bait.price} coins!`
+          : kind === 'find'
+            ? 'No finds yet. Look for sparkles outdoors!'
+            : 'No furniture yet. Visit Daniel!';
     options.push({
       label: emptyLabel,
       disabled: true,
@@ -159,7 +167,9 @@ function openItemList(
         : 'Feed these to your pet from P → Feed'
       : kind === 'bait'
         ? 'One bait is used whenever you cast'
-        : 'Place these at home with Decorate';
+        : kind === 'find'
+          ? 'Give them to neighbours, or sell them to Daniel'
+          : 'Place these at home with Decorate';
   const menu = new Menu(scene, title, options, {
     subtitle,
     back: {

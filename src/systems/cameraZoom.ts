@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Joystick } from './Joystick';
 import { zoomPolicy, type CameraZoomKind } from './cameraZoomPolicy';
 import { sceneUiScale } from './hudLayout';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
 /** How far you can zoom out / in. */
 export const ZOOM_MIN = 0.9;
@@ -15,6 +16,7 @@ export const ZOOM_DEFAULT_GAME = 1.0;
 
 export type ZoomKind = CameraZoomKind;
 
+const CHIP_ROW = 76;
 const UI_CAM_NAME = 'ui';
 const UI_FLAG = 'zoomUi';
 
@@ -104,6 +106,8 @@ function ensureUiCamera(scene: Phaser.Scene): Phaser.Cameras.Scene2D.Camera {
   return ui;
 }
 
+const stageZoom = (cam: Phaser.Cameras.Scene2D.Camera, half: number) => Phaser.Math.Clamp(cam.width / (half * 2), 1, 1.45);
+
 export interface CameraZoomOpts {
   kind: ZoomKind;
   /** When true, wheel / pinch / slider are ignored (menus, etc.). */
@@ -111,6 +115,7 @@ export interface CameraZoomOpts {
   joystick?: Joystick | null;
   /** Cancel walk / drag when a pinch starts. */
   onPinchStart?: () => void;
+  stage?: { x: number; y: number; half: number };
 }
 
 /**
@@ -141,20 +146,23 @@ export class CameraZoom {
     ensureUiCamera(scene);
 
     const policy = zoomPolicy(opts.kind, rememberedUserZoom);
-    const initial = clampZoom(policy.initial);
+    const initial = clampZoom(opts.stage ? stageZoom(scene.cameras.main, opts.stage.half) : policy.initial);
     this.zoom = initial;
     const cam = scene.cameras.main;
     this.worldBounds = cam.useBounds ? Phaser.Geom.Rectangle.Clone(cam.getBounds()) : null;
     cam.setZoom(initial);
+    if (opts.stage && initial > 1) cam.centerOn(opts.stage.x, opts.stage.y - (0.22 * cam.height) / initial);
     this.centerSmallWorld();
     scene.scale.on('resize', this.centerSmallWorld);
 
     if (policy.controls) {
-      this.slider = new ZoomSlider(scene, {
-        getZoom: () => this.zoom,
-        setZoom: (z) => this.setZoom(z),
-        isBlocked: () => this.blocked(),
-      });
+      if (!scene.sys.game.device.input.touch) {
+        this.slider = new ZoomSlider(scene, {
+          getZoom: () => this.zoom,
+          setZoom: (z) => this.setZoom(z),
+          isBlocked: () => this.blocked(),
+        });
+      }
       scene.input.on('wheel', this.onWheel);
       scene.input.on('pointerdown', this.onPointerDown);
       scene.input.on('pointermove', this.onPointerMove);
@@ -198,8 +206,10 @@ export class CameraZoom {
     if (!world || this.destroyed) return;
     const cam = this.scene.cameras.main;
     const padX = Math.max(0, (cam.width / cam.zoom - world.width) / 2);
-    const padY = Math.max(0, (cam.height / cam.zoom - world.height) / 2);
-    cam.setBounds(world.x - padX, world.y - padY, world.width + padX * 2, world.height + padY * 2);
+    const chips = padX > 0 && cam.width > cam.height ? (CHIP_ROW * sceneUiScale(this.scene.scale)) / cam.zoom : 0;
+    const height = world.height + chips;
+    const padY = Math.max(0, (cam.height / cam.zoom - height) / 2);
+    cam.setBounds(world.x - padX, world.y - padY, world.width + padX * 2, height + padY * 2);
   };
 
   private blocked(): boolean {
@@ -330,14 +340,15 @@ class ZoomSlider {
     this.padRight = 18 * k;
 
     const bg = scene.add
-      .rectangle(0, 0, 36 * k, this.trackH + 48 * k, 0x1a1a2e, 0.55)
-      .setStrokeStyle(2 * k, 0xffffff, 0.12);
-    this.track = scene.add.rectangle(0, 0, this.trackW, this.trackH, 0x3d3d5c).setOrigin(0.5);
+      .rectangle(0, 0, 36 * k, this.trackH + 48 * k, hue(TINT.paper), 0.95)
+      .setRounded(18 * k)
+      .setStrokeStyle(2 * k, hue(TINT.rose));
+    this.track = scene.add.rectangle(0, 0, this.trackW, this.trackH, hue(TINT.line)).setOrigin(0.5);
     // Origin top — sync() pins the top to the thumb and grows toward the bottom.
-    this.fill = scene.add.rectangle(0, 0, this.trackW, 2, 0x6b63a8).setOrigin(0.5, 0);
-    this.thumb = scene.add.circle(0, 0, 11 * k, 0xffe066).setStrokeStyle(2 * k, 0x1a1a2e, 0.9);
+    this.fill = scene.add.rectangle(0, 0, this.trackW, 2, hue(TINT.sky)).setOrigin(0.5, 0);
+    this.thumb = scene.add.circle(0, 0, 11 * k, hue(TINT.deep)).setStrokeStyle(3 * k, hue(TINT.white));
 
-    const style = { fontFamily: 'monospace', fontSize: `${Math.round(16 * k)}px`, color: '#ffe066' };
+    const style = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: `${Math.round(16 * k)}px`, color: TINT.deep };
     const plus = scene.add.text(0, -this.trackH / 2 - 18 * k, '+', style).setOrigin(0.5);
     const minus = scene.add.text(0, this.trackH / 2 + 16 * k, '−', style).setOrigin(0.5);
 

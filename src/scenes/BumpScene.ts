@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import { State, type BumpDifficulty } from '../systems/GameState';
 import { BUMP_ENERGY_COST, GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
 import { Menu, toast } from '../systems/UI';
@@ -9,8 +9,9 @@ import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
 import { MINITEEN, miniteenDrawScale, miniteenTexPrefix } from '../systems/miniteen';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 
 /** Top surface of the platform — both fighters stand here. */
 const PLATFORM_Y = 420;
@@ -126,7 +127,7 @@ export class BumpScene extends Phaser.Scene {
 
   create() {
     bindGameActivity(this, 'Bump');
-    generateTextures(this);
+    prepareArt(this);
     this.mode = 'pick';
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
@@ -137,27 +138,15 @@ export class BumpScene extends Phaser.Scene {
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
-    this.cameras.main.setBackgroundColor('#1a2838');
-
-    // Winter arena hall: cool walls, snow floor band, icy platform.
-    this.add.rectangle(cx, 90, viewW, 180, 0x3a5068);
-    this.add.rectangle(cx, 280, viewW, 220, 0x2e4258);
-    this.add.rectangle(cx, viewH - 60, viewW, 140, 0xd8e6f2);
-    for (let i = 0; i < 8; i++) {
-      this.add.rectangle(50 + i * 100, 70, 40, 8, i % 2 === 0 ? 0xff7fab : 0xffe066);
-    }
-
-    // The platform — fall off either end and the bout is over.
-    this.add.rectangle(cx, FALL_FLOOR_Y + 12, viewW, 6, 0x0e1a28).setDepth(1);
-    this.add.rectangle(cx - PLATFORM_HALF + 30, PLATFORM_Y + 70, 26, 90, 0x5d4037).setDepth(2);
-    this.add.rectangle(cx + PLATFORM_HALF - 30, PLATFORM_Y + 70, 26, 90, 0x5d4037).setDepth(2);
-    this.add
-      .rectangle(cx, PLATFORM_Y + 14, PLATFORM_HALF * 2, 28, 0xb8d4ea)
-      .setStrokeStyle(3, 0x5d7a90)
-      .setDepth(3);
-    this.add.rectangle(cx, PLATFORM_Y + 3, PLATFORM_HALF * 2 - 8, 6, 0xd0e4f4).setDepth(3);
-    // Centre ring mark.
-    this.add.rectangle(cx, PLATFORM_Y + 14, 8, 28, 0x9fc4df).setDepth(3);
+    layBackdrop(this, 'hills', { floor: PLATFORM_Y + 56, horizon: PLATFORM_Y - 70 });
+    const ice = this.add.graphics().setDepth(3);
+    ice.fillStyle(0xa9bfe2, 0.45).fillEllipse(cx, FALL_FLOOR_Y + 18, PLATFORM_HALF * 2.3, 40);
+    ice.fillStyle(0x9db6df).fillRoundedRect(cx - PLATFORM_HALF, PLATFORM_Y + 2, PLATFORM_HALF * 2, 104, 30);
+    ice.fillStyle(0xc6daf4).fillRoundedRect(cx - PLATFORM_HALF, PLATFORM_Y - 2, PLATFORM_HALF * 2, 62, 28);
+    ice.fillStyle(0xf4f9ff).fillEllipse(cx, PLATFORM_Y + 6, PLATFORM_HALF * 2 - 6, 34);
+    ice.lineStyle(4, 0xf7a8b8, 0.9).strokeEllipse(cx, PLATFORM_Y + 6, 120, 16);
+    ice.fillStyle(0xffffff, 0.8);
+    for (const [dx, wide] of [[-190, 44], [-120, 20], [90, 56], [188, 26]] as const) ice.fillRoundedRect(cx + dx - wide / 2, PLATFORM_Y + 44, wide, 7, 3);
 
     this.petSprite = this.add
       .sprite(cx - CHAR_GAP, PLATFORM_Y, petTextureKey(State.data.petSpecies, 'idle1'))
@@ -184,16 +173,16 @@ export class BumpScene extends Phaser.Scene {
     // Desktop keeps the authored stack (difficulty y=44, bar 96, VS 124, cue
     // 150). Phones scale it and stack it below the bigger header instead.
     this.diffText = this.add
-      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, '', { ...FONT, fontSize: uiPx(14, k), color: '#a8e6cf' })
+      .text(k > 1 ? header.left : 20, k > 1 ? header.bottom + 6 * k : 44, '', { ...FONT, fontSize: uiPx(14, k), color: TINT.leaf })
       .setScrollFactor(0);
     const barY = k > 1 ? this.diffText.y + this.diffText.height + 22 * k : TUG_BAR_Y;
     this.vsText = this.add
-      .text(cx, barY + 28 * k, '', { ...FONT, fontSize: uiPx(16, k), color: '#ffb3d1' })
+      .text(cx, barY + 28 * k, '', { ...FONT, fontSize: uiPx(16, k), color: TINT.deep })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
     this.feedbackText = this.add
-      .text(cx, barY + 54 * k, '', { ...FONT, fontSize: uiPx(26, k), color: '#ffe066' })
+      .text(cx, barY + 54 * k, '', { ...FONT, fontSize: uiPx(26, k), color: TINT.deep })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
@@ -202,11 +191,11 @@ export class BumpScene extends Phaser.Scene {
       .text(
         cx,
         viewH - 20 * k,
-        touch ? 'Wait for “PUSH!”, then tap fast!' : 'Wait for “PUSH!” — then mash tap / click / Space!',
+        touch ? 'Wait for “PUSH!”, then tap fast!' : 'Wait for “PUSH!”, then mash tap / click / Space!',
         {
           ...FONT,
           fontSize: uiPx(12, k),
-          color: '#1a1a2e',
+          color: TINT.ink,
         },
       )
       .setOrigin(0.5)
@@ -230,6 +219,7 @@ export class BumpScene extends Phaser.Scene {
 
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'game',
+      stage: { x: cx, y: PLATFORM_Y, half: PLATFORM_HALF + 130 },
       isBlocked: () => this.menuOpen || isUiBlocked(),
       onPinchStart: () => {
         this.ignoreClicksUntil = this.time.now + 200;
@@ -356,8 +346,9 @@ export class BumpScene extends Phaser.Scene {
     // Phones grow the bar's height and faces by k; its travel stays the same.
     const k = this.k;
     const track = this.add
-      .rectangle(cx, y, BAR_TRAVEL * 2 + 20, 20 * k, 0x1a1a2e, 0.92)
-      .setStrokeStyle(2 * k, 0xffb3d1)
+      .rectangle(cx, y, BAR_TRAVEL * 2 + 20, 20 * k, hue(TINT.paper), 0.96)
+      .setRounded(10 * k)
+      .setStrokeStyle(2.5 * k, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(40);
     this.tugFillRight = this.add
@@ -368,17 +359,18 @@ export class BumpScene extends Phaser.Scene {
     // Shapes don't recompute origin offsets when width changes — keep
     // origin 0 and slide x left instead (see layoutFighters).
     this.tugFillLeft = this.add
-      .rectangle(cx, y, 0, 12 * k, 0xff6b6b)
+      .rectangle(cx, y, 0, 12 * k, 0xf08a8a)
       .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(41);
     const centre = this.add
-      .rectangle(cx, y, 3, 20 * k, 0xc8c8dc)
+      .rectangle(cx, y, 3, 20 * k, hue(TINT.line))
       .setScrollFactor(0)
       .setDepth(42);
     this.tugMarker = this.add
-      .rectangle(cx, y, 10 * k, 28 * k, 0xffe066)
-      .setStrokeStyle(2 * k, 0x1a1a2e)
+      .rectangle(cx, y, 11 * k, 28 * k, hue(TINT.gold))
+      .setRounded(5 * k)
+      .setStrokeStyle(2 * k, hue(TINT.ink))
       .setScrollFactor(0)
       .setDepth(43);
     // Faces at each end: their side (left) vs yours (right).
@@ -402,7 +394,7 @@ export class BumpScene extends Phaser.Scene {
       const cost = BUMP_ENERGY_COST[d];
       const tired = !State.hasEnergy(cost);
       return {
-        label: `${DIFFICULTY[d].label} · ${cost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${DIFFICULTY[d].label} · ${cost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.startBout(d),
       };
@@ -413,8 +405,8 @@ export class BumpScene extends Phaser.Scene {
       [option('easy'), option('medium'), option('hard')],
       {
         subtitle: State.hasEnergy(GAME_MIN_ENERGY.Bump)
-          ? `Push ${this.oppName} off the platform — harder foes push back harder!`
-          : `Too tired for even Easy — ${GAME_MIN_ENERGY.Bump} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
+          ? `Push ${this.oppName} off the platform, harder foes push back harder!`
+          : `Too tired for even Easy. ${GAME_MIN_ENERGY.Bump} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
         face: `${this.oppPrefix}-idle`,
       },
     );
@@ -448,17 +440,17 @@ export class BumpScene extends Phaser.Scene {
     this.mode = 'ready';
     this.diffText.setText(`Difficulty: ${DIFFICULTY[d].label} · ${cost} energy`);
     this.vsText.setText(`${State.data.petName || 'Your pet'}  VS  ${this.oppName}`);
-    this.flashFeedback('Get ready…', '#c8c8dc', 0);
+    this.flashFeedback('Get ready…', TINT.soft, 0);
     // Below the VS line (y=124) and the feedback cue (y=150) so the bout-start
     // toast doesn't sit on the new top-of-screen tug UI.
-    toast(this, this.cameras.main.width / 2, this.energyToastY, `-${cost} energy`, '#ffe066');
+    toast(this, this.cameras.main.width / 2, this.energyToastY, `-${cost} energy`, TINT.deep);
 
     this.time.delayedCall(900, () => {
       if (this.mode !== 'ready') return;
       this.mode = 'wait';
       // Drop any press held through the ready beat.
       Phaser.Input.Keyboard.JustDown(this.keySpace);
-      this.flashFeedback('Wait for it…', '#c8c8dc', 0);
+      this.flashFeedback('Wait for it…', TINT.soft, 0);
       this.armPushSignal();
     });
   }
@@ -469,10 +461,10 @@ export class BumpScene extends Phaser.Scene {
       if (this.mode !== 'wait') return;
       this.mode = 'push';
       this.mash = 0;
-      this.feedbackText.setText('PUSH!!').setColor('#ffe066').setAlpha(1).setScale(1.6);
+      this.feedbackText.setText('PUSH!!').setColor(TINT.deep).setAlpha(1).setScale(1.6);
       this.tweens.add({ targets: this.feedbackText, scale: 1, duration: 260, ease: 'Back.easeOut' });
       this.tweens.add({ targets: this.feedbackText, alpha: 0.35, duration: 380, delay: 900, yoyo: true, repeat: -1 });
-      this.hintText.setText(this.touch ? 'Tap fast! Shove them off!' : 'MASH tap / click / Space — shove them off!');
+      this.hintText.setText(this.touch ? 'Tap fast! Shove them off!' : 'MASH tap / click / Space, shove them off!');
       this.spectatorsCheer(false);
     });
   }
@@ -490,7 +482,7 @@ export class BumpScene extends Phaser.Scene {
     }
     if (this.mode === 'wait') {
       this.tug = Math.max(-0.6, this.tug - FALSE_START_PENALTY);
-      this.flashFeedback('Too soon! Hold…', '#ffb3d1');
+      this.flashFeedback('Too soon! Hold…', TINT.deep);
       const happy = `${this.oppPrefix}-happy`;
       if (this.textures.exists(happy)) {
         this.oppSprite.setTexture(happy);
@@ -582,7 +574,7 @@ export class BumpScene extends Phaser.Scene {
       repeat: 2,
       ease: 'Quad.easeOut',
     });
-    toast(this, cx, 180, `+${reward.coins} coins!`, '#a8e6cf');
+    toast(this, cx, 180, `+${reward.coins} coins!`, TINT.leaf);
     this.spectatorsCheer(true);
     this.time.delayedCall(1100, () => this.showResultPanel(true, reward));
   }
@@ -640,8 +632,9 @@ export class BumpScene extends Phaser.Scene {
     const s = panelScale(this.k, 470, this.cameras.main.width);
 
     const panel = this.add
-      .rectangle(cx, cy, 470 * s, 250 * s, 0x2a2440, 0.97)
-      .setStrokeStyle(3, 0xffb3d1)
+      .rectangle(cx, cy, 470 * s, 250 * s, hue(TINT.paper), 0.98)
+      .setRounded(26)
+      .setStrokeStyle(4, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
@@ -649,7 +642,7 @@ export class BumpScene extends Phaser.Scene {
       .text(cx, cy - 78 * s, won ? `${this.oppName} toppled!` : `${State.data.petName || 'Your pet'} fell!`, {
         ...FONT,
         fontSize: uiPx(22, s),
-        color: won ? '#ffe066' : '#ff6b6b',
+        color: won ? TINT.deep : TINT.alert,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
@@ -663,7 +656,7 @@ export class BumpScene extends Phaser.Scene {
 
     const line = won
       ? `${DIFFICULTY[this.difficulty].label} win · +${reward.coins} coins · +${reward.happiness} happy`
-      : `So close — try Easy for a gentler shove!`;
+      : `So close! Try Easy for a gentler shove!`;
     const rewardText = this.add
       .text(cx, cy + 8 * s, line, { ...FONT, fontSize: panelPx(15, s, this.k) })
       .setOrigin(0.5)
@@ -674,7 +667,7 @@ export class BumpScene extends Phaser.Scene {
       .text(cx - 120 * s, cy + 84 * s, won ? 'Bump again' : 'Rematch', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#a8e6cf',
+        color: TINT.leaf,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -683,7 +676,7 @@ export class BumpScene extends Phaser.Scene {
     cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.Bump)) {
-        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.Bump), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.Bump), TINT.deep);
         return;
       }
       this.scene.restart();
@@ -692,7 +685,7 @@ export class BumpScene extends Phaser.Scene {
       .text(cx + 130 * s, cy + 84 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#ffb3d1',
+        color: TINT.deep,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)

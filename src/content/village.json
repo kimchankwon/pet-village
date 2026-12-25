@@ -1,0 +1,509 @@
+{
+ "pets": {
+  "mametchi": [
+   "My automatic snow-shoveller just built a second snowman. Do forgive the mess.",
+   "I tuned a pocket compass for the plaza fountain, though it points to toast.",
+   "The steam kettle now whistles in two keys. Neither is quite on pitch.",
+   "My brass wind-up scarf tied itself to a bench by Daniel's Shop.",
+   "I meant to build a quiet alarm clock, yet it politely applauds at noon.",
+   "Do mind the copper springs on the floor. The slipper-warmer hopped away.",
+   "A small puff of lilac smoke means the prototype is thinking hard.",
+   "I have drafted blueprints for a tidy sled. The brakes remain theoretical."
+  ],
+  "kuchipatchi": [
+   "Walking past the cafe took twenty minutes because the smell was heavy.",
+   "I sat down to tie my laces and somehow took a lovely nap instead.",
+   "Snowflakes taste like plain cold water, which is fine, just a bit dull.",
+   "If we walk very slowly, lunchtime arrives with less effort.",
+   "I saved half a bun in my pocket and forgot which pocket.",
+   "The sled run looks thrilling from the very bottom, sitting down.",
+   "Every bench near the Shore feels like an invitation to have a biscuit.",
+   "No rush at all. The soup is probably still cooling nicely."
+  ],
+  "mimitchi": [
+   "I tucked a spare pair of mittens in your bag just in case the wind turns.",
+   "Three neighbours waved by the crystal fountain, so today is off to a fine start.",
+   "I solved the notice board riddle before my tea even finished steeping.",
+   "Your scarf was slightly crooked, which I straightened while you looked at fish.",
+   "I keep a small notebook of everyone's favourite cafe pastries.",
+   "East Green has the best breeze for paper toss if you aim slightly left.",
+   "Did you drink enough water after the sled run? I brought a thermos.",
+   "A tidy shelf and a solved puzzle make the whole afternoon feel lighter."
+  ],
+  "flowetchi": [
+   "I brushed the frost off two snowdrops behind the open-air stage.",
+   "The rosemary in the window box likes being spoken to before breakfast.",
+   "Cold air makes the moss along the Shore smell faintly of green apples.",
+   "I pressed a pale clover between two pages to keep until spring.",
+   "Pebbles from West Green make lovely borders for potted mint.",
+   "A watering can should never hurry. Roots appreciate good manners.",
+   "Even under thick snow, the bulbs near the expedition arch are quietly busy.",
+   "I left a little compost by the fence and thanked the worms."
+  ],
+  "gozarutchi": [
+   "I practised vanishing behind the notice board, though my scarf gave me away.",
+   "A true shinobi lands silently on fresh snow. Today I managed a soft squeak.",
+   "I have mastered the art of folding paper stars at the East Green arch.",
+   "My footsteps were invisible until I stepped in a puddle by the dock.",
+   "I observed the cafe awning for ten minutes. The cinnamon buns are unguarded.",
+   "Swift as winter wind, polite as a guest. That is my training motto.",
+   "I balanced on one wooden post at the Shore for twelve whole seconds.",
+   "Do not be alarmed if the curtains rustle. I am merely testing stealth."
+  ],
+  "memetchi": [
+   "My curl held its bounce right through the breeze on West Green.",
+   "Pastel snow really is the most flattering lighting in the village.",
+   "I spotted a velvet ribbon at Daniel's Shop that practically called my name.",
+   "Everyone looks twice by the crystal fountain when you walk with proper posture.",
+   "A scarf is never just for warmth. It sets the whole mood of the stroll.",
+   "I rehearsed my wave for the open-air stage, just in case they need a guest.",
+   "Mismatched buttons are daring if you wear them without apologising.",
+   "Honestly, this coat turns a simple trip to the cafe into an entrance."
+  ],
+  "mamekitty": [
+   "I ironed my bow flat at dawn and checked both loops with a ruler.",
+   "If you watch the ripples by the dock, you can predict where the minnows turn.",
+   "A crisp ribbon improves concentration during any difficult game.",
+   "I alphabetised the postcards on the shelf, then sorted them by colour instead.",
+   "No wind on East Green is strong enough to tilt a properly pinned bow.",
+   "I calculated the fastest route from the plaza to the cafe, avoiding slush.",
+   "Neat handwriting and a symmetrical bow are the pillars of civilised life.",
+   "Please do not pat my head until the ribbon starch has settled."
+  ],
+  "bongbongee": [
+   "The crystal fountain caught the sun and matched my ears for a whole minute!",
+   "I bounced down three steps at the plaza and landed right on the beat.",
+   "Every frosted window in the village doubles as a tiny disco ball.",
+   "My feet refuse to walk normally whenever the open-air stage lights warm up.",
+   "I polished my facets before breakfast so the snow would have competition.",
+   "Skipping rope on West Green is mostly just gravity agreeing to play along.",
+   "If you squint at the icicles on Daniel's Shop, they twinkle in rhythm.",
+   "Two hops to the notice board, one spin by the bench, and we are ready!"
+  ],
+  "cinnamoroll": [
+   "That puffy cloud over the Shore looks just like a freshly baked roll.",
+   "My ears make quite decent earmuffs when the breeze picks up by the dock.",
+   "I drifted off while counting the warm cinnamon swirls in the cafe window.",
+   "Soft snow feels like a blanket someone dropped from the sky by mistake.",
+   "If we sit near the stove, I might curl up into a small white bun.",
+   "Fluffy clouds move at exactly my preferred walking speed.",
+   "The gentle clink of teacups at the cafe always makes my eyelids heavy.",
+   "I floated two inches off the rug earlier, mostly out of sheer comfort."
+  ],
+  "kirby": [
+   "Snack time now.",
+   "Round clouds look tasty.",
+   "Big hop. Soft snow.",
+   "Smell warm toast.",
+   "Found one crumb.",
+   "Cafe smells good.",
+   "Happy tummy today.",
+   "Ready for second lunch."
+  ],
+  "puffle-blue": [
+   "My blue crest glows steadier whenever you are within arm's reach.",
+   "I waited by the pet flap for ten minutes just to walk beside you.",
+   "Where you go, this Gemling follows, even down the icy steps to the Shore.",
+   "I kept watch over your boots while you browsed Daniel's Shop.",
+   "A loyal Gemling never loses track of its favourite penguin in a crowd.",
+   "I saved you the driest spot on the plaza bench.",
+   "Say the word and I will carry the tin pail all the way to West Green.",
+   "Walking home together is still my favourite part of every single day."
+  ],
+  "puffle-pink": [
+   "Twenty skips on West Green before breakfast, and my crest barely rattled!",
+   "I timed my lap around the crystal fountain and shaved off two whole seconds.",
+   "Proper Gemlings always stretch before tackling the sled run.",
+   "The bump arena builds character, balance, and very sturdy knees.",
+   "Let us jog to the Shore instead of strolling. The wind builds stamina.",
+   "I beat my own catching record on East Green with a diving roll.",
+   "Cold air is brilliant for sprinting, provided you keep moving.",
+   "Fancy a rematch at the skip rope? I am already warmed up."
+  ],
+  "puffle-green": [
+   "I balanced a pinecone on my crest and fooled two sparrows at the plaza.",
+   "If a snowball lands near your flippers, it definitely fell from a passing cloud.",
+   "I taught the echo near the expedition arch to answer with a squeak.",
+   "My propeller cap is purely for serious Gemling aerodynamics, naturally.",
+   "I swapped the cafe sugar spoons around by one millimetre. Pure chaos.",
+   "Watch me juggle three acorns without dropping more than four of them.",
+   "The notice board looked far too solemn until I pulled a face at it.",
+   "Who left tiny round prints in a spiral on West Green? Mystery of the century."
+  ],
+  "puffle-black": [
+   "The snow is far too bright. Still, I suppose it looks fine on your coat.",
+   "I am not smiling. My whiskers merely twitch when the cafe bakes scones.",
+   "Other Gemlings bounce far too much. I prefer a dignified scowl by the fire.",
+   "Take my extra scarf if you must. I only carried it to prove a point.",
+   "The sled run is ridiculous, though I will admit your last turn was neat.",
+   "Do not tell anyone I tucked the stray kitten's blanket straight.",
+   "I dislike noise, crowds, and slush. You are mostly tolerable.",
+   "My dark crest refuses to sparkle on command. Unless there is warm cocoa."
+  ],
+  "puffle-purple": [
+   "A single snowflake touched my brow, and suddenly I understood winter.",
+   "The open-air stage calls to me, even when it is only holding folding chairs.",
+   "Behold the tragic beauty of an empty biscuit tin at the cafe.",
+   "My velvet crest demands at least one grand entrance through the pet flap.",
+   "I rehearsed a stirring monologue for the seagulls at the Shore. They wept.",
+   "Every breeze across East Green feels like an encore waiting to happen.",
+   "A Gemling of refinement never simply sits; one arranges oneself upon a cushion.",
+   "The crystal fountain glistens almost as fiercely as my finest sigh."
+  ],
+  "puffle-red": [
+   "Beyond the expedition arch lies uncharted snow, or at least untouched drifts.",
+   "I charted three secret shortcuts between the dock and Daniel's Shop.",
+   "Every Gemling needs a sturdy compass and a pocket full of dry raisins.",
+   "The tide brought a strange bit of driftwood to the Shore. Worth investigating!",
+   "I climbed the highest snowbank on West Green and claimed it for snacks.",
+   "A creaking board on the dock only adds atmosphere to a proper voyage.",
+   "Pack the rope and the tin mug. That hill behind the plaza looks suspicious.",
+   "No trail is too frosty when you have a crest built for brisk horizons."
+  ],
+  "puffle-yellow": [
+   "The shadows on the plaza snow are actually pale lavender, not grey at all.",
+   "I sketched the cafe roof three times before getting the icicles just right.",
+   "My yellow crest caught a smudge of blue chalk from the notice board.",
+   "The Shore at late afternoon looks like marmalade spilled over silver.",
+   "I arranged seven pebbles on East Green into a small portrait of a teapot.",
+   "Every Gemling should keep a stubby pencil behind one ear for emergencies.",
+   "The crystal fountain turns ordinary sunlight into tiny painted triangles.",
+   "Hold very still for five seconds. Your scarf is making a brilliant curve."
+  ],
+  "puffle-white": [
+   "I blend right into the snowdrifts by the cafe when too many people pass.",
+   "My frost crest hums very quietly when the plaza settles down.",
+   "I waved at a minnow from the dock, then hid behind a bollard.",
+   "Small Gemlings prefer corners with soft rugs and no sudden trumpets.",
+   "Thank you for walking on the windy side so I stayed warm.",
+   "I left a neat folded paper swan on the bench and hurried away.",
+   "The sound of soft boots on powder snow is my favourite kind of quiet.",
+   "Is it alright if we just sit near the pet flap and watch the sky?"
+  ],
+  "puffle-orange": [
+   "Daniel's Shop put a cardboard crate outside, and now it is my summer palace.",
+   "If I fit two paws and my crest inside a shoebox, the box officially fits.",
+   "I wore an empty pastry box as a hat all the way past the crystal fountain.",
+   "Any Gemling knows a fresh delivery crate beats a velvet cushion twice over.",
+   "I chewed one corner of the parcel purely to test its structural honesty.",
+   "Boxes with flaps are better because they double as tiny swinging doors.",
+   "I rolled down West Green inside a biscuit carton. Ten out of ten.",
+   "Please do not recycle that parcel until I have sat in it at least twice."
+  ],
+  "puffle-brown": [
+   "I tightened a loose hinge on the pet flap with a bent hairpin and patience.",
+   "Every rattling wheel on the sled run is just a bolt asking for a spanner.",
+   "My crest stays spotless beneath these brass goggles, mostly.",
+   "I measured the gear ratio of the dock winch while nobody was looking.",
+   "A sensible Gemling never discards a washer, a spring, or a mysterious nut.",
+   "I built a miniature weathervane for the window out of a tin lid.",
+   "The cafe toaster clicks half a second late. I brought a tiny screwdriver.",
+   "Give me three paperclips and ten minutes, and that umbrella will open cleanly."
+  ],
+  "hungry": [
+   "My stomach just made a sound like a distant foghorn from the Shore.",
+   "I keep imagining the cafe window, even with my eyes shut.",
+   "Even a slightly dry biscuit would feel like a royal banquet right now.",
+   "Did Daniel's Shop happen to mention any fresh snacks today?",
+   "My paws feel noticeably heavier when my bowl has been empty for an hour.",
+   "Could we wander past the pantry before our next big adventure?"
+  ],
+  "tired": [
+   "My eyelids are doing a very convincing impression of drawn curtains.",
+   "Even a brisk blink feels like serious exercise at the moment.",
+   "The rug near the door has been looking remarkably inviting.",
+   "One short snooze and I promise to be brisk and useful again.",
+   "Walking back from West Green used up my last spare ounce of bounce.",
+   "Yawning is just the body politely requesting a pillow."
+  ],
+  "sad": [
+   "The village feels a touch too quiet when we have not talked in a while.",
+   "I tried cheering myself up by the crystal fountain, yet the water looked grey.",
+   "My ears are drooping a bit lower than usual today.",
+   "Even a five-minute game on East Green would help lift the gloom.",
+   "I dropped my favourite pebble and lost heart slightly.",
+   "Sit beside me for a minute? Everything feels less heavy in pairs."
+  ],
+  "happy": [
+   "Today feels like warm socks straight off the radiator.",
+   "I could skip all the way from the plaza to the Shore and back again!",
+   "Whatever we did just now, let us please put it on the calendar for tomorrow.",
+   "The snow looks brighter, the breeze smells sweeter, and my feet feel light.",
+   "This is easily in my top three afternoons since moving to CARATLAND.",
+   "My heart is doing a tiny jig right behind my ribs."
+  ],
+  "morning": [
+   "Fresh footprints have not even reached the notice board yet.",
+   "The kettle at the cafe is whistling, so the village is officially awake.",
+   "Crisp morning air makes every window frame sparkle.",
+   "Let us see what Daniel's Shop put on the front counter first thing.",
+   "Early light turns the crystal fountain pale peach for ten minutes.",
+   "Stretch both arms, check the sky, and pick a direction."
+  ],
+  "night": [
+   "The lanterns along the dock make neat yellow stripes on the dark water.",
+   "Only the open-air stage lamps are still humming softly at this hour.",
+   "Night snow falls quieter than daytime snow, as if it knows bedtime rules.",
+   "The plaza looks twice as big once all the stalls tuck in for the night.",
+   "Shall we check the stars over East Green before heading indoors?",
+   "Time to hang up the scarf and let the village rest."
+  ],
+  "snow": [
+   "Fat snowflakes are landing straight on my nose without asking permission.",
+   "The sled run on West Green will be smooth as icing by lunchtime.",
+   "Every fence post in CARATLAND has grown a tidy white mushroom cap.",
+   "Fresh powder makes our boots crunch like cold toast.",
+   "I caught three flakes on one mitten before they thought better of it.",
+   "Even the notice board roof is wearing a thick woollen fringe of snow."
+  ],
+  "home": [
+   "Nothing beats stepping through our own door and shaking frost off the mat.",
+   "The kettle, the lamp, and the crooked cushion are all exactly where we left them.",
+   "Indoors smells faintly of cedar, tea, and very dry slippers.",
+   "I love the village, though our little corner has the best floorboards.",
+   "A proper home needs a warm window and a good chair for staring out of it.",
+   "Let us put the kettle on and sort through what we found today."
+  ]
+ },
+ "finds": {
+  "acorn": {
+   "name": "Glossy Oak Acorn",
+   "note": "Polished smooth by winter wind, with its little knitted cap still snug."
+  },
+  "pinecone": {
+   "name": "Frosted Cedar Pinecone",
+   "note": "Opens its wooden scales slightly whenever it sits near a warm lamp."
+  },
+  "feather": {
+   "name": "Downy Snow Feather",
+   "note": "A pale grey plume that drifted down near the West Green skip rope."
+  },
+  "oldkey": {
+   "name": "Tarnished Brass Key",
+   "note": "Opens a mysterious village cupboard, though nobody remembers which one."
+  },
+  "teacup": {
+   "name": "Chipped Porcelain Teacup",
+   "note": "Painted with tiny blue dots and far too charming to retire to a shelf."
+  },
+  "ribbon": {
+   "name": "Pastel Satin Ribbon",
+   "note": "Escaped a parcel near Daniel's Shop and curled neatly round a twig."
+  },
+  "button": {
+   "name": "Pearl Coat Button",
+   "note": "Four tiny thread holes and a faint pink sheen in afternoon light."
+  },
+  "marble": {
+   "name": "Swirled Glass Marble",
+   "note": "Holds a frozen spiral of sea green glass right at its centre."
+  },
+  "bell": {
+   "name": "Tiny Copper Bell",
+   "note": "Gives one polite chime if you tilt it, and two if you sneeze."
+  },
+  "compass": {
+   "name": "Pocket Brass Compass",
+   "note": "Points faithfully north, except near the plaza fountain where it wobbles."
+  },
+  "musicbox": {
+   "name": "Winding Music Box",
+   "note": "Plays six sleepy notes of a winter waltz before the key runs down."
+  },
+  "bottle": {
+   "name": "Corked Glass Bottle",
+   "note": "Washed up at the Shore containing sand, sea salt, and no map at all."
+  },
+  "ticket": {
+   "name": "Stamped Stage Ticket",
+   "note": "A crinkled stub from an old open-air stage show, kept for good luck."
+  },
+  "gem-pink": {
+   "name": "Rose Quartz Shard",
+   "note": "Warm blush crystal that glows faintly when held up to morning snow."
+  },
+  "gem-blue": {
+   "name": "Frost Sapphire Chip",
+   "note": "Clear ice-blue stone that feels cool even inside a woollen pocket."
+  },
+  "gem-gold": {
+   "name": "Honey Amber Gem",
+   "note": "Looks exactly like a drop of butterscotch sunlight frozen in place."
+  },
+  "gem-clear": {
+   "name": "Pure Fountain Crystal",
+   "note": "Splits a single shaft of window light into a neat row of rainbows."
+  },
+  "shell": {
+   "name": "Striped Scallop Shell",
+   "note": "Ridged like a tiny fan and scrubbed clean by the Shore tide."
+  },
+  "conch": {
+   "name": "Spiral Pink Conch",
+   "note": "Hold it close to hear the distant hush of an imaginary harbour."
+  },
+  "starfish": {
+   "name": "Dried Coral Starfish",
+   "note": "Five neat arms dusted with fine grey sand from beneath the dock."
+  },
+  "tangerine": {
+   "name": "Sweet Winter Tangerine",
+   "note": "Smells bright enough to wake up an entire sleepy kitchen in seconds."
+  },
+  "watermelon": {
+   "name": "Mini Striped Watermelon",
+   "note": "An improbable cold-weather melon that somehow stays crisp and sweet."
+  },
+  "onigiri": {
+   "name": "Seaweed Rice Triangle",
+   "note": "Wrapped tightly in crisp dark nori with a warm salted plum inside."
+  },
+  "oceanfish-common": {
+   "name": "Silver Minnow",
+   "note": "Quick little dart of tin-bright scales that travels in tidy shoals."
+  },
+  "oceanfish-uncommon": {
+   "name": "Mint Bass",
+   "note": "Pale seafoam swimmer fond of lurking right under the wooden dock."
+  },
+  "oceanfish-rare": {
+   "name": "Sunset Snapper",
+   "note": "Striped in apricot and rose like the sky just before the lamps come on."
+  },
+  "oceanfish-moon": {
+   "name": "Pale Moonfin",
+   "note": "Translucent cream fins that shimmer softly whenever clouds clear."
+  },
+  "oceanfish-star": {
+   "name": "Deep Stargazer",
+   "note": "Dusted with gold specks along its back like a tiny pocket night sky."
+  },
+  "oceanfish-ribbon": {
+   "name": "Silk Ribbonfish",
+   "note": "Glides through cold Shore water like a pastel streamer caught in breeze."
+  }
+ },
+ "news": [
+  "CHOITCHERRY was spotted bench-pressing two sacks of cafe flour behind the shed.",
+  "JJONGTORAM offered three-to-one odds that the next snowfall stops before tea.",
+  "SHUASUMI spent an hour aligning every icicle along the notice board roof by height.",
+  "O.C.L were seen arguing over which triplet gets the middle stool at the cafe.",
+  "TAMTAM accidentally dropped a coin by the crystal fountain and found two more.",
+  "FOXDUNGEE finished a six-hundred-page novel while warming all six tails by the stove.",
+  "PPYOPULI fogged up the front window of Daniel's Shop simply by standing too close.",
+  "DOA followed the smell of toasted buns for three lanes before realising it was a hat.",
+  "KIMJA chaired an emergency plaza meeting to decide whether gravel should be raked.",
+  "THEpalee brewed a pot of winter oolong so fragrant that three minnows surfaced.",
+  "BBOOGYULI rolled gently down the West Green sled run without needing a sled at all.",
+  "NONVER sat on the Shore dock in a bear hood for two hours and called it brisk.",
+  "CHANDALEE drew up a five-year plan to turn the bump arena into a regional tour.",
+  "Bongbongee accidentally dazzled a passing seagull while polishing near the fountain.",
+  "Someone left seven tiny snowmen facing East Green, each holding a cafe spoon.",
+  "CHOITCHERRY blushed and hid behind a birch tree after winning the tug-of-war in seconds.",
+  "JJONGTORAM paused wagers on the catching game until the spare ball turns up.",
+  "SHUASUMI gently reminded residents that loose scarves do not belong on the notice board.",
+  "O.C.L performed a synchronised sneeze at Daniel's Shop and startled a stack of tins.",
+  "TAMTAM won the weekly cafe raffle despite forgetting to buy a ticket until Tuesday.",
+  "FOXDUNGEE misplaced a silk bookmark somewhere between the expedition arch and the dock.",
+  "PPYOPULI kindly offered warm hugs on West Green to anyone with chilly mittens.",
+  "DOA was caught attempting to trade a pine twig for an entire tray of scones.",
+  "KIMJA issued an official notice praising the village for very orderly snow shovelling.",
+  "THEpalee hosted a quiet teacup tasting on the open-air stage before the evening chill.",
+  "BBOOGYULI rolled into a shop basket and nearly got sold for two coins.",
+  "NONVER was seen nodding approvingly at a particularly round pebble by the Shore.",
+  "CHANDALEE practised acceptance speeches at the empty open-air stage at dawn.",
+  "Bongbongee led an impromptu hopscotch parade twice around the crystal fountain.",
+  "A brass key turned up inside the pet flap with no note attached.",
+  "The cafe clock chimed thirteen at noon and then politely corrected itself.",
+  "CHOITCHERRY quietly repaired a bent bench slat on West Green before anyone woke.",
+  "JJONGTORAM lost a friendly bet to TAMTAM over which duck would blink first.",
+  "SHUASUMI alphabetised the lost-and-found box by colour, material, and regret.",
+  "FOXDUNGEE and THEpalee spent a silent afternoon reading and sipping jasmine tea.",
+  "DOA and PPYOPULI were spotted debating whether warm rice counts as breakfast.",
+  "KIMJA and CHANDALEE could not agree on the proper height for the expedition arch flag.",
+  "O.C.L took turns testing the West Green skip rope while NONVER counted aloud.",
+  "BBOOGYULI and Bongbongee brightened a grey morning by racing past the plaza.",
+  "Notice: the Shore dock lantern has a fresh wick and no longer flickers during fishing."
+ ],
+ "weather": {
+  "clear": [
+   "Crisp blue sky over the plaza, with enough sunshine to make the fountain glint.",
+   "Clear and dry from West Green to the Shore; ideal weather for long strolls.",
+   "Bright winter sun all afternoon, though the air still nips at bare ears.",
+   "Not a cloud over CARATLAND today, and the open-air stage stays spotless."
+  ],
+  "snow": [
+   "Steady powder snow expected until tea, thickening the sled run nicely.",
+   "Light flurries drifting across East Green with very polite little gusts.",
+   "Thick white flakes on the way, so button up before visiting the dock.",
+   "Fresh snow settling on every roof like icing sugar on a warm cake."
+  ],
+  "petals": [
+   "A gentle pink breeze is carrying blossom petals straight through the plaza.",
+   "Soft petals swirling over the snowbanks, making even the fences look dressed up.",
+   "Warm currents bring a flurry of pastel petals past the expedition arch.",
+   "Expect pink petals on your scarf and a faintly floral breeze down at the Shore."
+  ],
+  "cloudy": [
+   "Soft woollen clouds overhead, keeping the village calm and cosy all day.",
+   "Grey skies with a silver lining near the Shore; fine weather for cafe cocoa.",
+   "A low blanket of cloud settles over the greens, with zero hurry in the wind.",
+   "Muted pastel light under steady cloud, just right for quiet fishing on the dock."
+  ]
+ },
+ "happenings": {
+  "derby": {
+   "title": "Shore Fishing Derby",
+   "blurb": "Cast from the dock all day for a bonus coin payout on every fish you land."
+  },
+  "hunt": {
+   "title": "Village Curio Hunt",
+   "blurb": "Extra trinkets and shiny finds are tucked into snowdrifts all over town."
+  },
+  "party": {
+   "title": "Plaza Tea Social",
+   "blurb": "Everyone is in a talkative mood, doubling friendship from every chat."
+  },
+  "concert": {
+   "title": "Stage Lantern Concert",
+   "blurb": "Lanterns glow on the open-air stage tonight for the village evening show."
+  },
+  "market": {
+   "title": "Village Snack Market",
+   "blurb": "Daniel's Shop and the cafe have halved prices on every snack until dusk."
+  }
+ },
+ "cards": {
+  "choitcherry": "If you ever need a heavy crate moved, just wave twice. Glad you moved here.",
+  "jjongtoram": "I bet ten acorns we stay proper mates for years. Best odds in the village.",
+  "shuasumi": "I straightened the corners of this card before signing. Tea on Sunday?",
+  "ocl": "All three of us signed this, mostly in the same spot. Save us a bench.",
+  "tamtam": "Keep this in your coat pocket for spare luck. It worked twice for me already.",
+  "foxdungee": "Folded the corner of my favourite chapter to say hello. Drop by the stove soon.",
+  "ppyopuli": "Forgive the faint steam smudge on the ink. Wishing you warm meals always.",
+  "doa": "Tried not to drop biscuit crumbs on this photo. Mostly succeeded. Lunch soon?",
+  "kimja": "Officially commending you for exemplary neighbourliness. Carry on splendidly.",
+  "thepalee": "Kettle is on whenever you pass the plaza. Two cups, zero hurry.",
+  "bboogyuli": "Smells faintly of citrus if you rub the corner. Thanks for keeping pace.",
+  "nonver": "Good coat, good snow, good company. No need to say much more than that.",
+  "chandalee": "Keep this card safe; my signature will be terribly famous by next winter.",
+  "bongbongee": "Added a tiny sparkle to the corner for you. Next skip-rope round is yours!",
+  "cinnamoroll": "Wrote this just before a soft nap by the cafe. Come cloud-watching soon."
+ },
+ "tips": [
+  "Keep snacks handy from Daniel's Shop; a well-fed pet explores with far more pep.",
+  "Handing a neighbour their favourite gift builds friendship faster than small talk.",
+  "Check the notice board each morning to spot village happenings and daily plans.",
+  "Wander past snowbanks and benches; curious finds often turn up in quiet corners.",
+  "Watch the bobber closely at the Shore dock and tug the moment it dips cleanly.",
+  "Evening concerts on the open-air stage are best enjoyed with a rested pet beside you.",
+  "Practise moves on West Green and East Green to sharpen timing for village games.",
+  "Every find you pick up adds a fresh entry and scrapbook note to your collection.",
+  "If your pet grows sleepy after a long outing, a quiet rest at home restores bounce.",
+  "Chatting with residents across the plaza can reveal handy tips and tiny local plans.",
+  "Save extra coins for Snack Market days, when every treat drops to half price.",
+  "Rare Shore fish prefer calm casts, so give the dock another try in different weather.",
+  "Wrapping up a small daily plan earns steady rewards without rushing your stroll.",
+  "Drop by the cafe after fishing or sledding; warm snacks lift low moods in seconds."
+ ]
+}

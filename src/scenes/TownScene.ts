@@ -5,7 +5,7 @@ import {
   townRosterAt,
   worldSceneSpawn,
 } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures, penguinDepthTarget } from '../sprites/pixelart';
+import { configurePlayerPenguin, layGround, prepareArt, penguinDepthTarget } from '../sprites';
 import { State, WELCOME_KEY } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
 import { Pet } from '../systems/Pet';
@@ -20,15 +20,14 @@ import type { WandererNpc } from '../systems/WandererNpc';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal, openNews, openPlans } from '../systems/journal';
+import { attachAmbience } from '../systems/ambience';
+import { scatterFinds, type Pickable } from '../systems/forage';
+import { showFor } from '../village/show';
 import {
   BUILDING_DISPLAY_H,
   FOUNTAIN_DISPLAY_H,
-  LAMP_DISPLAY_H,
-  placeGroundTile,
-  PROP_DISPLAY_H,
   scalePropToHeight,
-  SIGN_DISPLAY_H,
   TILE,
   TOWN_MAP_H,
   TOWN_MAP_W,
@@ -36,6 +35,7 @@ import {
   TOWN_WORLD_W,
   TREE_DISPLAY_H,
 } from '../systems/townMap';
+import { placeLabel, placeSpot, placeWaySign, type Spot } from '../systems/decor';
 import { initialTownPosition } from '../systems/townPosition';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
@@ -43,6 +43,7 @@ import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFac
 import { multiplayerBridge, type RemoteNpc } from '../systems/multiplayerBridge';
 import { partitionTownNpcSnapshot } from '../systems/networkNpcMotion';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
+import { TINT } from '../ui/theme';
 
 /** Expanded ice town — Club Penguin square + Dream Land winter whimsy. */
 const MAP_W = TOWN_MAP_W;
@@ -59,6 +60,9 @@ const HOUSE_POS = { tx: 16, ty: 4.6 };
 const SHOP_POS = { tx: 26, ty: 5.0 };
 const CAFE_POS = { tx: 6, ty: 5.0 };
 const FOUNTAIN_POS = { tx: 16, ty: 11.5 };
+const STAGE_POS = { tx: 24.4, ty: 18.4 };
+const STAGE_DISPLAY_H = 150;
+const BOARD_POS = { tx: 12.9, ty: 8.3 };
 
 /** East/west game-park exits — ice path rows leading off both map edges. */
 const PARK_GATE_TY = [10, 11] as const;
@@ -105,6 +109,7 @@ export class TownScene extends Phaser.Scene {
   private ignoreClicksUntil = 0;
   /** Solid hitboxes for outdoor décor (filled in scatterTownDecor). */
   private decoSolids: { x: number; y: number; w: number; h: number }[] = [];
+  private lamps: { x: number; y: number }[] = [];
   private worldMultiplayer!: WorldMultiplayer;
   private unsubscribeNpcs?: () => void;
   private wasMoving = false;
@@ -118,7 +123,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   create(data: { spawn?: 'house' | 'shop' | 'cafe' | 'shore' | 'east' | 'west' }) {
-    generateTextures(this);
+    prepareArt(this);
     this.interactables = [];
     this.menuOpen = false;
     this.wasMoving = false;
@@ -191,9 +196,11 @@ export class TownScene extends Phaser.Scene {
     this.miniteens = new MiniteenRoster(this);
     this.unsubscribeNpcs = multiplayerBridge.subscribeNpcs((rows) => this.syncNpcs(rows));
 
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
 
     this.buildColliders();
+    scatterFinds(this, 'town', this.interactables as Pickable[], this.decoSolids, () => this.hud.refresh());
+    attachAmbience(this, 'town', this.lamps);
 
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
@@ -223,11 +230,11 @@ export class TownScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
-        { name: 'Pet', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
-        { name: 'Quest', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
-        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
+        { name: 'Chat', icon: 'chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', icon: 'dance', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -331,77 +338,40 @@ export class TownScene extends Phaser.Scene {
 
     if (!localStorage.getItem(WELCOME_KEY)) {
       localStorage.setItem(WELCOME_KEY, '1');
-      toast(this, sx, sy - 70, `Welcome, ${State.data.petName}!`, '#ffe066');
+      toast(this, sx, sy - 70, `Welcome, ${State.data.petName}!`, TINT.deep);
+    } else if (State.village.news !== State.village.day) {
+      this.time.delayedCall(700, () => {
+        if (!this.menuOpen && !isUiBlocked()) openNews(this, this.menuCallbacks());
+      });
     }
   }
 
   private buildMap() {
-    // Soft snow base — each cell fills TILE×TILE so ground never leaves gaps.
-    for (let ty = 0; ty < MAP_H; ty++) {
-      for (let tx = 0; tx < MAP_W; tx++) {
-        const key = ty <= 1 ? 'tile-snow' : 'tile-grass';
-        placeGroundTile(this, tx, ty, key, -100);
-      }
-    }
-
-    // Large ice plaza — Club Penguin town-square feel.
-    for (let ty = 8; ty <= 15; ty++) {
-      for (let tx = 8; tx <= 24; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-plaza', -99);
-      }
-    }
-    // Inner sparkle ring around the fountain (deeper ice blue).
-    for (let ty = 10; ty <= 13; ty++) {
-      for (let tx = 14; tx <= 18; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-path', -98);
-      }
-    }
-
-    // South ice road → Shore.
-    for (let ty = 16; ty < MAP_H; ty++) {
-      for (const tx of [15, 16, 17]) {
-        placeGroundTile(this, tx, ty, 'tile-path', -99);
-      }
-    }
-    // East/west ice roads → game parks.
-    for (const ty of PARK_GATE_TY) {
-      for (let tx = 0; tx < MAP_W; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-path', -99);
-      }
-    }
-    // Paths up to each building front.
-    for (const band of [
-      { txs: [5, 6, 7], tys: [6, 7] },
-      { txs: [15, 16, 17], tys: [6, 7] },
-      { txs: [25, 26, 27], tys: [6, 7] },
-    ]) {
-      for (const tx of band.txs) {
-        for (const ty of band.tys) {
-          placeGroundTile(this, tx, ty, 'tile-path', -99);
-        }
-      }
-    }
+    const between = (value: number, low: number, high: number) => value >= low && value <= high;
+    const plaza = (tx: number, ty: number) => between(tx, 8, 24) && between(ty, 8, 15);
+    const buildingPath = (tx: number, ty: number) =>
+      between(ty, 6, 7) && [CAFE_POS.tx, HOUSE_POS.tx, SHOP_POS.tx].some((door) => between(tx, door - 1, door + 1));
+    layGround(this, 'town', MAP_W, MAP_H, [
+      { kind: 'snow', has: (_tx, ty) => ty <= 1 },
+      {
+        kind: 'path',
+        has: (tx, ty) =>
+          !plaza(tx, ty) && (between(ty, PARK_GATE_TY[0], PARK_GATE_TY[1]) || (between(tx, 15, 17) && ty >= 15) || buildingPath(tx, ty)),
+      },
+      { kind: 'paving', has: plaza },
+    ]);
 
     // Player's house — north of the ice plaza (large Imagine sprite).
     const house = this.add.image(HOUSE_POS.tx * TILE, HOUSE_POS.ty * TILE, 'house');
     scalePropToHeight(house, BUILDING_DISPLAY_H);
     house.setDepth(propDepth(house, (HOUSE_POS.ty + 0.55) * TILE));
     this.houseImg = house;
-    this.add
-      .text(HOUSE_POS.tx * TILE, HOUSE_POS.ty * TILE - house.displayHeight / 2 - 12, 'My House', {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#ffffff',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
+    placeLabel(this, house.x, house.y - house.displayHeight / 2 - 12, 'My House');
     this.interactables.push({
       x: HOUSE_POS.tx * TILE,
       y: (HOUSE_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: 'E / Space / click — Enter house',
+      label: 'E / Space / click: Enter house',
       action: () => this.scene.start('House'),
       targets: [house],
     });
@@ -412,21 +382,12 @@ export class TownScene extends Phaser.Scene {
     shop.setDepth(propDepth(shop, (SHOP_POS.ty + 0.55) * TILE));
     this.shopImg = shop;
     this.startShopChimneySmoke(shop);
-    this.add
-      .text(SHOP_POS.tx * TILE, SHOP_POS.ty * TILE - shop.displayHeight / 2 - 12, "Daniel's Shop", {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#ffffff',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
+    placeLabel(this, shop.x, shop.y - shop.displayHeight / 2 - 12, "Daniel's Shop");
     this.interactables.push({
       x: SHOP_POS.tx * TILE,
       y: (SHOP_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: "E / Space / click — Enter Daniel's Shop",
+      label: "E / Space / click: Enter Daniel's Shop",
       action: () => this.scene.start('Shop'),
       targets: [shop],
     });
@@ -436,148 +397,118 @@ export class TownScene extends Phaser.Scene {
     scalePropToHeight(cafe, BUILDING_DISPLAY_H);
     cafe.setDepth(propDepth(cafe, (CAFE_POS.ty + 0.55) * TILE));
     this.cafeImg = cafe;
-    this.add
-      .text(CAFE_POS.tx * TILE, CAFE_POS.ty * TILE - cafe.displayHeight / 2 - 12, 'Cafe Cinnamon', {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#ffe6f2',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
+    placeLabel(this, cafe.x, cafe.y - cafe.displayHeight / 2 - 12, 'Cafe Cinnamon');
     this.interactables.push({
       x: CAFE_POS.tx * TILE,
       y: (CAFE_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: 'E / Space / click — Enter Cafe Cinnamon',
+      label: 'E / Space / click: Enter Cafe Cinnamon',
       action: () => this.scene.start('ClothesShop'),
       targets: [cafe],
     });
 
     // Gate signs — parks east/west, shore south.
-    const gateSigns: { tx: number; ty: number; label: string }[] = [
-      { tx: 1.6, ty: 9.2, label: '← West Green' },
-      { tx: 30.4, ty: 9.2, label: 'East Green →' },
-      { tx: 18.2, ty: 18.2, label: 'The Shore ↓' },
-    ];
-    for (const g of gateSigns) {
-      const sign = this.add.image(g.tx * TILE, g.ty * TILE, 'signpost');
-      scalePropToHeight(sign, SIGN_DISPLAY_H);
-      sign.setDepth(propDepth(sign, g.ty * TILE + 14));
-      this.add
-        .text(g.tx * TILE, g.ty * TILE - sign.displayHeight / 2 - 10, g.label, {
-          fontFamily: 'monospace',
-          fontSize: '12px',
-          color: '#ffe066',
-          stroke: '#1a1a2e',
-          strokeThickness: 3,
-        })
-        .setOrigin(0.5)
-        .setDepth(900);
-    }
-
+    this.decoSolids = [];
+    for (const [tx, ty, words] of [
+      [1.6, 9.2, '← West Green'],
+      [30.4, 9.2, 'East Green →'],
+      [18.4, 18.2, 'The Shore ↓'],
+    ] as const) placeWaySign(this, tx, ty, words, this.decoSolids);
     this.scatterTownDecor();
-    // Solids after scatterTownDecor — it resets decoSolids.
-    for (const g of gateSigns) {
-      this.decoSolids.push({ x: g.tx * TILE, y: g.ty * TILE + 14, w: 28, h: 18 });
-    }
   }
 
-  /**
-   * Light outdoor décor — fountain landmark, a few benches/lamps, grass flowers.
-   * `solid` = [width, height, yOffset] for physics; omit for walk-through décor.
-   */
   private scatterTownDecor() {
-    type Spot = {
-      tex: string;
-      tx: number;
-      ty: number;
-      /** Target display height; defaults by texture kind. */
-      displayH?: number;
-      solid?: [number, number, number?];
-    };
-
-    const trees: Spot[] = [
-      { tex: 'tree', tx: 1.8, ty: 2.4, displayH: TREE_DISPLAY_H, solid: [48, 36, 22] },
-      { tex: 'tree', tx: 30.2, ty: 2.4, displayH: TREE_DISPLAY_H, solid: [48, 36, 22] },
-      { tex: 'tree', tx: 2.2, ty: 18.5, displayH: TREE_DISPLAY_H * 0.95, solid: [46, 34, 20] },
-      { tex: 'tree', tx: 29.8, ty: 18.5, displayH: TREE_DISPLAY_H * 0.95, solid: [46, 34, 20] },
-      { tex: 'tree', tx: 10.2, ty: 1.9, displayH: TREE_DISPLAY_H * 0.9, solid: [44, 32, 18] },
-      { tex: 'tree', tx: 22, ty: 1.9, displayH: TREE_DISPLAY_H * 0.9, solid: [44, 32, 18] },
+    const tree = (tex: 'tree' | 'pine', tx: number, ty: number, size = 1): Spot => ({
+      tex,
+      tx,
+      ty,
+      displayH: TREE_DISPLAY_H * (tex === 'pine' ? 1.12 : 1) * size,
+      solid: [46 * size, 34 * size, 38 * size],
+    });
+    const spots: Spot[] = [
+      tree('tree', 1.8, 2.4),
+      tree('pine', 30.4, 2.4),
+      tree('pine', 2, 19.2),
+      tree('tree', 30, 18.4),
+      tree('pine', 10.4, 1.9, 0.95),
+      tree('tree', 11.6, 2.3, 0.85),
+      tree('pine', 21.6, 1.9, 0.95),
+      tree('tree', 20.4, 2.4, 0.85),
+      tree('pine', 0.9, 6.4, 0.9),
+      tree('pine', 31, 6.6, 0.9),
+      tree('tree', 13.2, 20.2, 0.85),
+      { tex: 'bush', tx: 10.5, ty: 6.8, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'bush', tx: 21.5, ty: 6.7, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'bush', tx: 3.4, ty: 16.6, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'bush', tx: 28.8, ty: 15.6, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'topiary', tx: 14.1, ty: 6.9, displayH: 58, solid: [28, 20, 18] },
+      { tex: 'topiary', tx: 4.1, ty: 6.9, displayH: 58, solid: [28, 20, 18] },
+      { tex: 'topiary', tx: 28.2, ty: 6.9, displayH: 58, solid: [28, 20, 18] },
+      { tex: 'wildflower', tx: 4.4, ty: 13.2, displayH: 40 },
+      { tex: 'wildflower', tx: 27.8, ty: 12.8, displayH: 40 },
+      { tex: 'wildflower', tx: 3.2, ty: 18, displayH: 38 },
+      { tex: 'wildflower', tx: 12.4, ty: 17, displayH: 38 },
+      { tex: 'wildflower', tx: 20.2, ty: 16.9, displayH: 38 },
+      { tex: 'mushroom', tx: 9.6, ty: 20.4, displayH: 34 },
+      { tex: 'mushroom', tx: 28.2, ty: 20.3, displayH: 34 },
+      { tex: 'snowdrift', tx: 7.6, ty: 2.1, displayH: 40 },
+      { tex: 'snowdrift', tx: 24.6, ty: 2.1, displayH: 40 },
+      { tex: 'snowdrift', tx: 13.6, ty: 1.6, displayH: 34 },
+      { tex: 'bench', tx: 11.2, ty: 9.6, solid: [90, 28, 10] },
+      { tex: 'bench', tx: 20.8, ty: 9.5, solid: [90, 28, 10] },
+      { tex: 'bench', tx: 11.2, ty: 14.4, solid: [90, 28, 10] },
+      { tex: 'bench', tx: 20.8, ty: 14.3, solid: [90, 28, 10] },
+      { tex: 'streetlamp', tx: 8.4, ty: 8.4, solid: [22, 18, 32] },
+      { tex: 'streetlamp', tx: 23.6, ty: 8.4, solid: [22, 18, 32] },
+      { tex: 'streetlamp', tx: 8.4, ty: 14.8, solid: [22, 18, 32] },
+      { tex: 'streetlamp', tx: 23.6, ty: 14.8, solid: [22, 18, 32] },
+      { tex: 'barrel', tx: 9.2, ty: 7.2, displayH: 44, solid: [36, 28, 8] },
+      { tex: 'crate', tx: 22.8, ty: 7.2, displayH: 44, solid: [40, 28, 8] },
+      { tex: 'mailbox', tx: 18.4, ty: 7.1, displayH: 47, solid: [28, 22, 12] },
+      { tex: 'rock', tx: 2.6, ty: 13.6, displayH: 42, solid: [40, 26, 8] },
+      { tex: 'rock', tx: 29.4, ty: 13.4, displayH: 42, solid: [40, 26, 8] },
+      { tex: 'stump', tx: 4.6, ty: 20.4, displayH: 40, solid: [36, 20, 6] },
+      { tex: 'fence', tx: 5.4, ty: 15.9, displayH: 38, solid: [70, 14, 12] },
+      { tex: 'fence', tx: 26.6, ty: 15.9, displayH: 38, solid: [70, 14, 12] },
+      { tex: 'picnic', tx: 6.6, ty: 18.6, displayH: 66 },
+      { tex: 'swing', tx: 10.6, ty: 18.4, displayH: 84, solid: [84, 22, 34] },
+      { tex: 'balloons', tx: 21.2, ty: 17.7, displayH: 70 },
+      { tex: 'balloons', tx: 27.6, ty: 17.7, displayH: 70 },
     ];
-
-    const bushes: Spot[] = [
-      { tex: 'bush', tx: 10.5, ty: 6.8, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'bush', tx: 21.5, ty: 6.7, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'bush', tx: 3.4, ty: 16.8, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'bush', tx: 28.6, ty: 16.8, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'bush', tx: 12.2, ty: 19.2, displayH: PROP_DISPLAY_H * 0.8, solid: [36, 22, 6] },
-      { tex: 'bush', tx: 19.8, ty: 19.2, displayH: PROP_DISPLAY_H * 0.8, solid: [36, 22, 6] },
-    ];
-
-    // Winter berries / wildflowers on snow (outside the ice plaza).
-    const flowers: Spot[] = [
-      { tex: 'wildflower', tx: 4.2, ty: 3.6, displayH: 48 },
-      { tex: 'wildflower', tx: 27.8, ty: 3.5, displayH: 48 },
-      { tex: 'wildflower', tx: 3.6, ty: 17.4, displayH: 46 },
-      { tex: 'wildflower', tx: 28.4, ty: 17.3, displayH: 46 },
-      { tex: 'wildflower', tx: 12.5, ty: 2.2, displayH: 46 },
-      { tex: 'wildflower', tx: 19.5, ty: 2.1, displayH: 46 },
-      { tex: 'mushroom', tx: 4.8, ty: 19.6, displayH: 52 },
-      { tex: 'mushroom', tx: 27.2, ty: 19.5, displayH: 52 },
-    ];
-
-    const hardscape: Spot[] = [
-      {
-        tex: 'fountain',
-        tx: FOUNTAIN_POS.tx,
-        ty: FOUNTAIN_POS.ty,
-        displayH: FOUNTAIN_DISPLAY_H,
-        solid: [110, 70, 18],
-      },
-      { tex: 'bench', tx: 11.2, ty: 9.6, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'bench', tx: 20.8, ty: 9.5, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'bench', tx: 11.2, ty: 14.4, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'bench', tx: 20.8, ty: 14.3, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'streetlamp', tx: 8.4, ty: 8.4, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'streetlamp', tx: 23.6, ty: 8.4, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'streetlamp', tx: 8.4, ty: 14.8, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'streetlamp', tx: 23.6, ty: 14.8, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'barrel', tx: 9.2, ty: 7.2, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 34, 6] },
-      { tex: 'crate', tx: 22.8, ty: 7.2, displayH: PROP_DISPLAY_H * 0.85, solid: [44, 34, 6] },
-      { tex: 'mailbox', tx: 18.4, ty: 7.1, displayH: PROP_DISPLAY_H * 0.9, solid: [32, 28, 8] },
-      { tex: 'rock', tx: 3.2, ty: 13.6, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 28, 6] },
-      { tex: 'rock', tx: 28.8, ty: 13.5, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 28, 6] },
-      { tex: 'stump', tx: 5.5, ty: 20.2, displayH: 70, solid: [36, 22, 4] },
-      { tex: 'stump', tx: 26.5, ty: 20.1, displayH: 70, solid: [36, 22, 4] },
-    ];
-
-    this.decoSolids = [];
-    for (const spot of [...trees, ...bushes, ...flowers, ...hardscape]) {
-      const isFountain = spot.tex === 'fountain';
-      const img = isFountain
-        ? this.add.sprite(spot.tx * TILE, spot.ty * TILE, spot.tex)
-        : this.add.image(spot.tx * TILE, spot.ty * TILE, spot.tex);
-      const displayH =
-        spot.displayH ??
-        (spot.tex === 'tree' ? TREE_DISPLAY_H : spot.tex === 'streetlamp' ? LAMP_DISPLAY_H : PROP_DISPLAY_H);
-      scalePropToHeight(img, displayH);
-      // Always pass a ground Y. Flowers have no collider — without this,
-      // padded sprite feet sort south of characters standing in front of them.
-      const footY = spot.solid
-        ? spot.ty * TILE + (spot.solid[2] ?? 0)
-        : spot.ty * TILE;
-      img.setDepth(propDepth(img, footY));
-      if (isFountain && img instanceof Phaser.GameObjects.Sprite) {
-        if (this.anims.exists('fountain-splash')) img.play('fountain-splash');
-        this.startFountainRipples(spot.tx * TILE, spot.ty * TILE, footY);
-      }
-      if (spot.solid) {
-        const [sw, sh, oy = 0] = spot.solid;
-        this.decoSolids.push({ x: spot.tx * TILE, y: spot.ty * TILE + oy, w: sw, h: sh });
-      }
+    this.lamps = [];
+    for (const spot of spots) {
+      const image = placeSpot(this, spot, this.decoSolids);
+      if (spot.tex === 'streetlamp') this.lamps.push({ x: image.x, y: image.y - image.displayHeight * 0.34 });
     }
+    for (const image of [this.houseImg, this.shopImg, this.cafeImg]) this.lamps.push({ x: image.x, y: image.y + image.displayHeight * 0.16 });
+
+    const fountain = placeSpot(
+      this,
+      { tex: 'fountain', ...FOUNTAIN_POS, displayH: FOUNTAIN_DISPLAY_H, solid: [110, 60, 24] },
+      this.decoSolids,
+    );
+    this.startFountainRipples(fountain.x, fountain.y, fountain.depth);
+    const stage = placeSpot(this, { tex: 'stage', ...STAGE_POS, displayH: STAGE_DISPLAY_H, solid: [200, 90, 18] }, this.decoSolids);
+    const show = showFor();
+    if (show.concert) placeLabel(this, stage.x, stage.y - stage.displayHeight / 2 - 12, 'Concert today!');
+    this.lamps.push({ x: stage.x, y: stage.y });
+    this.interactables.push({
+      x: stage.x,
+      y: stage.y + 70,
+      radius: 110,
+      label: `E / Space / click: ${show.concert ? 'Join the Lantern Concert' : 'Watch the rehearsal'}`,
+      action: () => this.scene.start('Show'),
+      targets: [stage],
+    });
+    const board = placeSpot(this, { tex: 'noticeboard', ...BOARD_POS, displayH: 62, solid: [60, 18, 20] }, this.decoSolids);
+    this.interactables.push({
+      x: board.x,
+      y: board.y + 30,
+      radius: 62,
+      label: "E / Space / click: Read today's plans",
+      action: () => openPlans(this, this.menuCallbacks(), false),
+      targets: [board],
+    });
   }
 
   /**
@@ -681,7 +612,7 @@ export class TownScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — visit shop!',
+        emptyHint: 'no food, visit shop!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -716,10 +647,22 @@ export class TownScene extends Phaser.Scene {
     });
   }
 
+  private menuCallbacks() {
+    return {
+      closeMenu: () => {
+        this.hud.refresh();
+        this.closeMenu();
+      },
+      keepMenuOpen: () => {
+        this.menuOpen = true;
+      },
+    };
+  }
+
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -747,7 +690,7 @@ export class TownScene extends Phaser.Scene {
           x: npc.sprite.x,
           y: npc.sprite.y,
           radius: 55,
-          label: `E / Space / click — Talk to ${npc.name}`,
+          label: `E / Space / click: Talk to ${npc.name}`,
           action: () => {
             this.menuOpen = true;
             npc.talk({
@@ -899,7 +842,7 @@ export class TownScene extends Phaser.Scene {
       }
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

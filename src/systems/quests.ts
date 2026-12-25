@@ -101,7 +101,7 @@ export const QUESTS: Record<string, QuestDef> = {
       { id: 'macaron', count: 3, label: 'Mint Macaron' },
     ],
     offerLine:
-      'Bong! Bong! My feet want to sparkle! Clear Skip Rope 3 times — 25 jumps in a row each time — then bounce back to me!',
+      'Bong! Bong! My feet want to sparkle! Clear Skip Rope 3 times, 25 jumps in a row each time, then bounce back to me!',
     completeLine:
       'You hopped like a diamond in the sky! Snack time for my favourite CARAT!',
     requiresQuestId: BONGBONGEE_FISH_QUEST_ID,

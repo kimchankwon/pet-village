@@ -1,13 +1,12 @@
 import Phaser from 'phaser';
 import {
-  configureDancePenguin,
   configurePlayerPenguin,
   ensureRemotePenguinTextures,
   penguinDrawScale,
   penguinDepthTarget,
   penguinHeadAboveCentre,
   PENGUIN_FEET_BELOW_CENTRE,
-} from '../sprites/pixelart';
+} from '../sprites';
 import { Pet } from './Pet';
 import {
   multiplayerBridge,
@@ -68,6 +67,7 @@ import {
   accessoryWearable,
   type AccessoryId,
 } from './accessories';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 const REMOTE_INTERACTION_RADIUS = 92;
 
@@ -139,15 +139,14 @@ export type WorldMultiplayerOptions = {
 /** The shape the depth helpers actually read — lets a pose pass a stable foot Y. */
 type DepthTarget = { y: number; displayHeight: number; originY: number };
 
-function labelStyle(color = '#ffffff'): Phaser.Types.GameObjects.Text.TextStyle {
+function labelStyle(color: string = TINT.ink): Phaser.Types.GameObjects.Text.TextStyle {
   return {
-    fontFamily: 'monospace',
+    fontFamily: BODY_FONT,
+    fontStyle: 'bold',
     fontSize: '11px',
     color,
-    backgroundColor: '#18213bcc',
-    padding: { x: 4, y: 2 },
-    stroke: '#101426',
-    strokeThickness: 2,
+    backgroundColor: `${TINT.paper}e6`,
+    padding: { x: 7, y: 1 },
   };
 }
 
@@ -158,15 +157,14 @@ function labelStyle(color = '#ffffff'): Phaser.Types.GameObjects.Text.TextStyle 
  */
 function chatBubbleStyle(): Phaser.Types.GameObjects.Text.TextStyle {
   return {
-    fontFamily: 'monospace',
-    fontSize: '12px',
-    color: '#ffffff',
-    backgroundColor: '#2b2145ee',
-    padding: { x: 7, y: 5 },
+    fontFamily: BODY_FONT,
+    fontStyle: 'bold',
+    fontSize: '13px',
+    color: TINT.ink,
+    backgroundColor: TINT.white,
+    padding: { x: 11, y: 6 },
     align: 'center',
     wordWrap: { width: 176 },
-    stroke: '#101426',
-    strokeThickness: 3,
   };
 }
 
@@ -260,7 +258,7 @@ export class WorldMultiplayer {
     // distance, so a crowd reads the same way from either side of it. Your pet
     // already carries its own label (see Pet), so this is the player only.
     this.localPlayerLabel = scene.add
-      .text(this.localPlayer.x, this.localPlayer.y, localDisplayName(), labelStyle('#ffe066'))
+      .text(this.localPlayer.x, this.localPlayer.y, localDisplayName(), labelStyle(TINT.deep))
       .setOrigin(0.5, 1);
     this.localChat = createChatBubble(scene, this.localPlayer.x, this.localPlayer.y);
     // T is claimed here rather than in each scene: every world scene builds one
@@ -535,7 +533,7 @@ export class WorldMultiplayer {
     this.pendingWave = null;
     this.playLocalWave();
     multiplayerBridge.wave(avatar.row.sessionId);
-    toast(this.scene, this.localPlayer.x, this.localPlayer.y - 70, `You wave to ${avatar.row.name}!`, '#ffe066');
+    toast(this.scene, this.localPlayer.x, this.localPlayer.y - 70, `You wave to ${avatar.row.name}!`, TINT.deep);
   }
 
   /** Called off by any click elsewhere, and when the scene tears down. */
@@ -561,7 +559,7 @@ export class WorldMultiplayer {
     // walking would restamp the ring under your feet over and over.
     this.moveLocalTo(target.x, target.y, queued);
     if (!queued) {
-      toast(this.scene, this.localPlayer.x, this.localPlayer.y - 70, `Walking over to ${avatar.row.name}…`, '#bfe6ff');
+      toast(this.scene, this.localPlayer.x, this.localPlayer.y - 70, `Walking over to ${avatar.row.name}…`, TINT.soft);
     }
   }
 
@@ -614,7 +612,7 @@ export class WorldMultiplayer {
       x: selected.player.x,
       y: selected.player.y,
       radius: REMOTE_INTERACTION_RADIUS,
-      label: `E / Space / click — Wave to ${selected.row.name}`,
+      label: `E / Space / click: Wave to ${selected.row.name}`,
       action: () => this.waveTo(selected.row.sessionId),
       targets: [selected.player],
     };
@@ -636,9 +634,7 @@ export class WorldMultiplayer {
     }
     this.localPlayer.setVelocity(0, 0);
     this.localPlayer.stop().setFlipX(false).setTexture(cfg.localTextureKey, frame);
-    // All move sheets use dance-style registration so they stand idle-tall.
-    if (cfg.danceScale) configureDancePenguin(this.localPlayer);
-    else configurePlayerPenguin(this.localPlayer);
+    configurePlayerPenguin(this.localPlayer);
   }
 
   private syncRows(rows: RemotePresence[]) {
@@ -672,7 +668,7 @@ export class WorldMultiplayer {
       .text(local.x, local.y, presentation.playerLabel, labelStyle(presentation.labelColor))
       .setOrigin(0.5, 1);
     const petLabel = this.scene.add
-      .text(local.petX, local.petY, presentation.petLabel, labelStyle('#bfe6ff'))
+      .text(local.petX, local.petY, presentation.petLabel, labelStyle(TINT.soft))
       .setOrigin(0.5, 0);
     const remote: RemoteAvatar = {
       row,
@@ -742,7 +738,7 @@ export class WorldMultiplayer {
         remote.player.x,
         remote.player.y - penguinHeadAboveCentre(remote.player),
         `${row.name} waves hello!`,
-        '#bfe6ff',
+        TINT.soft,
       );
     }
     remote.lastWaveId = row.waveId;
@@ -853,9 +849,7 @@ export class WorldMultiplayer {
       const tex = remotePenguinEmoteTextureKey(remoteEmote, remote.color);
       if (this.scene.textures.exists(tex)) {
         remote.player.stop().setFlipX(false).setTexture(tex, emoteFrame);
-        const cfg = PENGUIN_EMOTE_CONFIG[remoteEmote];
-        if (cfg.danceScale) configureDancePenguin(remote.player);
-        else configurePlayerPenguin(remote.player);
+        configurePlayerPenguin(remote.player);
       } else {
         configurePlayerPenguin(remote.player);
       }

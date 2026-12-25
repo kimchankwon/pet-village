@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Menu, toast, type MenuOption } from './UI';
+import { openNeighbour } from './neighbour';
 import { State } from './GameState';
 import {
   BONGBONGEE_SHOP_ITEMS,
@@ -10,6 +11,7 @@ import {
   type AccessoryDef,
 } from './accessories';
 import { WandererNpc, type NpcTalkCallbacks } from './WandererNpc';
+import { TINT } from '../ui/theme';
 
 /**
  * Shy Cafe Cinnamon dialogue — soft, polite, a little hesitant.
@@ -22,8 +24,8 @@ const LINES = [
   'If you want to try something on… I’ll look away. Softly. Promise.',
   'Cafe Cinnamon’s rolls are the best… warm and swirly like my tail.',
   'I floated here on a cloud… then I opened this little shop. Is that okay…?',
-  'My ears go flap-flap when I’m happy. Oh — shopping counts as happy.',
-  'Puffle dig finds? I keep those on a soft shelf… puffles only, please.',
+  'My ears go flap-flap when I’m happy. Oh, shopping counts as happy.',
+  'Gemling dig finds? I keep those on a soft shelf… Gemlings only, please.',
   'Bongbongee outfits too… gem clips and soft tees. They only fit Bong pets.',
   'Um… I stock penguin things too. Scarves, toques… they only fit you, though.',
 ];
@@ -47,11 +49,36 @@ export class CinnamorollNpc extends WandererNpc {
   }
 
   protected override openTalk(cbs: NpcTalkCallbacks) {
-    const line = this.pickLine(LINES);
     this.playBounce();
+    openNeighbour(
+      {
+        id: 'cinnamoroll',
+        scene: this.scene,
+        face: this.faceKey(),
+        spot: () => this.sprite,
+        cheer: (ms = 1000) => this.emote('happy', ms),
+        hop: () => this.hop(28),
+        about: 'Runs Cafe Cinnamon · born on a cloud, flies with his ears',
+        lines: LINES,
+        more: (next) => [
+          {
+            label: 'Browse clothes',
+            icon: 'acc-red-scarf',
+            onSelect: () => {
+              next.keepMenuOpen();
+              this.openWardrobe(next);
+            },
+          },
+        ],
+      },
+      cbs,
+    );
+  }
+
+  private openWardrobe(cbs: NpcTalkCallbacks) {
     const menu = new Menu(
       this.scene,
-      'Cinnamoroll',
+      'Cafe Cinnamon clothes',
       [
         {
           label: 'Browse Cinnamoroll clothes',
@@ -75,15 +102,15 @@ export class CinnamorollNpc extends WandererNpc {
           },
         },
         {
-          label: 'Browse puffle dig clothes',
+          label: 'Browse Gemling clothes',
           icon: 'acc-puffle-tee',
           onSelect: () => {
             cbs.keepMenuOpen();
             this.openShop(
               cbs,
               PUFFLE_SHOP_ITEMS,
-              'Puffle Dig Finds',
-              'Puffles only · equip with P → Pet clothes',
+              'Gemling Dig Finds',
+              'Gemlings only · equip with P → Pet clothes',
             );
           },
         },
@@ -113,41 +140,19 @@ export class CinnamorollNpc extends WandererNpc {
             );
           },
         },
-        {
-          label: 'Ask about cinnamon rolls',
+      ],
+      {
+        subtitle: `You have ${State.coins} coins`,
+        anchor: 'bottom',
+        face: this.faceKey(),
+        back: {
+          label: '← Back to Cinnamoroll',
           onSelect: () => {
             cbs.keepMenuOpen();
-            this.emote('happy', 1200);
-            const follow = new Menu(
-              this.scene,
-              'Cinnamoroll',
-              [{ label: 'Mmm… thank you for asking.', onSelect: () => undefined }],
-              {
-                subtitle: 'Warm… swirly… the best smell in the sky. Ehehe~',
-                anchor: 'bottom',
-                face: this.faceKey(),
-                back: {
-                  label: '← Back to Cinnamoroll',
-                  onSelect: () => {
-                    cbs.keepMenuOpen();
-                    this.openTalk(cbs);
-                  },
-                },
-              },
-            );
-            follow.onClose = cbs.onClose;
+            this.openTalk(cbs);
           },
         },
-        {
-          label: 'Ask him to fly (ears flap-flap)',
-          onSelect: () => this.hop(28),
-        },
-        {
-          label: 'Say goodbye',
-          onSelect: () => this.emote('happy', 700),
-        },
-      ],
-      { subtitle: line, anchor: 'bottom', face: this.faceKey() },
+      },
     );
     menu.onClose = cbs.onClose;
   }
@@ -164,8 +169,8 @@ export class CinnamorollNpc extends WandererNpc {
       const tooPoor = !owned && State.coins < price;
       return {
         label: owned
-          ? `${item.name} — owned ✓`
-          : `${item.name} — ${price}c${tooPoor ? ' (need coins)' : ''}`,
+          ? `${item.name} · owned ✓`
+          : `${item.name} · ${price}c${tooPoor ? ' (need coins)' : ''}`,
         icon: item.texture,
         disabled: owned || tooPoor,
         onSelect: () => {
@@ -181,13 +186,13 @@ export class CinnamorollNpc extends WandererNpc {
                 onSelect: () => {
                   if (!State.buyAccessory(item.id)) {
                     this.emote('sad', 900);
-                    toast(this.scene, this.sprite.x, this.sprite.y - 28, '…not enough coins…', '#ffb3d1');
+                    toast(this.scene, this.sprite.x, this.sprite.y - 28, '…not enough coins…', TINT.deep);
                     cbs.keepMenuOpen();
                     this.openShop(cbs, items, title, note);
                     return;
                   }
                   this.emote('happy', 1200);
-                  toast(this.scene, this.sprite.x, this.sprite.y - 28, `Soft… enjoy the ${item.name}!`, '#a8e6cf');
+                  toast(this.scene, this.sprite.x, this.sprite.y - 28, `Soft… enjoy the ${item.name}!`, TINT.leaf);
                   cbs.onAccessoriesChanged?.();
                   cbs.keepMenuOpen();
                   this.openShop(
@@ -220,10 +225,10 @@ export class CinnamorollNpc extends WandererNpc {
       anchor: 'bottom',
       face: this.faceKey(),
       back: {
-        label: '← Back to Cinnamoroll',
+        label: '← Back to clothes',
         onSelect: () => {
           cbs.keepMenuOpen();
-          this.openTalk(cbs);
+          this.openWardrobe(cbs);
         },
       },
     });

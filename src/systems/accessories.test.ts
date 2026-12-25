@@ -9,11 +9,11 @@ import {
   isAccessoryId,
 } from './accessories';
 
-test('accessory world scale matches pet display height for 32px overlays', () => {
+test('accessory world scale matches pet display height for canvas-sized overlays', () => {
   assert.equal(accessoryWorldScale(40), 40 / ACCESSORY_CANVAS);
   assert.equal(accessoryWorldScale(40) * ACCESSORY_CANVAS, 40);
   // Kirby-sized display height still produces full-size clothes
-  assert.equal(accessoryWorldScale(40, 1) * 32, 40);
+  assert.equal(accessoryWorldScale(40, 1) * ACCESSORY_CANVAS, 40);
 });
 
 test('accessoryDrawPose flips horizontal offsets and applies species nudges', () => {
