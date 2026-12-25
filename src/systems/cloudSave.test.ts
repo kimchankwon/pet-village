@@ -31,6 +31,10 @@ function fullCloudSave(): Required<CloudSaveRow> {
     townPosition: { x: 100, y: 200, facing: 'side' },
     quests: { 'skip-rope-sparkle': 'active' },
     questCounters: { 'skip-rope-sparkle': 7 },
+    village: {
+      day: '2026-12-26', talked: ['doa'], gifted: ['doa'], favours: ['ocl'], claimed: ['chat3'], picked: ['town:1'],
+      progress: { chat: 2 }, points: { doa: 40 }, found: { acorn: 3 }, known: ['doa:cookie'], news: '2026-12-26',
+    },
   };
 }
 

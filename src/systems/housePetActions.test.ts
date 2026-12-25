@@ -27,7 +27,7 @@ test('standing next to a bed offers the tuck interaction', () => {
     petTucking: false,
   });
   assert.ok(interaction);
-  assert.equal(interaction.label, 'E / Space / click — Tuck Mochi into bed');
+  assert.equal(interaction.label, 'E / Space / click: Tuck Mochi into bed');
   assert.equal(interaction.x, 200);
   assert.equal(interaction.y, 200);
 });

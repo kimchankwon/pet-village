@@ -179,6 +179,6 @@ test('losing pays less per energy than winning', () => {
 });
 
 test('the too-tired message names the pet and the cost', () => {
-  assert.equal(tooTiredMessage('Mochi', 8), 'Mochi needs 8 energy to play — time for a nap!');
-  assert.equal(tooTiredMessage('', 5), 'Your pet needs 5 energy to play — time for a nap!');
+  assert.equal(tooTiredMessage('Mochi', 8), 'Mochi needs 8 energy to play. Time for a nap!');
+  assert.equal(tooTiredMessage('', 5), 'Your pet needs 5 energy to play. Time for a nap!');
 });

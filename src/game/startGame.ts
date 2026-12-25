@@ -16,6 +16,8 @@ import { SledRunScene } from '../scenes/SledRunScene';
 import { ExpeditionScene } from '../scenes/ExpeditionScene';
 import { PetFlapScene } from '../scenes/PetFlapScene';
 import { CafeBoardScene } from '../scenes/CafeBoardScene';
+import { ShowScene } from '../scenes/ShowScene';
+import { startAudio } from '../systems/audio';
 import { State } from '../systems/GameState';
 import { isTextEntryOpen, registerKeyboardCapture, syncKeyboardCapture } from '../systems/textEntry';
 import { BASE_HEIGHT, BASE_WIDTH, designSizeForHost } from './viewport';
@@ -41,6 +43,7 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
   // Size matches the host aspect (expanded from 800×600). FIT then scales
   // uniformly to fill the host — no letterbox, no stretched pixels.
   installCrispText();
+  startAudio();
   const initial = designSizeForHost(parent.clientWidth || BASE_WIDTH, parent.clientHeight || BASE_HEIGHT);
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
@@ -90,6 +93,7 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
       ExpeditionScene,
       PetFlapScene,
       CafeBoardScene,
+      ShowScene,
     ],
   });
 

@@ -16,6 +16,7 @@ export const ZOOM_DEFAULT_GAME = 1.0;
 
 export type ZoomKind = CameraZoomKind;
 
+const CHIP_ROW = 76;
 const UI_CAM_NAME = 'ui';
 const UI_FLAG = 'zoomUi';
 
@@ -205,8 +206,10 @@ export class CameraZoom {
     if (!world || this.destroyed) return;
     const cam = this.scene.cameras.main;
     const padX = Math.max(0, (cam.width / cam.zoom - world.width) / 2);
-    const padY = Math.max(0, (cam.height / cam.zoom - world.height) / 2);
-    cam.setBounds(world.x - padX, world.y - padY, world.width + padX * 2, world.height + padY * 2);
+    const chips = padX > 0 && cam.width > cam.height ? (CHIP_ROW * sceneUiScale(this.scene.scale)) / cam.zoom : 0;
+    const height = world.height + chips;
+    const padY = Math.max(0, (cam.height / cam.zoom - height) / 2);
+    cam.setBounds(world.x - padX, world.y - padY, world.width + padX * 2, height + padY * 2);
   };
 
   private blocked(): boolean {

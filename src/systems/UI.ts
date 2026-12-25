@@ -5,6 +5,7 @@ import { uiScaleFor } from '../game/viewport';
 import { markAsUi } from './cameraZoom';
 import { petTextureKey } from './pets';
 import { chipRow, HUD_PANEL_H, HUD_PANEL_W, hudPanel, promptCenterY, sceneUiScale, sceneView } from './hudLayout';
+import { playSound } from './audio';
 import { BODY_FONT, HEAD_FONT, hue, TINT } from '../ui/theme';
 
 const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
@@ -46,7 +47,7 @@ export class HUD {
   private k = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.root = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000);
+    this.root = scene.add.container(0, 0).setScrollFactor(0).setDepth(1190);
     markAsUi(scene, this.root);
     this.place();
     scene.scale.on('resize', this.place);
@@ -96,6 +97,7 @@ export class HUD {
   };
 
   refresh() {
+    if (!this.root.scene) return;
     const { k } = this;
     this.nameText?.setText(State.data.petName || 'Your pet');
     this.coinText?.setText(String(State.coins));
@@ -220,7 +222,18 @@ function menuUiScale(scene: Phaser.Scene): number {
 
 export class Menu {
   /** Open menus, oldest first — lets callers close the topmost (e.g. an I keypress). */
-  private static openStack: Menu[] = [];
+  private static openStack: { close(): void }[] = [];
+
+  static track(panel: { close(): void }) {
+    blockUi();
+    Menu.openStack.push(panel);
+  }
+
+  static untrack(panel: { close(): void }) {
+    const at = Menu.openStack.indexOf(panel);
+    if (at >= 0) Menu.openStack.splice(at, 1);
+    unblockUi();
+  }
 
   /** Close the topmost open menu. Returns true if one was closed. */
   static closeTop(): boolean {
@@ -551,6 +564,7 @@ export class Menu {
   private activate(optionIndex: number) {
     const entry = this.rows[optionIndex];
     if (!entry || entry.opt.disabled) return;
+    playSound('open');
     const fn = entry.opt.onSelect;
     const keep = entry.opt.keepOpen;
     // keepOpen handlers (page turns) close/rebuild themselves; don't double-close.
@@ -624,6 +638,7 @@ export function bottomButtons(scene: Phaser.Scene, buttons: BottomButtonDef[], b
     box.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
       if (isPointerUiBlocked()) return;
       before();
+      playSound('open');
       scene.tweens.add({ targets: root, scale: { from: 0.92, to: 1 }, duration: 160, ease: 'Back.easeOut' });
       def.onTap();
     });
@@ -648,7 +663,7 @@ export function bottomButtons(scene: Phaser.Scene, buttons: BottomButtonDef[], b
 }
 
 /** Leading keyboard hint on interaction prompts ("E / Space / click — Enter house"). */
-const TOUCH_PROMPT_KEYS = /^E(?: \/ Space)? \/ click — /;
+const TOUCH_PROMPT_KEYS = /^E(?: \/ Space)? \/ click: /;
 
 /** What a prompt says on a phone: the action alone ("Enter house"). */
 export function touchPromptText(msg: string): string {

@@ -38,6 +38,7 @@ import {
 } from '../systems/fishingMinigames';
 import { rippleWater } from '../systems/decor';
 import { BODY_FONT, hue, TINT } from '../ui/theme';
+import { rareFish } from '../village/finds';
 
 const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 
@@ -355,7 +356,7 @@ export class FishingScene extends Phaser.Scene {
     this.statusText.setText(bait > 0 ? (rested ? 'Ready to cast' : 'Too tired to cast') : 'Out of bait');
     this.hintText.setText(
       bait <= 0
-        ? 'Back to shore — Daniel sells bait for 3 coins'
+        ? 'Back to shore. Daniel sells bait for 3 coins'
         : rested
           ? `Each cast uses 1 bait and ${FISHING_ENERGY_PER_CAST} energy · Drag opposite the cast · Farther = bigger fish`
           : tooTiredMessage(State.data.petName, FISHING_ENERGY_PER_CAST),
@@ -466,11 +467,11 @@ export class FishingScene extends Phaser.Scene {
     }
     if (!State.removeItem(FISHING_BAIT_ID)) {
       this.statusText.setText('Out of bait');
-      this.hintText.setText('Back to shore — Daniel sells bait for 3 coins');
+      this.hintText.setText('Back to shore. Daniel sells bait for 3 coins');
       toast(this, this.cameras.main.width / 2, 200, 'No bait left!', TINT.deep);
       return;
     }
-    State.spendEnergy(FISHING_ENERGY_PER_CAST);
+    State.spendEnergy(FISHING_ENERGY_PER_CAST, null);
     this.mode = 'casting';
     const baitLeft = fishingBaitCount(State.data.inventory);
     this.statusText.setText(`Casting… · ${baitLeft} bait left`);
@@ -654,7 +655,7 @@ export class FishingScene extends Phaser.Scene {
 
   private minigameStatus(): string {
     if (this.minigame === 'keepitin') {
-      return this.keepState?.inZone ? 'On it — keep it in!' : 'Get the bar under it!';
+      return this.keepState?.inZone ? 'On it, keep it in!' : 'Get the bar under it!';
     }
     const state = this.sweepState;
     if (!state || !this.sweepCfg) return 'Tap in the green';
@@ -723,7 +724,7 @@ export class FishingScene extends Phaser.Scene {
 
   /** Only way to lose a bite outright: never tapping inside the window. */
   private missBite() {
-    this.failCast('Too slow — it spat the hook…', TINT.soft, 500);
+    this.failCast('Too slow, it spat the hook…', TINT.soft, 500);
   }
 
   private fishEscaped() {
@@ -782,7 +783,8 @@ export class FishingScene extends Phaser.Scene {
       },
     });
 
-    State.addItem(tier.id);
+    const landed = rareFish(tier.id) ?? tier.id;
+    State.addItem(landed);
     const isBest = State.recordCatch(size);
     const cheer = State.rewardFishingCatch(tier.id);
 
@@ -799,7 +801,7 @@ export class FishingScene extends Phaser.Scene {
       `${isBest ? 'New best catch!' : 'Nice catch!'} +${cheer} happy`,
       TINT.leaf,
     );
-    this.time.delayedCall(420, () => this.showCatchCard(tier.id, size, isBest));
+    this.time.delayedCall(420, () => this.showCatchCard(landed, size, isBest));
   }
 
   private showCatchCard(itemId: string, size: number, isBest: boolean) {
@@ -823,7 +825,7 @@ export class FishingScene extends Phaser.Scene {
       .setDepth(1601);
     const fishImg = this.add.image(cx, cy - 42 * s, def.texture).setScale(2.8 * s).setScrollFactor(0).setDepth(1601);
     const sizeLine = this.add
-      .text(cx, cy + 26 * s, `${def.name} — ${size}cm`, { ...FONT, fontSize: uiPx(16, s) })
+      .text(cx, cy + 26 * s, `${def.name}, ${size} cm`, { ...FONT, fontSize: uiPx(16, s) })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
@@ -842,7 +844,7 @@ export class FishingScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const tip = this.add
-      .text(cx, cy + 76 * s, 'Added to inventory — feed your pet!', {
+      .text(cx, cy + 76 * s, 'In your bag: feed it, gift it or sell it', {
         ...FONT,
         fontSize: panelPx(12, s, this.k),
         color: TINT.leaf,
@@ -1024,7 +1026,7 @@ export class FishingScene extends Phaser.Scene {
           onSelect: () => this.scene.start('Shore', { spawn: 'fishing' }),
         },
       ],
-      'This cast ends here — its bait is already used; kept fish stay in your inventory',
+      'This cast ends here. Its bait is already used; kept fish stay in your inventory',
     );
     menu.onClose = () => {
       this.menuOpen = false;

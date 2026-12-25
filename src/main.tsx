@@ -13,7 +13,7 @@ void gameFonts();
 
 const url = import.meta.env.VITE_CONVEX_URL;
 if (!url) {
-  throw new Error('Missing VITE_CONVEX_URL — run `npx convex dev` and check .env.local');
+  throw new Error('Missing VITE_CONVEX_URL, run `npx convex dev` and check .env.local');
 }
 
 const convex = new ConvexReactClient(url);

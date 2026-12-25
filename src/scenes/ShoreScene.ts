@@ -13,7 +13,9 @@ import { attachCameraZoom, type CameraZoom } from '../systems/cameraZoom';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { attachAmbience } from '../systems/ambience';
+import { scatterFinds, type Pickable } from '../systems/forage';
 import {
   DOCK_DISPLAY_H,
   SHORE_DOCK,
@@ -74,6 +76,7 @@ export class ShoreScene extends Phaser.Scene {
   private glowed: (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[] = [];
   private ignoreClicksUntil = 0;
   private decoSolids: { x: number; y: number; w: number; h: number }[] = [];
+  private lamps: { x: number; y: number }[] = [];
   private dockImg!: Phaser.GameObjects.Image;
   private worldMultiplayer!: WorldMultiplayer;
 
@@ -136,6 +139,8 @@ export class ShoreScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.buildColliders();
+    scatterFinds(this, 'shore', this.interactables as Pickable[], this.decoSolids, () => this.hud.refresh());
+    attachAmbience(this, 'shore', this.lamps);
 
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
@@ -265,7 +270,7 @@ export class ShoreScene extends Phaser.Scene {
       x: SHORE_DOCK.tx * TILE,
       y: SHORE_DOCK.ty * TILE,
       radius: 120,
-      label: `E / Space / click — Go fishing · ${fishingBaitCount(State.data.inventory)} bait`,
+      label: `E / Space / click: Go fishing · ${fishingBaitCount(State.data.inventory)} bait`,
       action: () => this.goFishing(),
       targets: [this.dockImg],
     });
@@ -303,7 +308,11 @@ export class ShoreScene extends Phaser.Scene {
       { tex: 'lighthouse', tx: 3.4, ty: 12.4, displayH: 150 },
       { tex: 'campfire', tx: 5.2, ty: 7.2, displayH: 44, solid: [40, 20, 10] },
     ];
-    for (const spot of spots) placeSpot(this, spot, this.decoSolids);
+    this.lamps = [];
+    for (const spot of spots) {
+      const image = placeSpot(this, spot, this.decoSolids);
+      if (['streetlamp', 'lighthouse', 'campfire'].includes(spot.tex)) this.lamps.push({ x: image.x, y: image.y - image.displayHeight * (spot.tex === 'campfire' ? 0 : 0.34) });
+    }
   }
 
   private buildColliders() {
@@ -328,7 +337,7 @@ export class ShoreScene extends Phaser.Scene {
         this,
         this.player.x,
         this.player.y - 56,
-        'You need bait — Daniel sells it for 3 coins!',
+        'You need bait. Daniel sells it for 3 coins!',
         TINT.deep,
       );
       return;
@@ -367,7 +376,7 @@ export class ShoreScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — try fishing!',
+        emptyHint: 'no food, try fishing!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -405,7 +414,7 @@ export class ShoreScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -431,7 +440,7 @@ export class ShoreScene extends Phaser.Scene {
           x: npc.sprite.x,
           y: npc.sprite.y,
           radius: 55,
-          label: `E / Space / click — Talk to ${npc.name}`,
+          label: `E / Space / click: Talk to ${npc.name}`,
           action: () => {
             this.menuOpen = true;
             npc.talk({
@@ -538,7 +547,7 @@ export class ShoreScene extends Phaser.Scene {
       this.setHighlight(undefined);
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

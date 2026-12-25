@@ -148,7 +148,7 @@ export class PetFlapScene extends Phaser.Scene {
       const cost = PET_FLAP_ENERGY_COST[difficulty];
       const tired = !State.hasEnergy(cost);
       return {
-        label: `${cfg.label} · ${cfg.pillars} pillars · ${cost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${cfg.label} · ${cfg.pillars} pillars · ${cost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.beginRun(difficulty),
       };
@@ -158,7 +158,7 @@ export class PetFlapScene extends Phaser.Scene {
     const menu = new Menu(this, 'Pet Flap', [option('easy'), option('normal'), option('hard')], {
       subtitle: rested
         ? `Flap ${name} through every gap · energy is spent per run`
-        : `Too tired for even Easy — ${GAME_MIN_ENERGY.PetFlap} energy needed. Tuck ${name} into bed!`,
+        : `Too tired for even Easy. ${GAME_MIN_ENERGY.PetFlap} energy needed. Tuck ${name} into bed!`,
     });
     menu.onClose = () => {
       this.menuOpen = false;

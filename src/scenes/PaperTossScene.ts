@@ -349,7 +349,7 @@ export class PaperTossScene extends Phaser.Scene {
       const cost = PAPER_TOSS_ENERGY_COST[d];
       const tired = !State.hasEnergy(cost);
       return {
-        label: `${DIFFICULTY_LABEL[d]} · levels ${a}–${b} · ${cost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${DIFFICULTY_LABEL[d]} · levels ${a}–${b} · ${cost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.beginRun(d),
       };
@@ -361,7 +361,7 @@ export class PaperTossScene extends Phaser.Scene {
       {
         subtitle: State.hasEnergy(GAME_MIN_ENERGY.PaperToss)
           ? `Best of ${THROWS_PER_STAGE} per level · clear 2 levels · fail after ${MAX_MISSES + 1} misses`
-          : `Too tired for even Easy — ${GAME_MIN_ENERGY.PaperToss} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
+          : `Too tired for even Easy. ${GAME_MIN_ENERGY.PaperToss} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
       },
     );
     menu.onClose = () => {
@@ -619,7 +619,7 @@ export class PaperTossScene extends Phaser.Scene {
         { label: 'Keep playing', onSelect: () => {} },
         { label: 'Back outside', onSelect: () => this.leaveToPark() },
       ],
-      'The round ends here — coins earned are yours',
+      'The round ends here. Coins earned are yours',
     );
     menu.onClose = () => {
       this.menuOpen = false;
@@ -783,7 +783,7 @@ export class PaperTossScene extends Phaser.Scene {
       this,
       this.cameras.main.width / 2,
       180,
-      `Level cleared! Level 2/2 — ${DIFFICULTY_LABEL[this.difficulty]}`,
+      `Level cleared! Level 2/2: ${DIFFICULTY_LABEL[this.difficulty]}`,
       TINT.deep,
     );
     this.newThrow();

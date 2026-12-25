@@ -60,5 +60,6 @@ export function hydrationFromCloudSave(
     townPosition: cloudSave.townPosition,
     quests: cloudSave.quests,
     questCounters: cloudSave.questCounters,
+    village: cloudSave.village,
   };
 }

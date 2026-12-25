@@ -14,12 +14,16 @@ import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZo
 import { addRoomHint } from '../systems/roomHint';
 import { sceneUiScale } from '../systems/hudLayout';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { playSound, setMood } from '../systems/audio';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { bedTuckAvailability, nearestBedInteraction } from '../systems/housePetActions';
 import { BODY_FONT, TINT } from '../ui/theme';
+import { safeArea } from '../game/safeArea';
+
+const FURNITURE_SCALE = 1.6;
 
 const TILE = 48;
 const COLS = 12;
@@ -66,6 +70,8 @@ export class HouseScene extends Phaser.Scene {
 
   create() {
     prepareArt(this);
+    setMood('indoors');
+    playSound('door');
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.placing = null;
@@ -137,7 +143,7 @@ export class HouseScene extends Phaser.Scene {
     // Clickable Decorate button (scaled with the HUD on phones).
     const uiK = sceneUiScale(this.scale);
     const decorateBtn = this.add
-      .text(this.cameras.main.width - 10, 10, 'Decorate', {
+      .text(this.cameras.main.width - Math.max(10, safeArea().right) * uiK, 10 * uiK, 'Decorate', {
         fontFamily: BODY_FONT, fontStyle: 'bold',
         fontSize: `${Math.round(18 * uiK)}px`,
         color: TINT.leaf,
@@ -149,7 +155,7 @@ export class HouseScene extends Phaser.Scene {
       })
       .setOrigin(1, 0)
       .setScrollFactor(0)
-      .setDepth(1000)
+      .setDepth(1190)
       .setInteractive({ useHandCursor: true });
     decorateBtn.on('pointerover', () => decorateBtn.setColor(TINT.deep));
     decorateBtn.on('pointerout', () => decorateBtn.setColor(TINT.leaf));
@@ -160,7 +166,7 @@ export class HouseScene extends Phaser.Scene {
     });
     // On phones the hint wraps under the Decorate button instead of running into it.
     const houseHint = addRoomHint(this, {
-      desktop: 'Your House — I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave',
+      desktop: 'Your House · I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave',
       touch: 'Your House',
       top: decorateBtn.y + decorateBtn.height + 6,
       reserveRight: decorateBtn.width + 10,
@@ -221,7 +227,7 @@ export class HouseScene extends Phaser.Scene {
           this.clickMove.clear();
           const menu = new Menu(
             this,
-            bedTuck ? `${name} — tuck ${State.data.petName || 'Pet'} in?` : 'Pick up furniture?',
+            bedTuck ? `${name}, tuck ${State.data.petName || 'Pet'} in?` : 'Pick up furniture?',
             [
               ...(bedTuck
                 ? [{
@@ -249,7 +255,7 @@ export class HouseScene extends Phaser.Scene {
                 },
               },
             ],
-            bedTuck ? `${State.data.petName || 'Pet'} naps here — or pack the bed away` : `${name} goes back to your inventory`,
+            bedTuck ? `${State.data.petName || 'Pet'} naps here, or pack the bed away` : `${name} goes back to your inventory`,
           );
           menu.onClose = () => {
             this.menuOpen = false;
@@ -299,7 +305,7 @@ export class HouseScene extends Phaser.Scene {
         x: this.doorCenterX,
         y: this.doorCenterY,
         radius: 55,
-        label: 'E / Space / click — Leave house',
+        label: 'E / Space / click: Leave house',
         action: () => this.scene.start('Town', { spawn: 'house' }),
       };
     }
@@ -366,7 +372,7 @@ export class HouseScene extends Phaser.Scene {
       if (!def) continue;
       const x = this.roomX + p.gx * TILE + TILE / 2;
       const y = ROOM_Y + p.gy * TILE + TILE / 2;
-      const img = this.add.image(x, y, def.texture).setScale(1.2);
+      const img = this.add.image(x, y, def.texture).setScale(FURNITURE_SCALE);
       img.setData('gx', p.gx).setData('gy', p.gy);
       img.setDepth(p.id === 'rug' ? -50 : feetDepth(img));
       this.furnitureSprites.push(img);
@@ -376,7 +382,7 @@ export class HouseScene extends Phaser.Scene {
   private openDecorateMenu() {
     const furniture = Object.entries(State.data.inventory).filter(([id]) => ITEMS[id]?.kind === 'furniture');
     if (furniture.length === 0) {
-      toast(this, this.cameras.main.width / 2, this.cameras.main.height / 2, 'No furniture in inventory — visit the shop!', TINT.alert);
+      toast(this, this.cameras.main.width / 2, this.cameras.main.height / 2, 'No furniture in inventory. Visit the shop!', TINT.alert);
       return;
     }
     this.menuOpen = true;
@@ -391,7 +397,7 @@ export class HouseScene extends Phaser.Scene {
         },
       };
     });
-    const menu = new Menu(this, 'Decorate — pick an item', options, 'Then click a floor tile to place it');
+    const menu = new Menu(this, 'Decorate: pick an item', options, 'Then click a floor tile to place it');
     menu.onClose = () => {
       this.menuOpen = false;
       this.ignoreClicksUntil = this.time.now + 200;
@@ -401,7 +407,7 @@ export class HouseScene extends Phaser.Scene {
   private startPlacing(id: string) {
     this.placing = id;
     blockUi();
-    this.ghost = this.add.image(0, 0, ITEMS[id].texture).setAlpha(0.6).setScale(1.2).setDepth(3000);
+    this.ghost = this.add.image(0, 0, ITEMS[id].texture).setAlpha(0.6).setScale(FURNITURE_SCALE).setDepth(3000);
   }
 
   private stopPlacing() {
@@ -486,7 +492,7 @@ export class HouseScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen || this.placing) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => {
         this.menuOpen = false;
         this.ignoreClicksUntil = this.time.now + 200;
@@ -606,7 +612,7 @@ export class HouseScene extends Phaser.Scene {
       this.scene.start('Town', { spawn: 'house' });
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (!this.placing && Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

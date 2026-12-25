@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { characterDepth } from './depth';
 import { State } from './GameState';
 import { Menu, toast, type MenuOption } from './UI';
+import { openNeighbour } from './neighbour';
 import { miniteenDrawScale } from './miniteen';
 import {
   BONGBONGEE_FISH_QUEST_ID,
@@ -21,8 +22,8 @@ import { BODY_FONT, TINT } from '../ui/theme';
 
 const LINES = [
   'Hihi~ I’m Bongbongee! CARATs call me the little diamond friend.',
-  'Pink on top, white below, and “17” on my cheeks — that’s me!',
-  'Cafe Cinnamon has outfits that fit me — gem clips, mint puffs… sparkly!',
+  'Pink on top, white below, and “17” on my cheeks, that’s me!',
+  'Cafe Cinnamon has outfits that fit me, gem clips, mint puffs… sparkly!',
   'Bong! Bong! Let’s sparkle together.',
   'Mingyu drew me for CARATLAND 2018. I’m basically art.',
   'Visit Cafe Cinnamon if you want diamond clothes for a Bongbongee pet!',
@@ -85,64 +86,25 @@ export class BongbongeeNpc extends WandererNpc {
   }
 
   protected override openTalk(cbs: NpcTalkCallbacks) {
-    const line = this.pickLine(LINES);
     this.playBounce();
-    const options: MenuOption[] = [];
-
-    for (const questId of BONGBONGEE_QUEST_IDS) {
-      this.pushQuestTalkOptions(cbs, options, questId);
-    }
-
-    options.push(
+    openNeighbour(
       {
-        label: 'Ask about the diamond',
-        onSelect: () => {
-          cbs.keepMenuOpen();
-          this.emote('happy', 1200);
-          const follow = new Menu(
-            this.scene,
-            'Bongbongee',
-            [{ label: 'Shine on, little diamond.', onSelect: () => undefined }],
-            {
-              subtitle: 'Every CARAT is a diamond — that’s why I sparkle!',
-              anchor: 'bottom',
-              face: this.faceKey(),
-            },
-          );
-          follow.onClose = cbs.onClose;
+        id: 'bongbongee',
+        scene: this.scene,
+        face: this.faceKey(),
+        spot: () => this.sprite,
+        cheer: (ms = 1000) => this.emote('happy', ms),
+        hop: () => this.hop(22),
+        about: 'The little diamond mascot of CARATLAND · Cafe Cinnamon sells their outfits',
+        lines: LINES,
+        more: (next) => {
+          const options: MenuOption[] = [];
+          for (const questId of BONGBONGEE_QUEST_IDS) this.pushQuestTalkOptions(next, options, questId);
+          return options;
         },
       },
-      {
-        label: 'Where do I get your outfits?',
-        onSelect: () => {
-          cbs.keepMenuOpen();
-          this.emote('happy', 1000);
-          const follow = new Menu(
-            this.scene,
-            'Bongbongee',
-            [{ label: 'Thanks, Bong!', onSelect: () => undefined }],
-            {
-              subtitle:
-                'Cafe Cinnamon stocks Aqua Gem Clips, Mint Cap Puffs, Diamond Tees, and Carat Sashes — Bongbongee pets only!',
-              anchor: 'bottom',
-              face: this.faceKey(),
-            },
-          );
-          follow.onClose = cbs.onClose;
-        },
-      },
-      {
-        label: 'Ask for a bounce',
-        onSelect: () => this.hop(22),
-      },
+      cbs,
     );
-
-    const menu = new Menu(this.scene, 'Bongbongee', options, {
-      subtitle: line,
-      anchor: 'bottom',
-      face: this.faceKey(),
-    });
-    menu.onClose = cbs.onClose;
   }
 
   private pushQuestTalkOptions(
@@ -181,10 +143,10 @@ export class BongbongeeNpc extends WandererNpc {
     const turnInLabel =
       progressKindOf(def) === 'skipRopeClear'
         ? ready
-          ? 'I cleared Skip Rope 3× — claim reward!'
+          ? 'I cleared Skip Rope 3×. Claim reward!'
           : `Skip Rope progress (${progress})`
         : ready
-          ? `Give 3× Mint Bass — claim reward!`
+          ? `Give 3× Mint Bass and claim the reward`
           : `Hand over Mint Bass (${progress})`;
 
     options.push({
@@ -253,8 +215,8 @@ export class BongbongeeNpc extends WandererNpc {
         : `Need: ${def.itemCount}× ${def.itemLabel}`;
     const acceptHint =
       progressKindOf(def) === 'skipRopeClear'
-        ? 'Yay! Hit the Skip Rope booth in the arcade greens — 25 jumps in a row counts as one clear. Press Q to track the quest!'
-        : 'Yay! Catch Mint Bass at the Shore — cast farther for better odds. Press Q to track the quest!';
+        ? 'Yay! Hit the Skip Rope booth in the West Green. 25 jumps in a row counts as one clear. Your Journal tracks the quest!'
+        : 'Yay! Catch Mint Bass at the Shore. Cast farther for better odds. Your Journal tracks the quest!';
     const acceptLabel =
       progressKindOf(def) === 'skipRopeClear' ? 'I’ll hop to it!' : 'I’ll bring the bass!';
 

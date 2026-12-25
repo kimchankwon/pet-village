@@ -53,7 +53,7 @@ export function previewPetFood(pet: FeedablePetStats, item: PetFoodLike): PetFoo
  */
 export function petFoodEffectLabel(pet: FeedablePetStats, item: PetFoodLike): string {
   const { hungerGain, happinessGain, wasted } = previewPetFood(pet, item);
-  if (wasted) return 'no effect — already full';
+  if (wasted) return 'no effect, already full';
   const parts: string[] = [];
   if (hungerGain > 0) parts.push(`+${hungerGain} food`);
   if (happinessGain > 0) parts.push(`+${happinessGain} happy`);

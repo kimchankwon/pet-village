@@ -612,7 +612,7 @@ export class WorldMultiplayer {
       x: selected.player.x,
       y: selected.player.y,
       radius: REMOTE_INTERACTION_RADIUS,
-      label: `E / Space / click — Wave to ${selected.row.name}`,
+      label: `E / Space / click: Wave to ${selected.row.name}`,
       action: () => this.waveTo(selected.row.sessionId),
       targets: [selected.player],
     };

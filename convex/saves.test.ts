@@ -42,6 +42,23 @@ describe('canonical cloud saves', () => {
     expect(docs.names).toMatchObject({ petName: 'Mochi', petNameKey: 'mochi' });
   });
 
+  test('friendships and the collection survive a save, and older saves still work', async () => {
+    const t = convexTest(schema, modules);
+    const userId = await t.run((ctx) => ctx.db.insert('users', { name: 'Alice' }));
+    const read = () => t.run((ctx) => ctx.db.query('saves').withIndex('by_user', (q) => q.eq('userId', userId)).unique());
+    const village = {
+      day: '2026-12-26', talked: ['doa'], gifted: [], favours: [], claimed: [], picked: ['town:0'], progress: { chat: 1 },
+      points: { doa: 3 }, found: { acorn: 1 }, known: ['doa:cookie'], news: '2026-12-26',
+    };
+
+    await t.mutation((ctx) => upsertCanonicalSave(ctx, userId, save('Mochi')));
+    expect((await read())?.village).toBeUndefined();
+    await t.mutation((ctx) => upsertCanonicalSave(ctx, userId, { ...save('Mochi'), village }));
+    await t.mutation((ctx) => upsertCanonicalSave(ctx, userId, save('Mochi')));
+
+    expect((await read())?.village).toEqual(village);
+  });
+
   test('adoption stores the canonical display name on the account', async () => {
     const t = convexTest(schema, modules);
     // Password sign-ups arrive with no provider name at all.

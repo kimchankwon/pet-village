@@ -124,7 +124,7 @@ export class CafeBoardScene extends Phaser.Scene {
     const menu = new Menu(this, 'Play Cinna', [pickGame('fourInARow'), pickGame('ticTacToe')], {
       subtitle: rested
         ? 'Win for coins · a draw still pays a little'
-        : `Too tired to play — ${GAME_MIN_ENERGY.CafeBoard} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
+        : `Too tired to play. ${GAME_MIN_ENERGY.CafeBoard} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
     });
     menu.onClose = () => this.afterPickerClosed();
   }
@@ -138,7 +138,7 @@ export class CafeBoardScene extends Phaser.Scene {
       const tired = !State.hasEnergy(cost);
       const win = BOARD_REWARDS[this.boardGame][difficulty].coins;
       return {
-        label: `${BOARD_DIFFICULTY_LABELS[difficulty]} · ${cost} energy · win ${win} coins${tired ? ' — too tired!' : ''}`,
+        label: `${BOARD_DIFFICULTY_LABELS[difficulty]} · ${cost} energy · win ${win} coins${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.begin(difficulty),
       };
@@ -182,11 +182,24 @@ export class CafeBoardScene extends Phaser.Scene {
 
   // ── Board ─────────────────────────────────────────────────────────────────
 
+  private sideBySide() {
+    const { width, height } = this.cameras.main;
+    return width > height * 1.2;
+  }
+
   private layoutBoard() {
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
     const { width, height } = BOARD_GRIDS[this.boardGame];
     const pad = 16 * this.k;
+    if (this.sideBySide()) {
+      const tall = viewH - 52 * this.k;
+      this.cell = Math.floor(Math.min((this.boardGame === 'fourInARow' ? 84 : 150) * this.k, tall / height, (viewW * 0.5) / width));
+      this.boardX = Math.round(viewW * 0.58 - (this.cell * width) / 2);
+      this.boardY = Math.round((viewH - this.cell * height) / 2);
+      this.statusText.setOrigin(0.5, 0).setX(this.boardX / 2 + 18 * this.k);
+      return;
+    }
     const top = this.headerBottom + 84 * this.k;
     const maxCell = this.boardGame === 'fourInARow' ? 84 : 150;
     // Cinna and her name sit under the board, so keep ~120 UI px for them.
@@ -244,16 +257,25 @@ export class CafeBoardScene extends Phaser.Scene {
     }
 
     // Who's playing: your pet cheers you on, Cinna sits across the table.
-    const baseY = y0 + c * height + 30 * this.k;
     const s = this.k;
-    const you = this.add.image(x0 + 30 * s, baseY + 40 * s, petTextureKey(State.data.petSpecies, 'idle1'));
-    you.setScale((48 * s) / Math.max(1, you.height));
-    const cinna = this.add.image(x0 + c * width - 30 * s, baseY + 40 * s, 'cinna-idle');
-    cinna.setScale((56 * s) / Math.max(1, cinna.height));
-    const youLabel = this.add.text(you.x, baseY + 76 * s, 'You', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
-    const cinnaLabel = this.add.text(cinna.x, baseY + 76 * s, 'Cinna', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
-    const youChip = this.add.circle(you.x + 34 * s, baseY + 40 * s, 10 * s, YOU).setStrokeStyle(2, BOARD_EDGE);
-    const cinnaChip = this.add.circle(cinna.x - 34 * s, baseY + 40 * s, 10 * s, CINNA).setStrokeStyle(2, BOARD_EDGE);
+    const beside = this.sideBySide();
+    const right = x0 + c * width;
+    const baseY = beside ? this.cameras.main.height - 176 * s : y0 + c * height + 30 * s;
+    const size = beside ? 84 * s : 52 * s;
+    const youX = beside ? x0 / 2 + 18 * s : x0 + 30 * s;
+    const cinnaX = beside ? (right + this.cameras.main.width) / 2 - 14 * s : right - 30 * s;
+    const middle = baseY + 40 * s;
+    const labelY = beside ? middle + size / 2 + 6 * s : baseY + 76 * s;
+    const you = this.add.image(youX, middle, petTextureKey(State.data.petSpecies, 'idle1'));
+    you.setScale(size / Math.max(1, you.height));
+    const cinna = this.add.image(cinnaX, middle, 'cinna-idle');
+    cinna.setScale(size / Math.max(1, cinna.height));
+    const youLabel = this.add.text(you.x, labelY, 'You', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
+    const cinnaLabel = this.add.text(cinna.x, labelY, 'Cinna', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
+    const reach = beside ? 0 : 34 * s;
+    const chipY = beside ? middle - size / 2 - 18 * s : middle;
+    const youChip = this.add.circle(you.x + reach, chipY, 10 * s, YOU).setStrokeStyle(2, BOARD_EDGE);
+    const cinnaChip = this.add.circle(cinna.x - reach, chipY, 10 * s, CINNA).setStrokeStyle(2, BOARD_EDGE);
     this.layer.add([you, cinna, youLabel, cinnaLabel, youChip, cinnaChip]);
   }
 
@@ -264,7 +286,7 @@ export class CafeBoardScene extends Phaser.Scene {
     }
     if (this.board.turn === 1) {
       this.mode = 'yourTurn';
-      this.statusText.setText(`${BOARD_GAME_LABELS[this.boardGame]}\nYour turn · tap a ${this.boardGame === 'fourInARow' ? 'column' : 'square'}`);
+      this.statusText.setText(`${BOARD_GAME_LABELS[this.boardGame]}\nYour turn: tap a ${this.boardGame === 'fourInARow' ? 'column' : 'square'}`);
       return;
     }
     this.mode = 'theirTurn';

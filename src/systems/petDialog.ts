@@ -1,5 +1,7 @@
 import { State } from './GameState';
 import type { PetSpecies } from './pets';
+import { petWords } from '../village/talk';
+import { currentPart, currentWeather } from './ambience';
 
 /**
  * What the pet says when you talk to it. The pool is the current need
@@ -153,7 +155,7 @@ const PERSONALITY: Record<PetSpecies, string[]> = {
     'One more adventure! C’mon!',
   ],
   'puffle-yellow': [
-    'Hold still — you’re my next masterpiece!',
+    'Hold still, you’re my next masterpiece!',
     'I painted the sunset. From memory!',
     'Do you hear music? I ALWAYS hear music.',
     'Everything is a canvas! Everything!',
@@ -187,9 +189,17 @@ export function petLine(): string {
   const expr = State.petExpression();
   let pool: string[];
   if (expr === 'hungry' || expr === 'tired' || expr === 'sad') {
-    pool = NEED_LINES[expr];
+    pool = [...NEED_LINES[expr], ...petWords(expr)];
   } else {
-    pool = [...(PERSONALITY[State.data.petSpecies] ?? []), ...(expr === 'happy' ? HAPPY_LINES : [])];
+    const { petSpecies } = State.data;
+    const part = currentPart();
+    pool = [
+      ...(PERSONALITY[petSpecies] ?? []),
+      ...petWords(petSpecies),
+      ...(expr === 'happy' ? [...HAPPY_LINES, ...petWords('happy')] : []),
+      ...(part === 'morning' || part === 'night' ? petWords(part) : []),
+      ...(currentWeather() === 'snow' ? petWords('snow') : []),
+    ];
     if (pool.length === 0) pool = HAPPY_LINES;
   }
   const options = pool.filter((l) => l !== lastLine);

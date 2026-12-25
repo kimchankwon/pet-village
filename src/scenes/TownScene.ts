@@ -20,7 +20,10 @@ import type { WandererNpc } from '../systems/WandererNpc';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal, openNews, openPlans } from '../systems/journal';
+import { attachAmbience } from '../systems/ambience';
+import { scatterFinds, type Pickable } from '../systems/forage';
+import { showFor } from '../village/show';
 import {
   BUILDING_DISPLAY_H,
   FOUNTAIN_DISPLAY_H,
@@ -106,6 +109,7 @@ export class TownScene extends Phaser.Scene {
   private ignoreClicksUntil = 0;
   /** Solid hitboxes for outdoor décor (filled in scatterTownDecor). */
   private decoSolids: { x: number; y: number; w: number; h: number }[] = [];
+  private lamps: { x: number; y: number }[] = [];
   private worldMultiplayer!: WorldMultiplayer;
   private unsubscribeNpcs?: () => void;
   private wasMoving = false;
@@ -195,6 +199,8 @@ export class TownScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
 
     this.buildColliders();
+    scatterFinds(this, 'town', this.interactables as Pickable[], this.decoSolids, () => this.hud.refresh());
+    attachAmbience(this, 'town', this.lamps);
 
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
@@ -333,6 +339,10 @@ export class TownScene extends Phaser.Scene {
     if (!localStorage.getItem(WELCOME_KEY)) {
       localStorage.setItem(WELCOME_KEY, '1');
       toast(this, sx, sy - 70, `Welcome, ${State.data.petName}!`, TINT.deep);
+    } else if (State.village.news !== State.village.day) {
+      this.time.delayedCall(700, () => {
+        if (!this.menuOpen && !isUiBlocked()) openNews(this, this.menuCallbacks());
+      });
     }
   }
 
@@ -361,7 +371,7 @@ export class TownScene extends Phaser.Scene {
       x: HOUSE_POS.tx * TILE,
       y: (HOUSE_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: 'E / Space / click — Enter house',
+      label: 'E / Space / click: Enter house',
       action: () => this.scene.start('House'),
       targets: [house],
     });
@@ -377,7 +387,7 @@ export class TownScene extends Phaser.Scene {
       x: SHOP_POS.tx * TILE,
       y: (SHOP_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: "E / Space / click — Enter Daniel's Shop",
+      label: "E / Space / click: Enter Daniel's Shop",
       action: () => this.scene.start('Shop'),
       targets: [shop],
     });
@@ -392,7 +402,7 @@ export class TownScene extends Phaser.Scene {
       x: CAFE_POS.tx * TILE,
       y: (CAFE_POS.ty + 0.55) * TILE,
       radius: BUILDING_RADIUS,
-      label: 'E / Space / click — Enter Cafe Cinnamon',
+      label: 'E / Space / click: Enter Cafe Cinnamon',
       action: () => this.scene.start('ClothesShop'),
       targets: [cafe],
     });
@@ -465,7 +475,12 @@ export class TownScene extends Phaser.Scene {
       { tex: 'balloons', tx: 21.2, ty: 17.7, displayH: 70 },
       { tex: 'balloons', tx: 27.6, ty: 17.7, displayH: 70 },
     ];
-    for (const spot of spots) placeSpot(this, spot, this.decoSolids);
+    this.lamps = [];
+    for (const spot of spots) {
+      const image = placeSpot(this, spot, this.decoSolids);
+      if (spot.tex === 'streetlamp') this.lamps.push({ x: image.x, y: image.y - image.displayHeight * 0.34 });
+    }
+    for (const image of [this.houseImg, this.shopImg, this.cafeImg]) this.lamps.push({ x: image.x, y: image.y + image.displayHeight * 0.16 });
 
     const fountain = placeSpot(
       this,
@@ -473,8 +488,27 @@ export class TownScene extends Phaser.Scene {
       this.decoSolids,
     );
     this.startFountainRipples(fountain.x, fountain.y, fountain.depth);
-    placeSpot(this, { tex: 'stage', ...STAGE_POS, displayH: STAGE_DISPLAY_H, solid: [200, 90, 18] }, this.decoSolids);
-    placeSpot(this, { tex: 'noticeboard', ...BOARD_POS, displayH: 62, solid: [60, 18, 20] }, this.decoSolids);
+    const stage = placeSpot(this, { tex: 'stage', ...STAGE_POS, displayH: STAGE_DISPLAY_H, solid: [200, 90, 18] }, this.decoSolids);
+    const show = showFor();
+    if (show.concert) placeLabel(this, stage.x, stage.y - stage.displayHeight / 2 - 12, 'Concert today!');
+    this.lamps.push({ x: stage.x, y: stage.y });
+    this.interactables.push({
+      x: stage.x,
+      y: stage.y + 70,
+      radius: 110,
+      label: `E / Space / click: ${show.concert ? 'Join the Lantern Concert' : 'Watch the rehearsal'}`,
+      action: () => this.scene.start('Show'),
+      targets: [stage],
+    });
+    const board = placeSpot(this, { tex: 'noticeboard', ...BOARD_POS, displayH: 62, solid: [60, 18, 20] }, this.decoSolids);
+    this.interactables.push({
+      x: board.x,
+      y: board.y + 30,
+      radius: 62,
+      label: "E / Space / click: Read today's plans",
+      action: () => openPlans(this, this.menuCallbacks(), false),
+      targets: [board],
+    });
   }
 
   /**
@@ -578,7 +612,7 @@ export class TownScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — visit shop!',
+        emptyHint: 'no food, visit shop!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -613,10 +647,22 @@ export class TownScene extends Phaser.Scene {
     });
   }
 
+  private menuCallbacks() {
+    return {
+      closeMenu: () => {
+        this.hud.refresh();
+        this.closeMenu();
+      },
+      keepMenuOpen: () => {
+        this.menuOpen = true;
+      },
+    };
+  }
+
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -644,7 +690,7 @@ export class TownScene extends Phaser.Scene {
           x: npc.sprite.x,
           y: npc.sprite.y,
           radius: 55,
-          label: `E / Space / click — Talk to ${npc.name}`,
+          label: `E / Space / click: Talk to ${npc.name}`,
           action: () => {
             this.menuOpen = true;
             npc.talk({
@@ -796,7 +842,7 @@ export class TownScene extends Phaser.Scene {
       }
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

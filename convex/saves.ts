@@ -6,6 +6,7 @@ import { v } from "convex/values";
 import {
   equippedAccessoriesValidator,
   petSpeciesValidator,
+  villageValidator,
 } from "./lib/validators";
 import {
   profileNameKey,
@@ -69,6 +70,7 @@ const saveFields = {
   townPosition: v.optional(townPosition),
   quests: v.optional(v.record(v.string(), v.union(v.literal("active"), v.literal("completed")))),
   questCounters: v.optional(v.record(v.string(), v.number())),
+  village: v.optional(villageValidator),
 };
 
 type SaveFields = ObjectType<typeof saveFields>;

@@ -191,7 +191,7 @@ export class BumpScene extends Phaser.Scene {
       .text(
         cx,
         viewH - 20 * k,
-        touch ? 'Wait for “PUSH!”, then tap fast!' : 'Wait for “PUSH!” — then mash tap / click / Space!',
+        touch ? 'Wait for “PUSH!”, then tap fast!' : 'Wait for “PUSH!”, then mash tap / click / Space!',
         {
           ...FONT,
           fontSize: uiPx(12, k),
@@ -394,7 +394,7 @@ export class BumpScene extends Phaser.Scene {
       const cost = BUMP_ENERGY_COST[d];
       const tired = !State.hasEnergy(cost);
       return {
-        label: `${DIFFICULTY[d].label} · ${cost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${DIFFICULTY[d].label} · ${cost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.startBout(d),
       };
@@ -405,8 +405,8 @@ export class BumpScene extends Phaser.Scene {
       [option('easy'), option('medium'), option('hard')],
       {
         subtitle: State.hasEnergy(GAME_MIN_ENERGY.Bump)
-          ? `Push ${this.oppName} off the platform — harder foes push back harder!`
-          : `Too tired for even Easy — ${GAME_MIN_ENERGY.Bump} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
+          ? `Push ${this.oppName} off the platform, harder foes push back harder!`
+          : `Too tired for even Easy. ${GAME_MIN_ENERGY.Bump} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
         face: `${this.oppPrefix}-idle`,
       },
     );
@@ -464,7 +464,7 @@ export class BumpScene extends Phaser.Scene {
       this.feedbackText.setText('PUSH!!').setColor(TINT.deep).setAlpha(1).setScale(1.6);
       this.tweens.add({ targets: this.feedbackText, scale: 1, duration: 260, ease: 'Back.easeOut' });
       this.tweens.add({ targets: this.feedbackText, alpha: 0.35, duration: 380, delay: 900, yoyo: true, repeat: -1 });
-      this.hintText.setText(this.touch ? 'Tap fast! Shove them off!' : 'MASH tap / click / Space — shove them off!');
+      this.hintText.setText(this.touch ? 'Tap fast! Shove them off!' : 'MASH tap / click / Space, shove them off!');
       this.spectatorsCheer(false);
     });
   }
@@ -656,7 +656,7 @@ export class BumpScene extends Phaser.Scene {
 
     const line = won
       ? `${DIFFICULTY[this.difficulty].label} win · +${reward.coins} coins · +${reward.happiness} happy`
-      : `So close — try Easy for a gentler shove!`;
+      : `So close! Try Easy for a gentler shove!`;
     const rewardText = this.add
       .text(cx, cy + 8 * s, line, { ...FONT, fontSize: panelPx(15, s, this.k) })
       .setOrigin(0.5)

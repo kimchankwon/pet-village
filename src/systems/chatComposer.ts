@@ -313,7 +313,7 @@ export class ChatComposer {
    * mid-flash cannot restore the hint on a composer that no longer exists.
    */
   private nudgeHint() {
-    this.hint.setText('One moment — catching your breath…').setColor(TINT.deep).setVisible(true);
+    this.hint.setText('One moment, catching your breath…').setColor(TINT.deep).setVisible(true);
     this.scene.time.delayedCall(HINT_NUDGE_MS, () => {
       if (this.disposed) return;
       this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(this.opened);

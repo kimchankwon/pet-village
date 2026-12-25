@@ -257,7 +257,7 @@ export class GetScene extends Phaser.Scene {
       const energyCost = GET_ENERGY_COST[difficulty];
       const tired = !State.hasEnergy(energyCost);
       return {
-        label: `${cfg.label} · ${cfg.fallSpeed}px/s · ${energyCost} energy${tired ? ' — too tired!' : ''}`,
+        label: `${cfg.label} · ${cfg.fallSpeed < 180 ? 'gentle' : cfg.fallSpeed < 240 ? 'brisk' : 'fast'} · ${energyCost} energy${tired ? ' (too tired)' : ''}`,
         disabled: tired,
         onSelect: () => this.beginRun(difficulty),
       };
@@ -270,7 +270,7 @@ export class GetScene extends Phaser.Scene {
       {
         subtitle: rested
           ? 'Energy is spent per run · catch every note · dodge poop'
-          : `Too tired for even Easy — ${GAME_MIN_ENERGY.Get} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
+          : `Too tired for even Easy. ${GAME_MIN_ENERGY.Get} energy needed. Tuck ${State.data.petName || 'your pet'} into bed!`,
       },
     );
     menu.onClose = () => {
@@ -313,7 +313,7 @@ export class GetScene extends Phaser.Scene {
     this.runStartedAt = this.time.now;
     this.catcher.setTexture(petTextureKey(State.data.petSpecies, 'idle1'));
     this.catcher.play(petAnimKey(State.data.petSpecies, 'bounce'));
-    this.modeText.setText(`${GET_DIFFICULTIES[difficulty].label} · ${GET_DIFFICULTIES[difficulty].fallSpeed}px/s`);
+    this.modeText.setText(GET_DIFFICULTIES[difficulty].label);
     this.updateScore();
     toast(
       this,

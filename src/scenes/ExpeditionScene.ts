@@ -747,7 +747,7 @@ export class ExpeditionScene extends Phaser.Scene {
 
   private enterYourTurn() {
     this.setTurnBanner('YOUR TURN', '#a8e6cf', true);
-    this.statusText.setText('All skills listed — grey ones need more mana · Nibble is free');
+    this.statusText.setText('All skills listed. Grey ones need more mana · Nibble is free');
     this.showAbilityRow(true);
     this.showDefenseHalves(false);
     this.hideHitUi();
@@ -1051,8 +1051,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.setTurnBanner('TAP THE ARCS!', '#ffe066', true);
     this.statusText.setText(
       this.touch
-        ? `${ability.name} — tap when the needle is in a blue arc`
-        : `${ability.name} — Space / click when the needle is in a blue arc`,
+        ? `${ability.name}: tap when the needle is in a blue arc`
+        : `${ability.name}: Space / click when the needle is in a blue arc`,
     );
     this.ringHint.setText('TAP!').setVisible(true);
     // Announce the skill so the cast is obvious.
@@ -1653,7 +1653,7 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!(this.k > 1)) this.bossPhaseText.setX(this.bossNameText.x + this.bossNameText.width + 12);
     const phaseDef = boss.phases.find((p) => p.phase === c.phase);
     this.bossPhaseText.setText(
-      `Act ${['I', 'II', 'III'][c.phase - 1]} — ${phaseDef?.title ?? ''}`,
+      `Act ${['I', 'II', 'III'][c.phase - 1]}: ${phaseDef?.title ?? ''}`,
     );
     if (this.k > 1) {
       // Phones: the act has its own line, with the phase pips after it.

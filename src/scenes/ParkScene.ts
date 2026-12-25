@@ -13,7 +13,9 @@ import { attachCameraZoom, type CameraZoom } from '../systems/cameraZoom';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { attachAmbience } from '../systems/ambience';
+import { scatterFinds, type Pickable } from '../systems/forage';
 import {
   LAMP_DISPLAY_H,
   PROP_DISPLAY_H,
@@ -116,6 +118,7 @@ export class ParkScene extends Phaser.Scene {
   private glowed: (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[] = [];
   private ignoreClicksUntil = 0;
   private decoSolids: { x: number; y: number; w: number; h: number }[] = [];
+  private lamps: { x: number; y: number }[] = [];
   private boothImgs: { img: Phaser.GameObjects.Image; booth: ParkBooth }[] = [];
   private villagers: MiniteenNpc[] = [];
   private worldMultiplayer!: WorldMultiplayer;
@@ -172,6 +175,8 @@ export class ParkScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.buildColliders();
+    scatterFinds(this, this.cfg.npcLocation, this.interactables as Pickable[], this.decoSolids, () => this.hud.refresh());
+    attachAmbience(this, 'green', this.lamps);
 
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
@@ -332,7 +337,11 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private scatterDecor() {
-    for (const spot of this.cfg.decor) placeSpot(this, spot, this.decoSolids);
+    this.lamps = this.boothImgs.map(({ img }) => ({ x: img.x, y: img.y }));
+    for (const spot of this.cfg.decor) {
+      const image = placeSpot(this, spot, this.decoSolids);
+      if (spot.tex === 'streetlamp') this.lamps.push({ x: image.x, y: image.y - image.displayHeight * 0.34 });
+    }
   }
 
   private buildColliders() {
@@ -387,7 +396,7 @@ export class ParkScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — visit shop!',
+        emptyHint: 'no food, visit shop!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -425,7 +434,7 @@ export class ParkScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -451,7 +460,7 @@ export class ParkScene extends Phaser.Scene {
           x: npc.sprite.x,
           y: npc.sprite.y,
           radius: 55,
-          label: `E / Space / click — Talk to ${npc.name}`,
+          label: `E / Space / click: Talk to ${npc.name}`,
           action: () => {
             this.menuOpen = true;
             npc.talk({
@@ -567,7 +576,7 @@ export class ParkScene extends Phaser.Scene {
       this.setHighlight(undefined);
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();
@@ -600,7 +609,7 @@ export class WestParkScene extends ParkScene {
         {
           texture: 'skiprope-booth',
           label: 'Skip Rope',
-          prompt: 'E / Space / click — Play Skip Rope',
+          prompt: 'E / Space / click: Play Skip Rope',
           sceneKey: 'SkipRope',
           spawnId: 'skiprope',
           tx: 5,
@@ -612,7 +621,7 @@ export class WestParkScene extends ParkScene {
         {
           texture: 'bump-arena',
           label: 'Bump!',
-          prompt: 'E / Space / click — Play Bump',
+          prompt: 'E / Space / click: Play Bump',
           sceneKey: 'Bump',
           spawnId: 'bump',
           tx: 12,
@@ -626,7 +635,7 @@ export class WestParkScene extends ParkScene {
           // spawn: a new named spawn would need a server-side protocol change.
           texture: 'flap-booth',
           label: 'Pet Flap',
-          prompt: 'E / Space / click — Play Pet Flap',
+          prompt: 'E / Space / click: Play Pet Flap',
           sceneKey: 'PetFlap',
           spawnId: 'bump',
           tx: 12,
@@ -638,7 +647,7 @@ export class WestParkScene extends ParkScene {
         {
           texture: 'sled-hill',
           label: 'Sled Run',
-          prompt: 'E / Space / click — Play Sled Run',
+          prompt: 'E / Space / click: Play Sled Run',
           sceneKey: 'SledRun',
           spawnId: 'sled-run',
           tx: 19,
@@ -680,7 +689,7 @@ export class EastParkScene extends ParkScene {
         {
           texture: 'arcade',
           label: 'Paper Toss',
-          prompt: 'E / Space / click — Play Paper Toss',
+          prompt: 'E / Space / click: Play Paper Toss',
           sceneKey: 'PaperToss',
           spawnId: 'arcade',
           tx: 7,
@@ -692,7 +701,7 @@ export class EastParkScene extends ParkScene {
         {
           texture: 'get-arcade',
           label: 'Get',
-          prompt: 'E / Space / click — Play Get',
+          prompt: 'E / Space / click: Play Get',
           sceneKey: 'Get',
           spawnId: 'get',
           tx: 16,
@@ -704,7 +713,7 @@ export class EastParkScene extends ParkScene {
         {
           texture: 'expedition-booth',
           label: 'Expedition',
-          prompt: 'E / Space / click — Start an Expedition',
+          prompt: 'E / Space / click: Start an Expedition',
           sceneKey: 'Expedition',
           spawnId: 'expedition',
           tx: 21,

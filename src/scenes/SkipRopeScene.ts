@@ -789,7 +789,7 @@ export class SkipRopeScene extends Phaser.Scene {
     const rewardLine =
       reward.coins > 0 || reward.happiness > 0
         ? `${this.jumps} jumps · +${reward.coins} coins · +${reward.happiness} happy`
-        : `${this.jumps} jumps — clear ${SKIP_ROPE_MILESTONE_JUMPS}+ for a reward`;
+        : `${this.jumps} jumps. Clear ${SKIP_ROPE_MILESTONE_JUMPS}+ for a reward`;
     const rewardText = this.add
       .text(cx, cy + 8 * s, rewardLine, { ...FONT, fontSize: panelPx(15, s, this.k) })
       .setOrigin(0.5)
@@ -851,7 +851,7 @@ export class SkipRopeScene extends Phaser.Scene {
           onSelect: () => this.scene.start('WestPark', { spawn: 'skiprope' }),
         },
       ],
-      'Progress this run is lost — your best streak is saved',
+      'Progress this run is lost. Your best streak is saved',
     );
     menu.onClose = () => {
       this.menuOpen = false;

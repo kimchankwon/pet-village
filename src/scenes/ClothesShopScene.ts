@@ -17,7 +17,8 @@ import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZo
 import { addRoomHint } from '../systems/roomHint';
 import { CinnamorollNpc } from '../systems/CinnamorollNpc';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { playSound, setMood } from '../systems/audio';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
@@ -71,6 +72,8 @@ export class ClothesShopScene extends Phaser.Scene {
 
   create() {
     prepareArt(this);
+    setMood('indoors');
+    playSound('door');
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.pointerHeld = false;
@@ -104,11 +107,12 @@ export class ClothesShopScene extends Phaser.Scene {
     // CinnamorollNpc scales itself to display height; no override needed.
 
     // Game table: Four in a Row and Tic-tac-toe against Cinna (CafeBoardScene).
-    this.gameTable = this.add.image(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE, 'game-table').setScale(1.45);
+    this.gameTable = this.add.image(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE, 'game-table');
+    this.gameTable.setScale(96 / this.gameTable.width);
     this.gameTable.setDepth(this.gameTable.y + this.gameTable.displayHeight / 2);
 
     const cafeHint = addRoomHint(this, {
-      desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · table for games · ESC / door to leave',
+      desktop: 'Cafe Cinnamon · E / Space / tap Cinna to browse · table for games · ESC / door to leave',
       touch: 'Cafe Cinnamon',
     });
     markAsUi(this, cafeHint);
@@ -259,7 +263,7 @@ export class ClothesShopScene extends Phaser.Scene {
         x: this.cinna.sprite.x,
         y: this.cinna.sprite.y,
         radius: 95,
-        label: 'E / Space / click — Talk to Cinna',
+        label: 'E / Space / click: Talk to Cinna',
         action: () => {
           this.menuOpen = true;
           this.cinna.talk({
@@ -280,7 +284,7 @@ export class ClothesShopScene extends Phaser.Scene {
         x: this.gameTable.x,
         y: this.gameTable.y,
         radius: 80,
-        label: 'E / Space / click — Play a table game',
+        label: 'E / Space / click: Play a table game',
         action: () => {
           const cost = GAME_MIN_ENERGY.CafeBoard;
           if (!State.hasEnergy(cost)) {
@@ -299,7 +303,7 @@ export class ClothesShopScene extends Phaser.Scene {
         x: this.doorCenterX,
         y: this.doorCenterY,
         radius: 55,
-        label: 'E / Space / click — Leave Cafe Cinnamon',
+        label: 'E / Space / click: Leave Cafe Cinnamon',
         action: () => this.scene.start('Town', { spawn: 'cafe' }),
       };
     }
@@ -332,7 +336,7 @@ export class ClothesShopScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — visit Daniel!',
+        emptyHint: 'no food, visit Daniel!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -370,7 +374,7 @@ export class ClothesShopScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -447,7 +451,7 @@ export class ClothesShopScene extends Phaser.Scene {
       this.setHighlight(undefined);
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

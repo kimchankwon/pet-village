@@ -7,7 +7,8 @@ import { Pet } from '../systems/Pet';
 import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu';
-import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
+import { openJournal } from '../systems/journal';
+import { playSound, setMood } from '../systems/audio';
 import { ClickMove } from '../systems/ClickMove';
 import { feetDepth } from '../systems/depth';
 import { placeRoomProps } from '../systems/decor';
@@ -21,6 +22,7 @@ import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
 import { TINT } from '../ui/theme';
+import { happeningOn } from '../village/calendar';
 
 const TILE = 48;
 const COLS = 12;
@@ -62,6 +64,8 @@ export class ShopScene extends Phaser.Scene {
 
   create() {
     prepareArt(this);
+    setMood('indoors');
+    playSound('door');
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.pointerHeld = false;
@@ -90,7 +94,7 @@ export class ShopScene extends Phaser.Scene {
     this.bunny.setDepth(this.bunny.y);
 
     const shopHint = addRoomHint(this, {
-      desktop: "Daniel's Shop — E / Space / tap Daniel to browse · ESC / door to leave",
+      desktop: "Daniel's Shop · E / Space / tap Daniel to browse · ESC / door to leave",
       touch: "Daniel's Shop",
     });
     markAsUi(this, shopHint);
@@ -243,7 +247,7 @@ export class ShopScene extends Phaser.Scene {
         x: this.bunny.x,
         y: this.bunny.y,
         radius: 90,
-        label: 'E / Space / click — Talk to Daniel',
+        label: 'E / Space / click: Talk to Daniel',
         action: () => this.openShop(),
         targets: [this.bunny],
       };
@@ -255,7 +259,7 @@ export class ShopScene extends Phaser.Scene {
         x: this.doorCenterX,
         y: this.doorCenterY,
         radius: 55,
-        label: 'E / Space / click — Leave shop',
+        label: 'E / Space / click: Leave shop',
         action: () => this.scene.start('Town', { spawn: 'shop' }),
       };
     }
@@ -287,7 +291,7 @@ export class ShopScene extends Phaser.Scene {
           onSelect: () => this.openShopCategory('food', 'Food & snacks'),
         },
         {
-          label: `Fishing bait · ${baitCount} kinds`,
+          label: `Fishing bait · ${baitCount} ${baitCount === 1 ? "kind" : "kinds"}`,
           icon: 'bait',
           onSelect: () => this.openShopCategory('bait', 'Fishing bait'),
         },
@@ -296,9 +300,14 @@ export class ShopScene extends Phaser.Scene {
           icon: 'item-plant',
           onSelect: () => this.openShopCategory('furniture', 'Furniture'),
         },
+        {
+          label: 'Sell finds and fish',
+          icon: 'coin',
+          onSelect: () => this.openSelling(),
+        },
       ],
       {
-        subtitle: `You have ${State.coins} coins · food, bait, and furniture are separate`,
+        subtitle: `You have ${State.coins} coins${happeningOn() === 'market' ? ' · Snack Market: every snack is half price today!' : ''}`,
         anchor: 'bottom',
         face: 'bunny',
       },
@@ -309,10 +318,10 @@ export class ShopScene extends Phaser.Scene {
   private openShopCategory(kind: ItemDef['kind'], title: string) {
     this.menuOpen = true;
     const options = shopItems(kind).map((item) => ({
-      label: `${item.name} — ${item.price}c`,
+      label: `${item.name} · ${State.priceOf(item.id)}c`,
       icon: item.texture,
-      disabled: State.coins < item.price,
-      onSelect: () => this.confirmBuy(item.id, item.name, item.price, kind, title),
+      disabled: State.coins < State.priceOf(item.id),
+      onSelect: () => this.confirmBuy(item.id, item.name, State.priceOf(item.id), kind, title),
     }));
     if (options.length === 0) {
       options.push({
@@ -335,6 +344,34 @@ export class ShopScene extends Phaser.Scene {
     menu.onClose = () => this.closeMenu();
   }
 
+  private openSelling() {
+    this.menuOpen = true;
+    const options = Object.values(ITEMS)
+      .filter((item) => item.sell && (State.data.inventory[item.id] ?? 0) > 0)
+      .map((item) => ({
+        label: `${item.name} ×${State.data.inventory[item.id]} · sell one for ${item.sell}c`,
+        icon: item.texture,
+        disabled: false,
+        onSelect: () => {
+          const worth = State.sellItem(item.id);
+          if (worth) {
+            playSound('coin');
+            toast(this, this.player.x, this.player.y - 50, `+${worth} coins`, TINT.leaf);
+            this.hud.refresh();
+          }
+          this.openSelling();
+        },
+      }));
+    if (options.length === 0) options.push({ label: 'Nothing to sell. Look for finds outdoors!', icon: 'acorn', disabled: true, onSelect: () => undefined });
+    const menu = new Menu(this, 'Sell to Daniel', options, {
+      subtitle: `You have ${State.coins} coins. Neighbours love some of these as gifts!`,
+      anchor: 'bottom',
+      face: 'bunny',
+      back: { label: "← Back to Daniel's Shop", onSelect: () => this.openShop() },
+    });
+    menu.onClose = () => this.closeMenu();
+  }
+
   private confirmBuy(
     id: string,
     name: string,
@@ -350,8 +387,8 @@ export class ShopScene extends Phaser.Scene {
         {
           label: `Buy for ${price}c`,
           onSelect: () => {
-            if (State.spendCoins(price)) {
-              State.addItem(id);
+            if (State.buyItem(id)) {
+              playSound('coin');
               toast(this, this.player.x, this.player.y - 50, `Bought ${name}!`, TINT.leaf);
               this.hud.refresh();
             }
@@ -387,7 +424,7 @@ export class ShopScene extends Phaser.Scene {
         keepMenuOpen: () => {
           this.menuOpen = true;
         },
-        emptyHint: 'no food — ask Daniel!',
+        emptyHint: 'no food, ask Daniel!',
         onFed: () => this.hud.refresh(),
         openParent: () => this.openPetMenu(),
       }),
@@ -425,7 +462,7 @@ export class ShopScene extends Phaser.Scene {
   private openQuests() {
     if (this.menuOpen) return;
     this.menuOpen = true;
-    showQuestMenu(this, {
+    openJournal(this, {
       closeMenu: () => this.closeMenu(),
       keepMenuOpen: () => {
         this.menuOpen = true;
@@ -501,7 +538,7 @@ export class ShopScene extends Phaser.Scene {
       this.setHighlight(undefined);
     }
 
-    // I owns player inventory; P owns pet care; Q owns the quest log.
+    // I owns player inventory; P owns pet care; Q owns the journal.
     if (Phaser.Input.Keyboard.JustDown(this.keyI)) {
       if (this.menuOpen) Menu.closeTop();
       else if (!isUiBlocked()) this.openInventory();

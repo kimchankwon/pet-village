@@ -4,6 +4,7 @@ import { authTables } from "@convex-dev/auth/server";
 import {
   equippedAccessoriesValidator,
   petSpeciesValidator,
+  villageValidator,
 } from "./lib/validators";
 
 const petStats = v.object({
@@ -73,6 +74,7 @@ export default defineSchema({
     quests: v.optional(v.record(v.string(), v.union(v.literal("active"), v.literal("completed")))),
     /** Activity-quest counters (e.g. Skip Rope clears), keyed by quest id. */
     questCounters: v.optional(v.record(v.string(), v.number())),
+    village: v.optional(villageValidator),
     updatedAt: v.number(),
   }).index("by_user", ["userId"]),
 
