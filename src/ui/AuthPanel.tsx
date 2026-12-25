@@ -50,63 +50,73 @@ export function AuthPanel({ onGuest }: { onGuest: () => void }) {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <p className="brand">Pet Village</p>
-        <h1>{mode === 'signIn' ? 'Sign in' : 'Create account'}</h1>
-        <p className="lede">
-          Sign in to play on any device. A guest village stays in this browser.
-        </p>
-
-        <button type="button" className="btn google" onClick={onGoogle} disabled={busy}>
-          <GoogleIcon />
-          Continue with Google
-        </button>
-
-        <div className="auth-divider" role="separator">
-          <span>or</span>
-        </div>
-
-        <form onSubmit={onSubmit} className="auth-form">
-          <label>
-            Email
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          {error && <p className="auth-error">{error}</p>}
-          <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? '…' : mode === 'signIn' ? 'Sign in' : 'Create account'}
+        <div className="auth-hello">
+          <p className="brand">Pet Village</p>
+          <img
+            className="crew"
+            src={`${import.meta.env.BASE_URL}assets/art/crew.webp`}
+            alt=""
+            width={1000}
+            height={420}
+          />
+          <p className="lede">
+            Raise a pet, make friends in the village and play. Sign in to keep your village on every device.
+          </p>
+          <button type="button" className="btn ghost" onClick={onGuest}>
+            Play as guest
           </button>
-        </form>
+        </div>
+        <div>
+          <h1>{mode === 'signIn' ? 'Sign in' : 'Create account'}</h1>
 
-        <button
-          type="button"
-          className="linkish"
-          onClick={() => {
-            setError(null);
-            setMode(mode === 'signIn' ? 'signUp' : 'signIn');
-          }}
-        >
-          {mode === 'signIn' ? 'Create an account' : 'I have an account'}
-        </button>
+          <button type="button" className="btn google" onClick={onGoogle} disabled={busy}>
+            <GoogleIcon />
+            Continue with Google
+          </button>
 
-        <button type="button" className="btn ghost" onClick={onGuest}>
-          Play as guest
-        </button>
+          <div className="auth-divider" role="separator">
+            <span>or</span>
+          </div>
+
+          <form onSubmit={onSubmit} className="auth-form">
+            <label>
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {error && <p className="auth-error">{error}</p>}
+            <button type="submit" className="btn primary" disabled={busy}>
+              {busy ? '…' : mode === 'signIn' ? 'Sign in' : 'Create account'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            className="linkish"
+            onClick={() => {
+              setError(null);
+              setMode(mode === 'signIn' ? 'signUp' : 'signIn');
+            }}
+          >
+            {mode === 'signIn' ? 'Create an account' : 'I have an account'}
+          </button>
+        </div>
       </div>
     </div>
   );

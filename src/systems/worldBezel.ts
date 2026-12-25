@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { MovementBounds } from './movementBounds';
+import { hue, TINT } from '../ui/theme';
 
 /** Above every world object; UI is rendered by the separate UI camera. */
 const BEZEL_DEPTH = 1_000_000;
@@ -12,7 +13,7 @@ const BEZEL_DEPTH = 1_000_000;
 export function addWorldBezel(
   scene: Phaser.Scene,
   bounds: MovementBounds,
-  color = 0x0e1a28,
+  color = hue(TINT.blush),
 ): void {
   // Cover the largest possible zoomed-out viewport without sending enormous
   // shape vertices through WebGL (very large rectangles can rasterise badly).

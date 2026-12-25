@@ -12,7 +12,7 @@
 export type AccessorySlot = 'headLeft' | 'headRight' | 'body' | 'extra';
 
 /** Classic overlay canvas size accessories are drawn against. */
-export const ACCESSORY_CANVAS = 32;
+export const ACCESSORY_CANVAS = 34;
 
 export const PENGUIN_ACCESSORY_IDS = [
   'red-scarf',
@@ -185,8 +185,8 @@ export const ACCESSORIES: Record<AccessoryId, AccessoryDef> = {
   // Mine Shack–style puffle dig finds (puffles only)
   'puffle-tee': {
     id: 'puffle-tee',
-    name: 'Puffle Tee',
-    blurb: 'Classic dig-list puffle shirt',
+    name: 'Gemling Tee',
+    blurb: 'Soft tee with a gem on the chest',
     slot: 'body',
     texture: 'acc-puffle-tee',
     owner: 'puffle-dig',
@@ -195,7 +195,7 @@ export const ACCESSORIES: Record<AccessoryId, AccessoryDef> = {
   },
   'puffle-cape': {
     id: 'puffle-cape',
-    name: 'Puffle Cape',
+    name: 'Gemling Cape',
     blurb: 'Hero cape · every colour has one',
     slot: 'extra',
     texture: 'acc-puffle-cape',
@@ -256,7 +256,7 @@ export const ACCESSORIES: Record<AccessoryId, AccessoryDef> = {
   'brown-goggles': {
     id: 'brown-goggles',
     name: 'Lab Goggles',
-    blurb: 'Brown puffle’s red-rim specs',
+    blurb: 'Red-rimmed specs for big ideas',
     slot: 'headRight',
     texture: 'acc-brown-goggles',
     owner: 'puffle-dig',
@@ -399,60 +399,6 @@ export const PUFFLE_SHOP_ITEMS = ACCESSORY_LIST.filter((a) => a.owner === 'puffl
 export const PENGUIN_SHOP_ITEMS = ACCESSORY_LIST.filter((a) => a.owner === 'penguin-shop');
 
 export const PET_BOUTIQUE_ITEMS = ACCESSORY_LIST.filter((a) => a.owner === 'pet-boutique');
-
-/**
- * PNG-backed accessory art loaded in Boot. Penguin clothes are absent on
- * purpose — their icons and worn looks are generated in pixelart.ts.
- */
-type NonPenguinAccessoryId = Exclude<AccessoryId, PenguinAccessoryId>;
-
-export const ACCESSORY_ASSET_PATH: Record<NonPenguinAccessoryId, string> = {
-  'aqua-clip': 'assets/accessories/aqua-clip.png',
-  'mint-puff': 'assets/accessories/mint-puff.png',
-  'diamond-tee': 'assets/accessories/diamond-tee.png',
-  'carat-sash': 'assets/accessories/carat-sash.png',
-  'cloud-bow': 'assets/accessories/cloud-bow.png',
-  'ear-cloud': 'assets/accessories/ear-cloud.png',
-  'cafe-apron': 'assets/accessories/cafe-apron.png',
-  'cinnamon-scarf': 'assets/accessories/cinnamon-scarf.png',
-  'puffle-tee': 'assets/accessories/puffle-tee.png',
-  'puffle-cape': 'assets/accessories/puffle-cape.png',
-  'feather-boa': 'assets/accessories/feather-boa.png',
-  'propeller-hat': 'assets/accessories/propeller-hat.png',
-  'newspaper-hat': 'assets/accessories/newspaper-hat.png',
-  snorkel: 'assets/accessories/snorkel.png',
-  'glam-glasses': 'assets/accessories/glam-glasses.png',
-  'brown-goggles': 'assets/accessories/brown-goggles.png',
-  'big-sunglasses': 'assets/accessories/big-sunglasses.png',
-  'chef-toque': 'assets/accessories/chef-toque.png',
-  'star-band': 'assets/accessories/star-band.png',
-  'top-bow': 'assets/accessories/top-bow.png',
-  'kirby-bowtie': 'assets/accessories/kirby-bowtie.png',
-  'mini-crown': 'assets/accessories/mini-crown.png',
-  'ribbon-tie': 'assets/accessories/ribbon-tie.png',
-};
-
-/** PNG path for loaded accessories; penguin clothes use plate overlays below. */
-export function accessoryAssetPath(id: AccessoryId): string | undefined {
-  return id in ACCESSORY_ASSET_PATH
-    ? ACCESSORY_ASSET_PATH[id as NonPenguinAccessoryId]
-    : undefined;
-}
-
-/**
- * Imagine-authored clothes overlays aligned to idle plates (down/up/side).
- * Stamped onto walk frames and move-emote sheets in pixelart.ts.
- */
-export const PENGUIN_CLOTHES_FACINGS = ['down', 'up', 'side'] as const;
-export type PenguinClothesFacing = (typeof PENGUIN_CLOTHES_FACINGS)[number];
-
-export function penguinClothesOverlayKey(id: PenguinAccessoryId, facing: PenguinClothesFacing): string {
-  return `penguin-clothes-${id}-${facing}`;
-}
-
-export function penguinClothesOverlayPath(id: PenguinAccessoryId, facing: PenguinClothesFacing): string {
-  return `assets/player/penguin/clothes/${id}-${facing}.png`;
-}
 
 export function isPenguinAccessoryId(value: unknown): value is PenguinAccessoryId {
   return typeof value === 'string' && (PENGUIN_ACCESSORY_IDS as readonly string[]).includes(value);

@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { sceneUiScale } from './hudLayout';
 import { isUiBlocked } from './nav';
+import { safeArea } from '../game/safeArea';
+import { HEAD_FONT, TINT } from '../ui/theme';
 
 /**
  * One header for every mini-game: `‹ Back` top-left with the game's title
@@ -29,6 +31,8 @@ export type MiniGameHeader = {
   title: Phaser.GameObjects.Text;
   /** Camera y of the header's bottom edge (the Back button's, excluding hit slop). */
   bottom: number;
+  left: number;
+  right: number;
   /** UI scale the header was laid out with (see sceneUiScale). */
   k: number;
   /** True on touch devices: scenes show tap wording instead of key hints. */
@@ -77,14 +81,15 @@ export function makeTappable<T extends Phaser.GameObjects.Text>(btn: T, k: numbe
 }
 
 /** Fill behind a result-card button, by what it does. */
-const CARD_BUTTON_BG = { go: '#0d3d2a', leave: '#3a3352' } as const;
+const CARD_BUTTON_BG = { go: TINT.deep, leave: TINT.mist } as const;
+const CARD_BUTTON_INK = { go: TINT.white, leave: TINT.ink } as const;
 
 /**
  * A result card's button: a filled box (so it reads as a button without
  * brackets around the words) with a thumb-sized hit area.
  */
 export function cardButton<T extends Phaser.GameObjects.Text>(btn: T, k: number, tone: keyof typeof CARD_BUTTON_BG): T {
-  btn.setBackgroundColor(CARD_BUTTON_BG[tone]);
+  btn.setBackgroundColor(CARD_BUTTON_BG[tone]).setColor(CARD_BUTTON_INK[tone]);
   if (k > 1) {
     // Phones: the box itself is the full tap target, not just its hit area.
     btn.setPadding(12 * k, 0);
@@ -103,13 +108,14 @@ export function addMiniGameHeader(scene: Phaser.Scene, opts: MiniGameHeaderOptio
   const k = sceneUiScale(scene.scale);
   const touch = Boolean(scene.sys.game.device.input.touch);
   const slop = HIT_SLOP * k;
+  const safe = safeArea();
   const back = scene.add
-    .text(HEADER_X * k, HEADER_Y * k, '‹ Back', {
-      fontFamily: 'monospace',
-      fontSize: uiPx(18, k),
-      color: '#ffb3d1',
-      backgroundColor: '#1a1a2ecc',
-      padding: { x: 8 * k, y: 6 * k },
+    .text(Math.max(HEADER_X, safe.left) * k, Math.max(HEADER_Y, safe.top) * k, '‹ Back', {
+      fontFamily: HEAD_FONT,
+      fontSize: uiPx(17, k),
+      color: TINT.deep,
+      backgroundColor: `${TINT.paper}f2`,
+      padding: { x: 14 * k, y: 7 * k },
     })
     .setOrigin(0, 0)
     .setScrollFactor(0)
@@ -123,11 +129,11 @@ export function addMiniGameHeader(scene: Phaser.Scene, opts: MiniGameHeaderOptio
 
   const title = scene.add
     .text(back.x + back.width + 14 * k, back.y + back.height / 2, opts.title, {
-      fontFamily: 'monospace',
-      fontSize: uiPx(18, k),
-      color: '#ffe066',
-      stroke: '#1a1a2e',
-      strokeThickness: Math.round(3 * k),
+      fontFamily: HEAD_FONT,
+      fontSize: uiPx(20, k),
+      color: TINT.white,
+      stroke: TINT.ink,
+      strokeThickness: Math.round(4 * k),
     })
     .setOrigin(0, 0.5)
     .setScrollFactor(0)
@@ -147,5 +153,13 @@ export function addMiniGameHeader(scene: Phaser.Scene, opts: MiniGameHeaderOptio
     });
   }
 
-  return { back, title, bottom: back.y + back.height, k, touch };
+  return {
+    back,
+    title,
+    bottom: back.y + back.height,
+    left: back.x + 4 * k,
+    right: scene.cameras.main.width - Math.max(18, safe.right) * k,
+    k,
+    touch,
+  };
 }

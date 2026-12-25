@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+    <path id="cloud-body" d="
+      M 190 210
+      C 205 177, 273 175, 294 206
+      C 320 189, 360 203, 364 235
+      C 394 237, 412 269, 400 297
+      C 422 315, 418 358, 392 374
+      C 400 400, 378 432, 344 430
+      C 332 452, 298 456, 280 443
+      C 262 458, 234 458, 216 443
+      C 196 456, 162 450, 154 426
+      C 122 424, 104 390, 118 364
+      C 92 346, 96 303, 120 289
+      C 108 261, 126 231, 150 235
+      C 154 209, 176 199, 190 210 Z"/>
+
+    <ellipse id="cheek-blush" cx="0" cy="0" rx="16.5" ry="9.5"
+      transform="translate(312 324) rotate(-13)"
+      fill="#f4b4c4" stroke="#1a1418" stroke-width="7.5" stroke-linejoin="round"/>
+
+    <path id="mouth-pout" fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"
+      d="M 262 300
+         C 243 293, 236 313, 253 318
+         C 235 323, 242 343, 262 337"/>
+
+    <path id="mouth-sad" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+      d="M 239 336 Q 254 321 269 336"/>
+
+    <g id="face-normal">
+      <circle cx="215" cy="294" r="8.5" fill="#1a1418"/>
+      <circle cx="293" cy="297" r="8.5" fill="#1a1418"/>
+      <use href="#mouth-pout"/>
+      <use href="#cheek-blush"/>
+    </g>
+
+    <g id="face-jump">
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 204 279 Q 216 286 221 294"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 205 299 Q 214 296 221 294"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 303 282 Q 291 288 285 295"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 302 299 Q 293 297 285 295"/>
+      <use href="#mouth-pout"/>
+      <use href="#cheek-blush"/>
+    </g>
+
+    <g id="face-happy">
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 202 295 Q 214 278 226 295"/>
+      <path fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"
+        d="M 281 296 Q 293 279 305 296"/>
+      <use href="#mouth-pout"/>
+      <use href="#cheek-blush"/>
+    </g>
+
+    <g id="face-sad">
+      <path fill="none" stroke="#1a1418" stroke-width="7.5" stroke-linecap="round"
+        d="M 200 280 Q 211 277 221 271"/>
+      <path fill="none" stroke="#1a1418" stroke-width="7.5" stroke-linecap="round"
+        d="M 308 282 Q 297 279 287 273"/>
+      <circle cx="215" cy="297" r="8" fill="#1a1418"/>
+      <circle cx="293" cy="299" r="8" fill="#1a1418"/>
+      <use href="#mouth-sad"/>
+      <use href="#cheek-blush" transform="translate(0 3)"/>
+    </g>
+
+    <path id="foot-stand-left" d="
+      M 176 434
+      C 164 448, 165 473, 178 484
+      C 190 492, 218 492, 232 484
+      C 244 476, 246 452, 238 434 Z"/>
+
+    <path id="foot-stand-right" d="
+      M 274 434
+      C 266 452, 268 476, 280 484
+      C 294 492, 322 492, 334 484
+      C 347 473, 348 448, 336 434 Z"/>
+
+    <ellipse id="foot-front-oval" cx="0" cy="0" rx="25" ry="30"/>
+
+
+    <g id="idle-back-limbs">
+      <path d="M 116 320 C 84 318, 72 338, 80 358 C 88 375, 114 375, 134 358 Z"/>
+      <path d="M 396 320 C 428 318, 440 338, 432 358 C 424 375, 398 375, 378 358 Z"/>
+      <use href="#foot-stand-left"/>
+      <use href="#foot-stand-right"/>
+    </g>
+
+    <g id="walk1-back-limbs">
+      <path d="M 116 338 C 84 344, 72 368, 84 388 C 94 404, 120 398, 140 378 Z"/>
+      <path d="M 276 432 C 270 454, 276 477, 288 486 C 302 493, 328 491, 342 480 C 352 468, 350 444, 336 426 Z"/>
+    </g>
+    <g id="walk1-body-merged">
+      <path d="M 374 300 C 412 282, 442 294, 438 322 C 434 344, 404 350, 376 344 Z"/>
+      <use href="#cloud-body" transform="translate(0 -6) rotate(-3 256 320)"/>
+    </g>
+
+    <g id="walk2-back-limbs">
+      <path d="M 396 338 C 428 344, 440 368, 428 388 C 418 404, 392 398, 372 378 Z"/>
+      <path d="M 236 432 C 242 454, 236 477, 224 486 C 210 493, 184 491, 170 480 C 160 468, 162 444, 176 426 Z"/>
+    </g>
+    <g id="walk2-body-merged">
+      <path d="M 138 300 C 100 282, 70 294, 74 322 C 78 344, 108 350, 136 344 Z"/>
+      <use href="#cloud-body" transform="translate(0 -6) rotate(3 256 320)"/>
+    </g>
+
+    <g id="jump-body-merged">
+      <path d="M 124 316 C 90 306, 62 282, 62 258 C 62 238, 86 234, 108 256 C 118 266, 126 282, 136 296 Z"/>
+      <path d="M 388 316 C 422 306, 450 282, 450 258 C 450 238, 426 234, 404 256 C 394 266, 386 282, 376 296 Z"/>
+      <use href="#cloud-body" transform="translate(0 -6)"/>
+    </g>
+    <g id="jump-front-feet">
+      <use href="#foot-front-oval" transform="translate(198 460) rotate(-22)"/>
+      <use href="#foot-front-oval" transform="translate(314 460) rotate(22)"/>
+    </g>
+
+    <g id="happy-back-limbs">
+      <path d="M 392 320 C 426 318, 440 340, 432 360 C 424 378, 398 378, 376 362 Z"/>
+      <use href="#foot-stand-left"/>
+      <use href="#foot-stand-right"/>
+    </g>
+    <g id="happy-body-merged">
+      <path d="M 126 318 C 90 308, 62 284, 62 260 C 62 240, 86 236, 108 258 C 118 268, 126 284, 136 298 Z"/>
+      <use href="#cloud-body" transform="translate(0 -2) rotate(2 256 320)"/>
+    </g>
+
+    <g id="sad-back-limbs">
+      <path d="M 124 360 C 88 374, 78 408, 94 426 C 108 440, 136 426, 152 402 Z"/>
+      <path d="M 388 360 C 424 374, 434 408, 418 426 C 404 440, 376 426, 360 402 Z"/>
+      <path d="M 186 438 C 176 452, 178 475, 190 485 C 202 492, 226 492, 238 484 C 248 476, 248 454, 240 438 Z"/>
+      <path d="M 272 438 C 264 454, 264 476, 274 484 C 286 492, 310 492, 322 485 C 334 475, 336 452, 326 438 Z"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <use href="#idle-back-limbs" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#idle-back-limbs" fill="#ffffff" stroke="none"/>
+    <use href="#cloud-body" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#cloud-body" fill="#ffffff" stroke="none"/>
+    <use href="#face-normal"/>
+  </g>
+
+  <g transform="translate(510 0)">
+    <use href="#walk1-back-limbs" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#walk1-back-limbs" fill="#ffffff" stroke="none"/>
+    <use href="#walk1-body-merged" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#walk1-body-merged" fill="#ffffff" stroke="none"/>
+    <use href="#foot-front-oval" transform="translate(188 426) rotate(-20)" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round"/>
+    <use href="#foot-front-oval" transform="translate(188 426) rotate(-20)" fill="#ffffff" stroke="none"/>
+    <use href="#face-normal" transform="translate(0 -6) rotate(-3 256 320)"/>
+  </g>
+
+  <g transform="translate(1026 0)">
+    <use href="#walk2-back-limbs" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#walk2-back-limbs" fill="#ffffff" stroke="none"/>
+    <use href="#walk2-body-merged" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#walk2-body-merged" fill="#ffffff" stroke="none"/>
+    <use href="#foot-front-oval" transform="translate(324 426) rotate(20)" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round"/>
+    <use href="#foot-front-oval" transform="translate(324 426) rotate(20)" fill="#ffffff" stroke="none"/>
+    <use href="#face-normal" transform="translate(0 -6) rotate(3 256 320)"/>
+  </g>
+
+  <g transform="translate(0 512)">
+    <use href="#jump-body-merged" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#jump-body-merged" fill="#ffffff" stroke="none"/>
+    <use href="#jump-front-feet" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round"/>
+    <use href="#jump-front-feet" fill="#ffffff" stroke="none"/>
+    <use href="#face-jump" transform="translate(0 -6)"/>
+  </g>
+
+  <g transform="translate(516 512)">
+    <use href="#happy-back-limbs" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#happy-back-limbs" fill="#ffffff" stroke="none"/>
+    <use href="#happy-body-merged" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#happy-body-merged" fill="#ffffff" stroke="none"/>
+    <use href="#face-happy" transform="translate(0 -2) rotate(2 256 320)"/>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <use href="#sad-back-limbs" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#sad-back-limbs" fill="#ffffff" stroke="none"/>
+    <use href="#cloud-body" transform="translate(0 8)" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#cloud-body" transform="translate(0 8)" fill="#ffffff" stroke="none"/>
+    <use href="#face-sad" transform="translate(0 8)"/>
+  </g>
+</svg>

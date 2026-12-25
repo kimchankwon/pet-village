@@ -1,0 +1,456 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+    <path id="head-path"
+      d="M 256 75
+         L 234 75
+         C 224 75, 217 70, 208 63
+         C 194 54, 178 52, 160 52
+         C 120 52, 98 78, 98 122
+         C 98 134, 99 144, 95 153
+         C 83 171, 76 191, 76 213
+         C 76 259, 108 291, 166 301
+         C 196 305, 226 306, 256 306
+         C 286 306, 316 305, 346 301
+         C 404 291, 436 259, 436 213
+         C 436 191, 429 171, 417 153
+         C 413 144, 414 134, 414 122
+         C 414 78, 392 52, 352 52
+         C 334 52, 318 54, 304 63
+         C 295 70, 288 75, 278 75 Z"/>
+
+    <g id="cheeks">
+      <ellipse cx="126" cy="192" rx="35" ry="26" fill="#e89478"/>
+      <ellipse cx="386" cy="192" rx="35" ry="26" fill="#e89478"/>
+    </g>
+
+    <g id="eyes-open">
+      <ellipse cx="160" cy="126" rx="39" ry="50" fill="#ffffff"/>
+      <ellipse cx="160" cy="126" rx="29" ry="40" fill="#1a1418"/>
+      <circle cx="152" cy="107" r="9.5" fill="#ffffff"/>
+      <circle cx="141" cy="120" r="4.5" fill="#ffffff"/>
+      <ellipse cx="352" cy="126" rx="39" ry="50" fill="#ffffff"/>
+      <ellipse cx="352" cy="126" rx="29" ry="40" fill="#1a1418"/>
+      <circle cx="344" cy="107" r="9.5" fill="#ffffff"/>
+      <circle cx="333" cy="120" r="4.5" fill="#ffffff"/>
+    </g>
+
+    <g id="eyes-happy" fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 124 138 C 140 107, 182 107, 198 138"/>
+      <path d="M 314 138 C 330 107, 372 107, 388 138"/>
+    </g>
+
+    <g id="eyes-sad">
+      <ellipse cx="160" cy="136" rx="36" ry="42" fill="#ffffff"/>
+      <ellipse cx="160" cy="140" rx="26" ry="32" fill="#1a1418"/>
+      <circle cx="152" cy="130" r="8" fill="#ffffff"/>
+      <circle cx="143" cy="141" r="4" fill="#ffffff"/>
+      <ellipse cx="352" cy="136" rx="36" ry="42" fill="#ffffff"/>
+      <ellipse cx="352" cy="140" rx="26" ry="32" fill="#1a1418"/>
+      <circle cx="344" cy="130" r="8" fill="#ffffff"/>
+      <circle cx="335" cy="141" r="4" fill="#ffffff"/>
+      <path fill="#a9d060" d="M 118 88 L 204 88 L 204 108 L 118 132 Z"/>
+      <path fill="#a9d060" d="M 394 88 L 308 88 L 308 108 L 394 132 Z"/>
+      <path fill="none" stroke="#1a1418" stroke-width="10" stroke-linecap="round" d="M 122 128 Q 160 116 196 105"/>
+      <path fill="none" stroke="#1a1418" stroke-width="10" stroke-linecap="round" d="M 390 128 Q 352 116 316 105"/>
+    </g>
+
+    <g id="nostrils" fill="#1a1418">
+      <ellipse cx="249" cy="153" rx="5.2" ry="4.0"/>
+      <ellipse cx="263" cy="153" rx="5.2" ry="4.0"/>
+    </g>
+
+    <path id="mouth-smile" fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"
+      d="M 218 175 Q 237 192 256 178 Q 275 192 294 175"/>
+
+    <g id="mouth-open" stroke="#1a1418" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ea9ca5" stroke-width="8.5"
+        d="M 239 182 C 239 213, 273 213, 273 182 Z"/>
+      <path fill="none" stroke-width="9.5"
+        d="M 218 175 Q 237 190 256 178 Q 275 190 294 175"/>
+    </g>
+
+    <path id="mouth-sad" fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"
+      d="M 234 192 Q 256 175 278 192"/>
+
+    <g id="head-base">
+      <use href="#head-path" fill="#a9d060" stroke="#1a1418" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+      <use href="#cheeks"/>
+    </g>
+
+    <g id="head-idle">
+      <use href="#head-base"/>
+      <use href="#eyes-open"/>
+      <use href="#nostrils"/>
+      <use href="#mouth-smile"/>
+    </g>
+
+    <g id="head-excited">
+      <use href="#head-base"/>
+      <use href="#eyes-open"/>
+      <use href="#nostrils"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="head-happy">
+      <use href="#head-base"/>
+      <use href="#eyes-happy"/>
+      <use href="#nostrils"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="head-sad">
+      <use href="#head-base"/>
+      <use href="#eyes-sad"/>
+      <use href="#nostrils"/>
+      <use href="#mouth-sad"/>
+    </g>
+
+    <path id="belly-patch" fill="#ffffff" stroke="none"
+      d="M 256 322
+         C 278 322, 291 333, 291 348
+         C 291 358, 287 365, 284 369
+         C 290 375, 294 384, 294 395
+         C 294 412, 279 423, 256 423
+         C 233 423, 218 412, 218 395
+         C 218 384, 222 375, 228 369
+         C 225 365, 221 358, 221 348
+         C 221 333, 234 322, 256 322 Z"/>
+
+
+    <path id="torso-stand"
+      d="M 182 292
+         L 330 292
+         C 334 342, 336 396, 335 450
+         C 335 472, 334 488.5, 314 488.5
+         L 278 488.5
+         C 264 488.5, 259 480, 256 456
+         C 253 480, 248 488.5, 234 488.5
+         L 198 488.5
+         C 178 488.5, 177 472, 177 450
+         C 176 396, 178 342, 182 292 Z"/>
+
+    <path id="arm-left-relax"
+      d="M 194 300
+         C 160 314, 130 346, 124 378
+         C 120 398, 132 414, 150 414
+         C 168 414, 180 398, 192 370 Z"/>
+    <path id="arm-right-relax"
+      d="M 318 300
+         C 352 314, 382 346, 388 378
+         C 392 398, 380 414, 362 414
+         C 344 414, 332 398, 320 370 Z"/>
+
+    <path id="arm-left-wave"
+      d="M 194 298
+         C 158 298, 122 280, 98 250
+         C 84 232, 66 228, 56 242
+         C 46 256, 52 280, 72 302
+         C 98 330, 138 354, 188 360 Z"/>
+
+    <path id="arm-left-jump"
+      d="M 196 284
+         C 156 284, 120 266, 98 238
+         C 84 220, 66 218, 56 232
+         C 46 246, 52 272, 72 294
+         C 98 322, 138 346, 188 352 Z"/>
+    <path id="arm-right-jump"
+      d="M 316 284
+         C 356 284, 392 266, 414 238
+         C 428 220, 446 218, 456 232
+         C 466 246, 460 272, 440 294
+         C 414 322, 374 346, 324 352 Z"/>
+
+    <path id="walk1-torso"
+      d="M 192 284
+         L 320 284
+         C 332 338, 336 390, 328 424
+         C 310 440, 282 448, 260 446
+         C 254 469, 246 488.5, 228 488.5
+         L 190 488.5
+         C 170 488.5, 166 474, 170 454
+         C 176 416, 178 360, 192 284 Z"/>
+    <path id="walk1-backleg"
+      d="M 272 416
+         L 328 404
+         C 346 426, 358 444, 356 460
+         C 354 472, 340 478, 320 478
+         L 296 476
+         C 282 474, 274 462, 268 442 Z"/>
+    <path id="walk1-arm-back"
+      d="M 196 286
+         C 162 310, 134 354, 126 386
+         C 120 406, 132 420, 150 418
+         C 166 416, 180 400, 194 370 Z"/>
+    <path id="walk1-arm-fwd"
+      d="M 316 296
+         C 354 306, 392 302, 418 316
+         C 436 326, 438 350, 420 362
+         C 400 374, 362 368, 324 354 Z"/>
+
+    <path id="walk2-torso"
+      d="M 320 284
+         L 192 284
+         C 180 338, 176 390, 184 424
+         C 202 440, 230 448, 252 446
+         C 258 469, 266 488.5, 284 488.5
+         L 322 488.5
+         C 342 488.5, 346 474, 342 454
+         C 336 416, 334 360, 320 284 Z"/>
+    <path id="walk2-backleg"
+      d="M 240 416
+         L 184 404
+         C 166 426, 154 444, 156 460
+         C 158 472, 172 478, 192 478
+         L 216 476
+         C 230 474, 238 462, 244 442 Z"/>
+    <path id="walk2-arm-back"
+      d="M 316 286
+         C 350 310, 378 354, 386 386
+         C 392 406, 380 420, 362 418
+         C 346 416, 332 400, 318 370 Z"/>
+    <path id="walk2-arm-fwd"
+      d="M 196 296
+         C 158 306, 120 302, 94 316
+         C 76 326, 74 350, 92 362
+         C 112 374, 150 368, 188 354 Z"/>
+
+    <path id="jump-torso"
+      d="M 186 282
+         L 326 282
+         C 332 326, 334 364, 334 394
+         C 348 410, 358 430, 354 452
+         C 350 474, 334 488.5, 312 488.5
+         C 294 488.5, 280 478, 268 460
+         C 262 450, 259 444, 256 444
+         C 253 444, 250 450, 244 460
+         C 232 478, 218 488.5, 200 488.5
+         C 178 488.5, 162 474, 158 452
+         C 154 430, 164 410, 178 394
+         C 178 364, 180 326, 186 282 Z"/>
+
+    <path id="sad-torso"
+      d="M 186 300
+         L 326 300
+         C 330 348, 332 398, 330 452
+         C 330 472, 328 488.5, 310 488.5
+         L 278 488.5
+         C 264 488.5, 259 480, 256 460
+         C 253 480, 248 488.5, 234 488.5
+         L 202 488.5
+         C 184 488.5, 182 472, 182 452
+         C 180 398, 182 348, 186 300 Z"/>
+    <path id="sad-arm-left"
+      d="M 190 310
+         C 168 330, 152 368, 150 410
+         C 148 428, 160 440, 174 438
+         C 184 436, 190 424, 192 398 Z"/>
+    <path id="sad-arm-right"
+      d="M 322 310
+         C 344 330, 360 368, 362 410
+         C 364 428, 352 440, 338 438
+         C 328 436, 322 424, 320 398 Z"/>
+
+    <clipPath id="clip-stand-feet">
+      <use href="#torso-stand"/>
+    </clipPath>
+    <clipPath id="clip-idle-arms">
+      <use href="#arm-left-relax"/>
+      <use href="#arm-right-relax"/>
+    </clipPath>
+    <clipPath id="clip-walk1-feet">
+      <use href="#walk1-torso"/>
+      <use href="#walk1-backleg"/>
+    </clipPath>
+    <clipPath id="clip-walk1-arms">
+      <use href="#walk1-arm-back"/>
+      <use href="#walk1-arm-fwd"/>
+    </clipPath>
+    <clipPath id="clip-walk2-feet">
+      <use href="#walk2-torso"/>
+      <use href="#walk2-backleg"/>
+    </clipPath>
+    <clipPath id="clip-walk2-arms">
+      <use href="#walk2-arm-back"/>
+      <use href="#walk2-arm-fwd"/>
+    </clipPath>
+    <clipPath id="clip-jump-feet">
+      <use href="#jump-torso"/>
+    </clipPath>
+    <clipPath id="clip-jump-arms">
+      <use href="#arm-left-jump"/>
+      <use href="#arm-right-jump"/>
+    </clipPath>
+    <clipPath id="clip-happy-arms">
+      <use href="#arm-left-wave"/>
+      <use href="#arm-right-relax"/>
+    </clipPath>
+    <clipPath id="clip-sad-feet">
+      <use href="#sad-torso"/>
+    </clipPath>
+    <clipPath id="clip-sad-arms">
+      <use href="#sad-arm-left"/>
+      <use href="#sad-arm-right"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#torso-stand"/>
+      <use href="#arm-left-relax"/>
+      <use href="#arm-right-relax"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#torso-stand"/>
+      <use href="#arm-left-relax"/>
+      <use href="#arm-right-relax"/>
+    </g>
+    <g clip-path="url(#clip-stand-feet)" fill="#ffffff" stroke="none">
+      <rect x="160" y="451" width="192" height="50"/>
+    </g>
+    <g clip-path="url(#clip-idle-arms)" fill="#ffffff" stroke="none">
+      <polygon points="112,368 176,398 164,428 108,416"/>
+      <polygon points="400,368 336,398 348,428 404,416"/>
+    </g>
+    <use href="#belly-patch"/>
+    <g fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 176 408 L 182 376"/>
+      <path d="M 336 408 L 330 376"/>
+      <path d="M 256 466 L 256 442"/>
+    </g>
+    <use href="#head-idle"/>
+  </g>
+
+  <g transform="translate(512 0)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#walk1-backleg"/>
+      <use href="#walk1-torso"/>
+      <use href="#walk1-arm-back"/>
+      <use href="#walk1-arm-fwd"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#walk1-backleg"/>
+      <use href="#walk1-torso"/>
+      <use href="#walk1-arm-back"/>
+      <use href="#walk1-arm-fwd"/>
+    </g>
+    <g clip-path="url(#clip-walk1-feet)" fill="#ffffff" stroke="none">
+      <rect x="155" y="451" width="108" height="50"/>
+      <polygon points="274,456 362,436 370,488 274,488"/>
+    </g>
+    <g clip-path="url(#clip-walk1-arms)" fill="#ffffff" stroke="none">
+      <polygon points="112,376 176,400 166,430 108,420"/>
+      <polygon points="396,304 446,310 446,374 388,374"/>
+    </g>
+    <use href="#belly-patch" transform="translate(-4 -4)"/>
+    <g fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 176 406 L 183 374"/>
+      <path d="M 258 446 C 284 446, 316 436, 336 418"/>
+    </g>
+    <use href="#head-idle" transform="translate(0 -3) rotate(2 256 304)"/>
+  </g>
+
+  <g transform="translate(1024 0)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#walk2-backleg"/>
+      <use href="#walk2-torso"/>
+      <use href="#walk2-arm-back"/>
+      <use href="#walk2-arm-fwd"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#walk2-backleg"/>
+      <use href="#walk2-torso"/>
+      <use href="#walk2-arm-back"/>
+      <use href="#walk2-arm-fwd"/>
+    </g>
+    <g clip-path="url(#clip-walk2-feet)" fill="#ffffff" stroke="none">
+      <rect x="249" y="451" width="108" height="50"/>
+      <polygon points="238,456 150,436 142,488 238,488"/>
+    </g>
+    <g clip-path="url(#clip-walk2-arms)" fill="#ffffff" stroke="none">
+      <polygon points="400,376 336,400 346,430 404,420"/>
+      <polygon points="116,304 66,310 66,374 124,374"/>
+    </g>
+    <use href="#belly-patch" transform="translate(4 -4)"/>
+    <g fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 336 406 L 329 374"/>
+      <path d="M 254 446 C 228 446, 196 436, 176 418"/>
+    </g>
+    <use href="#head-idle" transform="translate(0 -3) rotate(-2 256 304)"/>
+  </g>
+
+  <g transform="translate(0 512)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#jump-torso"/>
+      <use href="#arm-left-jump"/>
+      <use href="#arm-right-jump"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#jump-torso"/>
+      <use href="#arm-left-jump"/>
+      <use href="#arm-right-jump"/>
+    </g>
+    <g clip-path="url(#clip-jump-feet)" fill="#ffffff" stroke="none">
+      <polygon points="148,447 246,461 238,500 148,500"/>
+      <polygon points="364,447 266,461 274,500 364,500"/>
+    </g>
+    <g clip-path="url(#clip-jump-arms)" fill="#ffffff" stroke="none">
+      <polygon points="36,210 110,236 74,296 36,282"/>
+      <polygon points="476,210 402,236 438,296 476,282"/>
+    </g>
+    <use href="#belly-patch" transform="translate(0 -12)"/>
+    <use href="#head-excited" transform="translate(0 -12)"/>
+  </g>
+
+  <g transform="translate(512 512)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#torso-stand"/>
+      <use href="#arm-left-wave"/>
+      <use href="#arm-right-relax"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#torso-stand"/>
+      <use href="#arm-left-wave"/>
+      <use href="#arm-right-relax"/>
+    </g>
+    <g clip-path="url(#clip-stand-feet)" fill="#ffffff" stroke="none">
+      <rect x="160" y="451" width="192" height="50"/>
+    </g>
+    <g clip-path="url(#clip-happy-arms)" fill="#ffffff" stroke="none">
+      <polygon points="36,220 112,248 76,306 36,294"/>
+      <polygon points="400,368 336,398 348,428 404,416"/>
+    </g>
+    <use href="#belly-patch"/>
+    <g fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 336 408 L 330 376"/>
+      <path d="M 256 466 L 256 442"/>
+    </g>
+    <use href="#head-happy"/>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <g fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#sad-torso"/>
+      <use href="#sad-arm-left"/>
+      <use href="#sad-arm-right"/>
+    </g>
+    <g fill="#a9d060" stroke="none">
+      <use href="#sad-torso"/>
+      <use href="#sad-arm-left"/>
+      <use href="#sad-arm-right"/>
+    </g>
+    <g clip-path="url(#clip-sad-feet)" fill="#ffffff" stroke="none">
+      <rect x="166" y="453" width="180" height="48"/>
+    </g>
+    <g clip-path="url(#clip-sad-arms)" fill="#ffffff" stroke="none">
+      <rect x="140" y="406" width="46" height="42"/>
+      <rect x="326" y="406" width="46" height="42"/>
+    </g>
+    <use href="#belly-patch" transform="translate(0 4)"/>
+    <g fill="none" stroke="#1a1418" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 184 436 L 188 382"/>
+      <path d="M 328 436 L 324 382"/>
+      <path d="M 256 468 L 256 444"/>
+    </g>
+    <use href="#head-sad" transform="translate(0 8)"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { worldSceneSpawn } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures, penguinDepthTarget } from '../sprites/pixelart';
+import { configurePlayerPenguin, layGround, prepareArt, penguinDepthTarget } from '../sprites';
 import { State } from '../systems/GameState';
 import { GAME_MIN_ENERGY, tooTiredMessage, type MiniGameKey } from '../systems/gameEnergy';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
@@ -16,10 +16,8 @@ import { openInventoryMenu as showInventoryMenu } from '../systems/inventoryMenu
 import { openQuestMenu as showQuestMenu } from '../systems/questMenu';
 import {
   LAMP_DISPLAY_H,
-  placeGroundTile,
   PROP_DISPLAY_H,
   scalePropToHeight,
-  SIGN_DISPLAY_H,
   TILE,
   TREE_DISPLAY_H,
 } from '../systems/townMap';
@@ -31,6 +29,7 @@ import {
   PARK_WORLD_H,
   PARK_WORLD_W,
 } from '../systems/parkMap';
+import { placeLabel, placeSpot, placeWaySign, type Spot } from '../systems/decor';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { MiniteenNpc } from '../systems/miniteen';
 import {
@@ -42,6 +41,7 @@ import {
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
+import { TINT } from '../ui/theme';
 
 interface Interactable {
   x: number;
@@ -72,14 +72,6 @@ interface ParkBooth {
   /** Collider [w, h, yOffset]. */
   solid: [number, number, number?];
 }
-
-type Spot = {
-  tex: string;
-  tx: number;
-  ty: number;
-  displayH?: number;
-  solid?: [number, number, number?];
-};
 
 interface ParkConfig {
   /** Phaser scene key. */
@@ -134,7 +126,7 @@ export class ParkScene extends Phaser.Scene {
   }
 
   create(data: { spawn?: string }) {
-    generateTextures(this);
+    prepareArt(this);
     this.interactables = [];
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
@@ -178,7 +170,7 @@ export class ParkScene extends Phaser.Scene {
       rememberSceneNpcs(this.cfg.npcLocation, this.villagers);
     });
 
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.buildColliders();
 
     const kb = this.input.keyboard!;
@@ -214,11 +206,11 @@ export class ParkScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
-        { name: 'Pet', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
-        { name: 'Quest', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
-        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
+        { name: 'Chat', icon: 'chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', icon: 'dance', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -288,52 +280,29 @@ export class ParkScene extends Phaser.Scene {
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.hud.refresh() });
 
     if (!fromBooth) {
-      toast(this, sx, sy - 50, this.cfg.displayName + '!', '#a8e6cf');
+      toast(this, sx, sy - 50, this.cfg.displayName + '!', TINT.leaf);
     }
   }
 
   private buildMap() {
-    for (let ty = 0; ty < PARK_MAP_H; ty++) {
-      for (let tx = 0; tx < PARK_MAP_W; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-grass', -100);
-      }
-    }
-
-    // Ice path across the park to the town edge + a small plaza pad.
-    for (const ty of PARK_PATH_TY) {
-      for (let tx = 0; tx < PARK_MAP_W; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-path', -99);
-      }
-    }
-    for (let ty = 5; ty <= 6; ty++) {
-      for (let tx = 3; tx < PARK_MAP_W - 3; tx++) {
-        placeGroundTile(this, tx, ty, 'tile-plaza', -99);
-      }
-    }
-    // Short stubs from the path up to each booth front.
-    for (const booth of this.cfg.booths) {
-      const tx = Math.round(booth.tx - 0.5);
-      for (let ty = Math.round(booth.ty + 1.2); ty < PARK_PATH_TY[0]; ty++) {
-        placeGroundTile(this, tx, ty, 'tile-path', -99);
-        placeGroundTile(this, tx + 1, ty, 'tile-path', -99);
-      }
-    }
+    const path = (_tx: number, ty: number) => ty >= PARK_PATH_TY[0] && ty <= PARK_PATH_TY[1];
+    const plaza = (tx: number, ty: number) => (ty === 5 || ty === 6) && tx >= 3 && tx < PARK_MAP_W - 3;
+    const stub = (tx: number, ty: number) =>
+      this.cfg.booths.some((booth) => {
+        const left = Math.round(booth.tx - 0.5);
+        return (tx === left || tx === left + 1) && ty >= Math.round(booth.ty + 1.2) && ty < PARK_PATH_TY[0];
+      });
+    layGround(this, this.cfg.key, PARK_MAP_W, PARK_MAP_H, [
+      { kind: 'path', has: (tx, ty) => path(tx, ty) || stub(tx, ty) },
+      { kind: 'paving', has: plaza },
+    ]);
 
     for (const booth of this.cfg.booths) {
       const img = this.add.image(booth.tx * TILE, booth.ty * TILE, booth.texture);
       scalePropToHeight(img, booth.displayH);
       img.setDepth(propDepth(img, booth.ty * TILE + 20));
       this.boothImgs.push({ img, booth });
-      this.add
-        .text(booth.tx * TILE, booth.ty * TILE - img.displayHeight / 2 - 14, booth.label, {
-          fontFamily: 'monospace',
-          fontSize: '13px',
-          color: '#ffffff',
-          stroke: '#1a1a2e',
-          strokeThickness: 3,
-        })
-        .setOrigin(0.5)
-        .setDepth(900);
+      placeLabel(this, img.x, img.y - img.displayHeight / 2 - 14, booth.label);
       this.interactables.push({
         x: booth.tx * TILE,
         y: booth.ty * TILE + 24,
@@ -345,21 +314,9 @@ export class ParkScene extends Phaser.Scene {
     }
 
     // Signpost at the town-side edge so the way home is obvious.
-    const signTx = this.cfg.exitEdge === 'east' ? PARK_MAP_W - 1.4 : 1.4;
-    const sign = this.add.image(signTx * TILE, 6.2 * TILE, 'signpost');
-    scalePropToHeight(sign, SIGN_DISPLAY_H);
-    sign.setDepth(propDepth(sign, 6.2 * TILE + 12));
-    this.add
-      .text(signTx * TILE, 6.2 * TILE - sign.displayHeight / 2 - 10, this.cfg.exitEdge === 'east' ? 'Town →' : '← Town', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#ffe066',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
-    this.decoSolids = [{ x: signTx * TILE, y: 6.2 * TILE + 12, w: 28, h: 18 }];
+    this.decoSolids = [];
+    const homeward = this.cfg.exitEdge === 'east';
+    placeWaySign(this, homeward ? PARK_MAP_W - 1.4 : 1.4, 6.2, homeward ? 'Town →' : '← Town', this.decoSolids);
 
     this.scatterDecor();
   }
@@ -375,19 +332,7 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private scatterDecor() {
-    for (const spot of this.cfg.decor) {
-      const img = this.add.image(spot.tx * TILE, spot.ty * TILE, spot.tex);
-      const displayH =
-        spot.displayH ??
-        (spot.tex === 'tree' ? TREE_DISPLAY_H : spot.tex === 'streetlamp' ? LAMP_DISPLAY_H : PROP_DISPLAY_H);
-      scalePropToHeight(img, displayH);
-      const footY = spot.solid ? spot.ty * TILE + (spot.solid[2] ?? 0) : spot.ty * TILE;
-      img.setDepth(propDepth(img, footY));
-      if (spot.solid) {
-        const [sw, sh, oy = 0] = spot.solid;
-        this.decoSolids.push({ x: spot.tx * TILE, y: spot.ty * TILE + oy, w: sw, h: sh });
-      }
-    }
+    for (const spot of this.cfg.decor) placeSpot(this, spot, this.decoSolids);
   }
 
   private buildColliders() {
@@ -414,7 +359,7 @@ export class ParkScene extends Phaser.Scene {
         this.player.x,
         this.player.y - 56,
         tooTiredMessage(State.data.petName, cost),
-        '#ffb3d1',
+        TINT.deep,
       );
       return;
     }

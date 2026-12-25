@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import { State } from '../systems/GameState';
 import {
   buildGetTrack,
@@ -20,8 +20,9 @@ import { Menu, toast } from '../systems/UI';
 import { isUiBlocked } from '../systems/nav';
 import { bindGameActivity } from '../systems/multiplayerGameActivity';
 import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZoom';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 const SESSION_BEST_KEY = 'getSessionBest';
 
 type Mode = 'pick' | 'playing' | 'failed' | 'cleared';
@@ -31,7 +32,7 @@ type FallingObject = {
   crossedBowl: boolean;
 };
 
-const NOTE_TINTS = [0xffe066, 0xffb3d1, 0xa8e6cf, 0x87ceeb];
+const NOTE_TINTS = [0xffd05a, 0xff9fb9, 0x86dcbc, 0x93b4f4];
 
 /**
  * Get — a catch-the-beat game where the selected pet carries a bowl.
@@ -84,7 +85,7 @@ export class GetScene extends Phaser.Scene {
 
   create() {
     bindGameActivity(this, 'Get');
-    generateTextures(this);
+    prepareArt(this);
     this.mode = 'pick';
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
@@ -106,25 +107,9 @@ export class GetScene extends Phaser.Scene {
     this.spawnY = Math.max(78, Math.round((viewH - arenaHeight) / 2));
     this.floorY = this.spawnY + arenaHeight;
 
-    // The arena colour is the camera's own clear, not a full-screen rectangle:
-    // one less layer of fill on phones, and shake/resize edges match.
-    this.cameras.main.setBackgroundColor('#1e3348');
     const k = sceneUiScale(this.scale);
     this.k = k;
-    this.add.rectangle(cx, 44 * k, viewW, 88 * k, 0x3a5068);
-    this.add.rectangle(
-      cx,
-      this.floorY + (viewH - this.floorY) / 2,
-      viewW,
-      Math.max(50, viewH - this.floorY),
-      0xd0e0f0,
-    );
-    this.add.rectangle(cx, this.floorY, viewW, 5, 0x0e1a28).setDepth(2);
-    for (let i = 0; i < Math.ceil(viewW / 80); i++) {
-      const x = 36 + i * 80;
-      const y = this.spawnY + 42 + (i % 3) * 96;
-      this.add.circle(x, y, 2 + (i % 2), i % 2 ? 0xffe066 : 0xb8d4ea, 0.6);
-    }
+    layBackdrop(this, 'stage', { floor: this.floorY - 26 });
 
     this.catcher = this.add
       .sprite(cx, this.floorY - 42, petTextureKey(State.data.petSpecies, 'idle1'))
@@ -150,13 +135,13 @@ export class GetScene extends Phaser.Scene {
     // Phones: the score line drops below the bigger header and the mode label
     // moves onto the header row's right end.
     this.scoreText = this.add
-      .text(18 * k, k > 1 ? header.bottom + 6 * k : 48, 'Notes: 0', { ...FONT, fontSize: uiPx(16, k) })
+      .text(k > 1 ? header.left : 20, k > 1 ? header.bottom + 6 * k : 48, 'Notes: 0', { ...FONT, fontSize: uiPx(16, k) })
       .setScrollFactor(0);
     this.modeText = this.add
-      .text(k > 1 ? viewW - 18 * k : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, 'Pick a mode', {
+      .text(k > 1 ? header.right : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, 'Pick a mode', {
         ...FONT,
         fontSize: uiPx(14, k),
-        color: '#a8e6cf',
+        color: TINT.leaf,
       })
       .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
@@ -164,19 +149,19 @@ export class GetScene extends Phaser.Scene {
       .text(cx, viewH - 18 * k, touch ? 'Tap or hold either side to move' : '← → / A D · tap or hold either side', {
         ...FONT,
         fontSize: uiPx(12, k),
-        color: '#1a1a2e',
+        color: TINT.ink,
       })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(30);
 
     const leftZone = this.add
-      .text(24 * k, viewH - 84 * k, '◀ LEFT', { ...FONT, fontSize: uiPx(14, k), color: '#87ceeb' })
+      .text(24 * k, viewH - 84 * k, '◀ LEFT', { ...FONT, fontSize: uiPx(14, k), color: TINT.soft })
       .setScrollFactor(0)
       .setDepth(30)
       .setAlpha(0.7);
     const rightZone = this.add
-      .text(viewW - 50 * k, viewH - 84 * k, 'RIGHT ▶', { ...FONT, fontSize: uiPx(14, k), color: '#87ceeb' })
+      .text(viewW - 50 * k, viewH - 84 * k, 'RIGHT ▶', { ...FONT, fontSize: uiPx(14, k), color: TINT.soft })
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(30)
@@ -335,7 +320,7 @@ export class GetScene extends Phaser.Scene {
       this.cameras.main.width / 2,
       126 * this.k,
       `-${energyCost} energy · catch notes · dodge poop!`,
-      '#ffe066',
+      TINT.deep,
     );
   }
 
@@ -361,7 +346,7 @@ export class GetScene extends Phaser.Scene {
     if (this.score > best) this.registry.set(SESSION_BEST_KEY, this.score);
     this.updateScore();
     object.sprite.destroy();
-    toast(this, this.catcher.x, this.bowlY - 30, `♪ ${this.score}`, '#ffe066');
+    toast(this, this.catcher.x, this.bowlY - 30, `♪ ${this.score}`, TINT.deep);
     this.tweens.add({
       targets: this.bowl,
       scaleX: { from: this.bowlScaleX * 1.12, to: this.bowlScaleX },
@@ -377,7 +362,7 @@ export class GetScene extends Phaser.Scene {
     this.tapTargetX = null;
     this.catcher.stop();
     this.catcher.setTexture(petTextureKey(State.data.petSpecies, 'sad'));
-    this.showEndPanel('Try again!', reason, '#ff6b6b', 'Try again');
+    this.showEndPanel('Try again!', reason, TINT.alert, 'Try again');
   }
 
   private clearTrack() {
@@ -391,7 +376,7 @@ export class GetScene extends Phaser.Scene {
     this.showEndPanel(
       `${GET_DIFFICULTIES[this.difficulty].label} cleared!`,
       `You caught all ${this.score} music notes.\n+${reward.coins} coins · +${reward.happiness} happiness`,
-      '#ffe066',
+      TINT.deep,
       'Play again',
     );
   }
@@ -403,8 +388,9 @@ export class GetScene extends Phaser.Scene {
     // Phones scale the card by s (k capped to the screen width); 1 on desktop.
     const s = panelScale(this.k, 470, this.cameras.main.width);
     const panel = this.add
-      .rectangle(cx, cy, 470 * s, 226 * s, 0x2a2440, 0.98)
-      .setStrokeStyle(3, 0xffb3d1)
+      .rectangle(cx, cy, 470 * s, 226 * s, hue(TINT.paper), 0.98)
+      .setRounded(26)
+      .setStrokeStyle(4, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
@@ -414,7 +400,7 @@ export class GetScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const detail = this.add
-      .text(cx, cy - 20 * s, summary, { ...FONT, fontSize: uiPx(16, s), color: '#ffffff' })
+      .text(cx, cy - 20 * s, summary, { ...FONT, fontSize: uiPx(16, s), color: TINT.ink })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
@@ -422,7 +408,7 @@ export class GetScene extends Phaser.Scene {
       .text(cx - 118 * s, cy + 62 * s, retryLabel, {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#a8e6cf',
+        color: TINT.leaf,
         padding: { x: 8 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -432,7 +418,7 @@ export class GetScene extends Phaser.Scene {
     // Match Bump/Paper Toss: every new run returns to difficulty selection.
     retry.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.Get)) {
-        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.Get), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.Get), TINT.deep);
         return;
       }
       this.scene.restart();
@@ -441,7 +427,7 @@ export class GetScene extends Phaser.Scene {
       .text(cx + 128 * s, cy + 62 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#ffb3d1',
+        color: TINT.deep,
         padding: { x: 8 * s, y: 8 * s },
       })
       .setOrigin(0.5)

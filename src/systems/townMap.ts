@@ -29,34 +29,3 @@ export function scalePropToHeight(
   img.setScale(s);
   return s;
 }
-
-/**
- * Ground tile cells must fill the TILE square exactly so snow doesn't leave
- * gaps or misaligned seams under outdoor props.
- */
-export function placeGroundTile(
-  scene: {
-    add: {
-      image: (
-        x: number,
-        y: number,
-        key: string,
-      ) => {
-        setDisplaySize: (w: number, h: number) => unknown;
-        setDepth: (d: number) => unknown;
-      };
-    };
-  },
-  tx: number,
-  ty: number,
-  key: string,
-  depth = -100,
-): {
-  setDisplaySize: (w: number, h: number) => unknown;
-  setDepth: (d: number) => unknown;
-} {
-  const img = scene.add.image(tx * TILE + TILE / 2, ty * TILE + TILE / 2, key);
-  img.setDisplaySize(TILE, TILE);
-  img.setDepth(depth);
-  return img;
-}

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { sceneUiScale } from './hudLayout';
 import { isPortraitDesign } from '../game/viewport';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 /**
  * The one-line help strip at the top of an interior (House, Shop, Cafe).
@@ -10,7 +11,7 @@ import { isPortraitDesign } from '../game/viewport';
  */
 export function addRoomHint(
   scene: Phaser.Scene,
-  opts: { desktop: string; touch: string; color: string; top?: number; reserveRight?: number },
+  opts: { desktop: string; touch: string; top?: number; reserveRight?: number },
 ): Phaser.GameObjects.Text {
   const cam = scene.cameras.main;
   const touch = Boolean(scene.sys.game.device.input.touch);
@@ -18,10 +19,13 @@ export function addRoomHint(
   // Phones, scaled UI, or a narrow (portrait) window: wrap and clear `top`.
   const compact = touch || k > 1 || isPortraitDesign(cam.width, cam.height);
   const hint = scene.add
-    .text(cam.width / 2, 40, touch ? opts.touch : opts.desktop, {
-      fontFamily: 'monospace',
+    .text(cam.width / 2, 26 * k, touch ? opts.touch : opts.desktop, {
+      fontFamily: BODY_FONT,
+      fontStyle: 'bold',
       fontSize: `${Math.round(12 * k)}px`,
-      color: opts.color,
+      color: TINT.soft,
+      backgroundColor: `${TINT.paper}ee`,
+      padding: { x: 12 * k, y: 4 * k },
       align: 'center',
     })
     .setOrigin(0.5)

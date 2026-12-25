@@ -33,9 +33,10 @@ import {
   CHAT_MAX_LENGTH,
 } from './chat';
 import { markAsUi } from './cameraZoom';
-import { bottomClearance, sceneUiScale } from './hudLayout';
+import { bottomClearance, sceneUiScale, sceneView } from './hudLayout';
 import { blockPointerUi, blockUi, unblockPointerUi, unblockUi } from './nav';
 import { beginTextEntry, endTextEntry } from './textEntry';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 /** Above toasts (1500) and the bottom buttons (1450), below menus (2000). */
 const COMPOSER_DEPTH = 1600;
@@ -44,7 +45,7 @@ const OPEN_KEY = 't';
 const HINT_TEXT = `Enter send · Esc or tap away · ${CHAT_MAX_LENGTH} max`;
 /** Phones: the on-screen keyboard has Return, not Enter or Esc. */
 const TOUCH_HINT_TEXT = `Return sends · tap away to close · ${CHAT_MAX_LENGTH} max`;
-const HINT_COLOR = '#8a8a9e';
+const HINT_COLOR = TINT.soft;
 /** Long enough to read, short enough that the hint is back before you retry. */
 const HINT_NUDGE_MS = 1_200;
 
@@ -96,10 +97,11 @@ export class ChatComposer {
     const camera = scene.cameras.main;
     this.line = scene.add
       .text(0, 0, '', {
-        fontFamily: 'monospace',
+        fontFamily: BODY_FONT,
+        fontStyle: 'bold',
         fontSize: '14px',
-        color: '#ffffff',
-        backgroundColor: '#141a30ee',
+        color: TINT.ink,
+        backgroundColor: TINT.paper,
         padding: { x: 12, y: 8 },
         fixedWidth: composerWidth(camera.width),
       })
@@ -109,11 +111,12 @@ export class ChatComposer {
       .setVisible(false);
     this.hint = scene.add
       .text(0, 0, '', {
-        fontFamily: 'monospace',
+        fontFamily: BODY_FONT,
+        fontStyle: 'bold',
         fontSize: '10px',
         color: HINT_COLOR,
         // Its own backing: the hint sits over the village, not over the line.
-        backgroundColor: '#141a30ee',
+        backgroundColor: `${TINT.paper}f2`,
         padding: { x: 6, y: 2 },
       })
       .setOrigin(0.5, 1)
@@ -166,7 +169,7 @@ export class ChatComposer {
       this.line.setFontSize(Math.round(14 * k)).setPadding(12 * k, 8 * k);
       this.hint.setFontSize(Math.round((touch ? 12 : 10) * k));
     }
-    const clearance = bottomClearance(camera.width, camera.height, touch, (camera.width - width) / 2, width, k);
+    const clearance = bottomClearance(sceneView(this.scene), (camera.width - width) / 2, width);
     const bottom = Math.max(
       clearance,
       composerBottomOffset(insetCss * (this.scene.scale.displayScale.y || 1), camera.height),
@@ -310,7 +313,7 @@ export class ChatComposer {
    * mid-flash cannot restore the hint on a composer that no longer exists.
    */
   private nudgeHint() {
-    this.hint.setText('One moment — catching your breath…').setColor('#ffe066').setVisible(true);
+    this.hint.setText('One moment — catching your breath…').setColor(TINT.deep).setVisible(true);
     this.scene.time.delayedCall(HINT_NUDGE_MS, () => {
       if (this.disposed) return;
       this.hint.setText(this.hintText()).setColor(HINT_COLOR).setVisible(this.opened);
@@ -354,7 +357,7 @@ export class ChatComposer {
     const draft = this.draft;
     this.line
       .setText(chatComposerText(draft, this.caretOn))
-      .setColor(draft.length === 0 ? '#8a8a9e' : '#ffffff');
+      .setColor(draft.length === 0 ? TINT.soft : TINT.ink);
     this.place();
   }
 

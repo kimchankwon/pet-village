@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelScale, uiPx } from '../systems/miniGameHeader';
 import { sceneUiScale } from '../systems/hudLayout';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import { State } from '../systems/GameState';
 import {
   BOARD_DIFFICULTY_LABELS,
@@ -22,12 +22,13 @@ import { Menu, toast } from '../systems/UI';
 import { isUiBlocked } from '../systems/nav';
 import { markAsUi } from '../systems/cameraZoom';
 import { hapticFeedback } from '../embed/nativeBridge';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
-const YOU = 0xffe066;
-const CINNA = 0xffb3d1;
-const BOARD_BG = 0x4a69bd;
-const BOARD_EDGE = 0x1a2838;
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
+const YOU = 0xffd05a;
+const CINNA = 0xff9fb9;
+const BOARD_BG = 0x92a8d1;
+const BOARD_EDGE = 0x6f7fb3;
 const HOLE = 0xfdf6e3;
 /** Whoever didn't start last game starts the next one. */
 const NEXT_FIRST_KEY = 'cafeBoardNextFirst';
@@ -64,14 +65,14 @@ export class CafeBoardScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
     this.mode = 'pick';
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
     const viewW = this.cameras.main.width;
     const k = sceneUiScale(this.scale);
     this.k = k;
-    this.cameras.main.setBackgroundColor('#f7e3ec');
+    layBackdrop(this, 'cafe', { floor: this.cameras.main.height * 0.72 });
 
     const header = addMiniGameHeader(this, {
       title: 'CAFE TABLE',
@@ -85,14 +86,14 @@ export class CafeBoardScene extends Phaser.Scene {
     this.headerBottom = header.bottom;
 
     this.statusText = this.add
-      .text(viewW / 2, header.bottom + 16 * k, '', { ...FONT, fontSize: uiPx(18, k), color: '#5d4037', align: 'center' })
+      .text(viewW / 2, header.bottom + 16 * k, '', { ...FONT, fontSize: uiPx(18, k), color: TINT.ink, align: 'center' })
       .setOrigin(0.5, 0)
       .setScrollFactor(0);
     this.modeText = this.add
-      .text(k > 1 ? viewW - 18 * k : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, '', {
+      .text(k > 1 ? header.right : viewW - 52, k > 1 ? header.back.y + header.back.height / 2 : 16, '', {
         ...FONT,
         fontSize: uiPx(14, k),
-        color: '#5d4037',
+        color: TINT.ink,
       })
       .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
@@ -175,7 +176,7 @@ export class CafeBoardScene extends Phaser.Scene {
     this.modeText.setText(BOARD_DIFFICULTY_LABELS[difficulty]);
     this.layoutBoard();
     this.drawBoard();
-    toast(this, this.cameras.main.width / 2, this.boardY - 24 * this.k, `-${cost} energy`, '#5d4037');
+    toast(this, this.cameras.main.width / 2, this.boardY - 24 * this.k, `-${cost} energy`, TINT.ink);
     this.nextTurn();
   }
 
@@ -218,7 +219,7 @@ export class CafeBoardScene extends Phaser.Scene {
       }
     } else {
       g.fillStyle(0xfdf6e3).fillRoundedRect(x0 - 8, y0 - 8, c * 3 + 16, c * 3 + 16, 12);
-      g.lineStyle(Math.max(4, c * 0.06), 0x8d6e63);
+      g.lineStyle(Math.max(4, c * 0.06), 0xe0b6a4);
       for (let i = 1; i < 3; i++) {
         g.lineBetween(x0 + i * c, y0 + 8, x0 + i * c, y0 + c * 3 - 8);
         g.lineBetween(x0 + 8, y0 + i * c, x0 + c * 3 - 8, y0 + i * c);
@@ -229,11 +230,11 @@ export class CafeBoardScene extends Phaser.Scene {
         const r = c * 0.28;
         const mark = this.board.cells[i];
         if (mark === 1) {
-          g.lineStyle(Math.max(6, c * 0.1), 0xd4a83c);
+          g.lineStyle(Math.max(6, c * 0.1), 0xf0b93c);
           g.lineBetween(cx - r, cy - r, cx + r, cy + r);
           g.lineBetween(cx + r, cy - r, cx - r, cy + r);
         } else if (mark === 2) {
-          g.lineStyle(Math.max(6, c * 0.1), 0xff7fab).strokeCircle(cx, cy, r);
+          g.lineStyle(Math.max(6, c * 0.1), 0xf07f9d).strokeCircle(cx, cy, r);
         }
       }
     }
@@ -249,8 +250,8 @@ export class CafeBoardScene extends Phaser.Scene {
     you.setScale((48 * s) / Math.max(1, you.height));
     const cinna = this.add.image(x0 + c * width - 30 * s, baseY + 40 * s, 'cinna-idle');
     cinna.setScale((56 * s) / Math.max(1, cinna.height));
-    const youLabel = this.add.text(you.x, baseY + 76 * s, 'You', { ...FONT, fontSize: uiPx(14, s), color: '#5d4037' }).setOrigin(0.5, 0);
-    const cinnaLabel = this.add.text(cinna.x, baseY + 76 * s, 'Cinna', { ...FONT, fontSize: uiPx(14, s), color: '#5d4037' }).setOrigin(0.5, 0);
+    const youLabel = this.add.text(you.x, baseY + 76 * s, 'You', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
+    const cinnaLabel = this.add.text(cinna.x, baseY + 76 * s, 'Cinna', { ...FONT, fontSize: uiPx(14, s), color: TINT.ink }).setOrigin(0.5, 0);
     const youChip = this.add.circle(you.x + 34 * s, baseY + 40 * s, 10 * s, YOU).setStrokeStyle(2, BOARD_EDGE);
     const cinnaChip = this.add.circle(cinna.x - 34 * s, baseY + 40 * s, 10 * s, CINNA).setStrokeStyle(2, BOARD_EDGE);
     this.layer.add([you, cinna, youLabel, cinnaLabel, youChip, cinnaChip]);
@@ -294,7 +295,7 @@ export class CafeBoardScene extends Phaser.Scene {
     const move = this.moveAt(x, y);
     if (move === null) return;
     if (cellFor(this.board, move) === null) {
-      toast(this, x, y - 30 * this.k, this.boardGame === 'fourInARow' ? 'That column is full' : 'Taken!', '#5d4037');
+      toast(this, x, y - 30 * this.k, this.boardGame === 'fourInARow' ? 'That column is full' : 'Taken!', TINT.ink);
       return;
     }
     hapticFeedback('light');
@@ -310,14 +311,14 @@ export class CafeBoardScene extends Phaser.Scene {
     if (winner === 1) {
       hapticFeedback('success');
       this.statusText.setText('You win!');
-      this.showEndPanel('You beat Cinna!', `+${reward.coins} coins · +${reward.happiness} happiness`, '#d4a83c');
+      this.showEndPanel('You beat Cinna!', `+${reward.coins} coins · +${reward.happiness} happiness`, TINT.deep);
     } else if (winner === 'draw') {
       this.statusText.setText('A draw');
-      this.showEndPanel("It's a draw", `+${reward.coins} coin${reward.coins === 1 ? '' : 's'} for a close game`, '#ffffff');
+      this.showEndPanel("It's a draw", `+${reward.coins} coin${reward.coins === 1 ? '' : 's'} for a close game`, TINT.ink);
     } else {
       hapticFeedback('warning');
       this.statusText.setText('Cinna wins');
-      this.showEndPanel('Cinna wins this one', 'Want a rematch?', '#ffb3d1');
+      this.showEndPanel('Cinna wins this one', 'Want a rematch?', TINT.deep);
     }
   }
 
@@ -326,23 +327,23 @@ export class CafeBoardScene extends Phaser.Scene {
     const cx = this.cameras.main.width / 2;
     const cy = this.cameras.main.height - 150 * this.k;
     const s = panelScale(this.k, 470, this.cameras.main.width);
-    const panel = this.add.rectangle(cx, cy, 470 * s, 180 * s, 0x2a2440, 0.97).setStrokeStyle(3, 0xffb3d1).setDepth(1600).setInteractive();
+    const panel = this.add.rectangle(cx, cy, 470 * s, 180 * s, hue(TINT.paper), 0.98).setRounded(26).setStrokeStyle(4, hue(TINT.rose)).setDepth(1600).setInteractive();
     const heading = this.add.text(cx, cy - 52 * s, title, { ...FONT, fontSize: uiPx(22, s), color }).setOrigin(0.5).setDepth(1601);
     const detail = this.add.text(cx, cy - 14 * s, summary, { ...FONT, fontSize: uiPx(16, s) }).setOrigin(0.5).setDepth(1601);
     const again = this.add
-      .text(cx - 118 * s, cy + 46 * s, 'Rematch', { ...FONT, fontSize: uiPx(18, s), color: '#a8e6cf', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx - 118 * s, cy + 46 * s, 'Rematch', { ...FONT, fontSize: uiPx(18, s), color: TINT.leaf, padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setDepth(1601);
     cardButton(again, this.k, 'go');
     again.on('pointerdown', () => {
       if (!State.hasEnergy(GAME_MIN_ENERGY.CafeBoard)) {
-        toast(this, cx, cy - 110 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.CafeBoard), '#ffb3d1');
+        toast(this, cx, cy - 110 * s, tooTiredMessage(State.data.petName, GAME_MIN_ENERGY.CafeBoard), TINT.deep);
         return;
       }
       this.scene.restart();
     });
     const leave = this.add
-      .text(cx + 128 * s, cy + 46 * s, 'Back to cafe', { ...FONT, fontSize: uiPx(18, s), color: '#ffb3d1', padding: { x: 8 * s, y: 8 * s } })
+      .text(cx + 128 * s, cy + 46 * s, 'Back to cafe', { ...FONT, fontSize: uiPx(18, s), color: TINT.deep, padding: { x: 8 * s, y: 8 * s } })
       .setOrigin(0.5)
       .setDepth(1601);
     cardButton(leave, this.k, 'leave');

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { markAsUi } from './cameraZoom';
-import { JOYSTICK_RADIUS, joystickCaptures, joystickCenter, sceneUiScale } from './hudLayout';
+import { JOYSTICK_RADIUS, joystickCaptures, joystickCenter, sceneView } from './hudLayout';
+import { hue, TINT } from '../ui/theme';
 
 /**
  * Fixed on-screen joystick for touch play. Captures its own pointer, so a
@@ -27,32 +28,32 @@ export class Joystick {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    const cam = scene.cameras.main;
-    const k = sceneUiScale(scene.scale);
+    const view = sceneView(scene);
+    const { k } = view;
     this.radius = JOYSTICK_RADIUS * k;
     this.enabled = scene.sys.game.device.input.touch;
-    const anchor = joystickCenter(cam.width, cam.height, k);
+    const anchor = joystickCenter(view);
     this.cx = anchor.cx;
     this.cy = anchor.cy;
     if (!this.enabled) return;
 
     this.base = scene.add
-      .circle(this.cx, this.cy, this.radius, 0x1a1a2e, 0.35)
+      .circle(this.cx, this.cy, this.radius, hue(TINT.paper), 0.5)
       .setScrollFactor(0)
       .setDepth(1400)
-      .setStrokeStyle(2 * k, 0xffffff, 0.25);
+      .setStrokeStyle(2.5 * k, hue(TINT.rose), 0.9);
     this.thumb = scene.add
-      .circle(this.cx, this.cy, 26 * k, 0xffffff, 0.4)
+      .circle(this.cx, this.cy, 26 * k, hue(TINT.rose), 0.95)
       .setScrollFactor(0)
       .setDepth(1401);
     markAsUi(scene, this.base, this.thumb);
 
     const relayout = () => {
-      const c = scene.cameras.main;
-      const scale = sceneUiScale(scene.scale);
-      const next = joystickCenter(c.width, c.height, scale);
+      const now = sceneView(scene);
+      const scale = now.k;
+      const next = joystickCenter(now);
       this.radius = JOYSTICK_RADIUS * scale;
-      this.base?.setRadius(this.radius).setStrokeStyle(2 * scale, 0xffffff, 0.25);
+      this.base?.setRadius(this.radius).setStrokeStyle(2.5 * scale, hue(TINT.rose), 0.9);
       this.thumb?.setRadius(26 * scale);
       this.cx = next.cx;
       this.cy = next.cy;
@@ -100,8 +101,7 @@ export class Joystick {
   }
 
   private captures(p: Phaser.Input.Pointer): boolean {
-    const cam = this.scene.cameras.main;
-    return joystickCaptures(p.x, p.y, cam.width, cam.height, sceneUiScale(this.scene.scale));
+    return joystickCaptures(p.x, p.y, sceneView(this.scene));
   }
 
   private track(p: Phaser.Input.Pointer) {

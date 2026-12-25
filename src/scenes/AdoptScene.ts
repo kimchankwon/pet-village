@@ -15,15 +15,15 @@ import {
 import { bindSceneResize } from '../systems/sceneResize';
 import { keyboardLift, softKeyboardInset } from '../systems/chat';
 import { validatePetName } from '../systems/profileNameRules';
-import { adoptLayout, type AdoptPlan, type RowPlan } from '../systems/adoptLayout';
+import { adoptLayout, type AdoptGroup, type AdoptPlan } from '../systems/adoptLayout';
 import { isPortraitDesign, uiScaleFor } from '../game/viewport';
+import { safeArea } from '../game/safeArea';
+import { layBackdrop } from '../sprites';
+import { BODY_FONT, HEAD_FONT, hue, TINT } from '../ui/theme';
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#efe8ff' };
-/** Target display heights so every card in a row matches, regardless of texture size. */
-const COMPANION_DISPLAY_H = 61; // was 32×1.9
-const PUFFLE_DISPLAY_H = 50; // was 32×1.55
-/** Selected cards grow relative to base (not +fixed) so plate pets stay sane. */
-const SELECTED_SCALE_MULT = 1.2;
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
+const GROUP_NAMES: Record<AdoptGroup, string> = { classic: 'Tamagotchi', mascot: 'Friends', puffle: 'Gemlings' };
+const SELECTED_SCALE_MULT = 1.12;
 
 /** Reads as a suggestion, not a pre-filled value; the field itself starts empty. */
 /** The name field's height in CSS px. */
@@ -36,16 +36,17 @@ function nameHint(species: PetSpecies): string {
 }
 
 /**
- * First-run screen: pick a Tamagotchi or Club Penguin Puffle and name them.
+ * First-run screen: pick a pet and name them.
  */
 export class AdoptScene extends Phaser.Scene {
   private selected: PetSpecies = 'mametchi';
   private cards: Partial<
-    Record<PetSpecies, { ring: Phaser.GameObjects.Rectangle; sprite: Phaser.GameObjects.Sprite }>
+    Record<PetSpecies, { ring: Phaser.GameObjects.Rectangle; sprite: Phaser.GameObjects.Sprite; tall: number }>
   > = {};
   private nameInput!: HTMLInputElement;
   private errorText!: Phaser.GameObjects.Text;
   private plan!: AdoptPlan;
+  private preview: Phaser.GameObjects.Sprite | null = null;
   private startButton!: Phaser.GameObjects.Text;
   /** CSS px the game is slid up by while the keyboard covers the name field. */
   private lift = 0;
@@ -55,45 +56,51 @@ export class AdoptScene extends Phaser.Scene {
   }
 
   create(data?: { species?: PetSpecies; name?: string }) {
-    this.cameras.main.setBackgroundColor('#152030');
-    const cx = this.cameras.main.width / 2;
-    const cy = this.cameras.main.height / 2;
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
-    this.add.rectangle(cx, cy, w, h, 0x152030).setDepth(-10);
-    const plan = adoptLayout(w, h, isPortraitDesign(w, h), uiScaleFor(this.scale.displaySize.width, w), isEmbedded());
+    const plan = this.layout();
     this.plan = plan;
+    this.preview = null;
     const k = plan.k;
     const px = (size: number) => `${Math.round(size * k)}px`;
+    layBackdrop(this, 'hills', { floor: h * 0.82, horizon: h * 0.66 });
 
-    // The app's own top bar already says "Pet Village".
-    if (plan.title !== null) {
+    if (plan.title) {
       this.add
-        .text(cx, plan.title, 'Pet Village', {
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: px(16),
-          color: '#7ed6a8',
-        })
+        .text(plan.title.x, plan.title.y, 'Pet Village', { fontFamily: HEAD_FONT, fontSize: px(26), color: TINT.white, stroke: TINT.ink, strokeThickness: 5 * k })
         .setOrigin(0.5);
     }
-
     this.add
-      .text(cx, plan.choose, 'Choose your pet', { ...FONT, fontSize: px(20), color: '#ffb3d1' })
+      .text(plan.choose.x, plan.choose.y, 'Choose your pet', {
+        fontFamily: HEAD_FONT,
+        fontSize: px(22),
+        color: TINT.deep,
+        backgroundColor: `${TINT.paper}f2`,
+        padding: { x: 20 * k, y: 6 * k },
+      })
       .setOrigin(0.5);
-
-    const heading = (y: number, label: string) =>
-      this.add.text(cx, y, label, { ...FONT, fontSize: px(13), color: '#ffe066' }).setOrigin(0.5);
-    heading(plan.groups.classic.heading, 'Tamagotchi');
-    this.layoutRow(CLASSIC_PETS, plan.groups.classic, COMPANION_DISPLAY_H);
-    heading(plan.groups.mascot.heading, 'Friends');
-    this.layoutRow(MASCOT_PETS, plan.groups.mascot, COMPANION_DISPLAY_H);
-    heading(plan.groups.puffle.heading, 'Puffles');
-    this.layoutRow(PUFFLE_PETS, plan.groups.puffle, PUFFLE_DISPLAY_H);
+    for (const [group, label] of Object.entries(GROUP_NAMES) as [AdoptGroup, string][]) {
+      const at = plan.headings[group];
+      if (at) this.add.text(at.x, at.y, label, { ...FONT, fontSize: px(14), color: TINT.deep }).setOrigin(0.5);
+    }
+    if (plan.preview) {
+      const top = plan.choose.y - 20 * k;
+      const bottom = plan.form.start + 34 * k;
+      this.add
+        .rectangle(plan.form.x, (top + bottom) / 2, plan.form.wide, bottom - top, hue(TINT.paper), 0.92)
+        .setRounded(26 * k)
+        .setStrokeStyle(3 * k, hue(TINT.rose));
+      this.add.ellipse(plan.preview.x, plan.preview.y - 4 * k, 150 * k, 30 * k, hue(TINT.mist));
+      this.preview = this.add.sprite(plan.preview.x, plan.preview.y, petTextureKey('mametchi', 'idle1')).setOrigin(0.5, 1);
+    }
+    this.layoutCards(CLASSIC_PETS, 'classic');
+    this.layoutCards(MASCOT_PETS, 'mascot');
+    this.layoutCards(PUFFLE_PETS, 'puffle');
 
     this.selectSpecies(data?.species ?? 'mametchi');
 
     this.add
-      .text(cx, plan.nameLabel, 'Name your pet', { ...FONT, fontSize: px(13), color: '#c8c8dc' })
+      .text(plan.form.x, plan.form.label, 'Name your pet', { ...FONT, fontSize: px(14), color: TINT.soft })
       .setOrigin(0.5);
 
     this.nameInput = document.createElement('input');
@@ -110,14 +117,15 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.setAttribute('autocapitalize', 'words');
     Object.assign(this.nameInput.style, {
       position: 'absolute',
-      width: '220px',
+      width: `${this.fieldWidth()}px`,
       height: `${NAME_FIELD_H}px`,
-      border: '3px solid #3a3352',
-      borderRadius: '0',
-      background: '#161225',
-      color: '#efe8ff',
-      fontFamily: 'VT323, monospace',
-      fontSize: '22px',
+      border: `3px solid ${TINT.rose}`,
+      borderRadius: '20px',
+      background: TINT.white,
+      color: TINT.ink,
+      fontFamily: BODY_FONT,
+      fontSize: '18px',
+      fontWeight: '700',
       textAlign: 'center',
       outline: 'none',
       zIndex: '20',
@@ -129,21 +137,21 @@ export class AdoptScene extends Phaser.Scene {
     const builtFor = { w, h, k: plan.k };
     bindSceneResize(this.scale, this.events, () => {
       const cam = this.cameras.main;
-      const k = adoptLayout(cam.width, cam.height, isPortraitDesign(cam.width, cam.height), uiScaleFor(this.scale.displaySize.width, cam.width), isEmbedded()).k;
+      const { k } = this.layout();
       if (cam.width === builtFor.w && cam.height === builtFor.h && k === builtFor.k) return;
       this.scene.restart({ species: this.selected, name: this.nameInput.value });
     });
 
     this.errorText = this.add
-      .text(cx, plan.error, '', { ...FONT, fontSize: px(13), color: '#ff8f8f', align: 'center', wordWrap: { width: w - 32 * k } })
+      .text(plan.form.x, plan.form.error, '', { ...FONT, fontSize: px(13), color: TINT.alert, align: 'center', wordWrap: { width: plan.form.wide - 24 * k } })
       .setOrigin(0.5);
 
     const start = this.add
-      .text(cx, plan.start, 'Start adventure', {
-        ...FONT,
-        fontSize: px(18),
-        color: '#7ed6a8',
-        backgroundColor: '#0d3d2a',
+      .text(plan.form.x, plan.form.start, 'Move in', {
+        fontFamily: HEAD_FONT,
+        fontSize: px(19),
+        color: TINT.white,
+        backgroundColor: TINT.deep,
         padding: { x: Math.round(20 * k), y: Math.round(10 * k) },
       })
       .setOrigin(0.5);
@@ -152,8 +160,6 @@ export class AdoptScene extends Phaser.Scene {
     if (k > 1) start.setPadding(Math.round(20 * k), Math.max(Math.round(10 * k), (MIN_TAP_CSS / cssPerPx - (start.height - 2 * Math.round(10 * k))) / 2));
     start.setInteractive({ useHandCursor: true });
 
-    start.on('pointerover', () => start.setColor('#a8e6cf'));
-    start.on('pointerout', () => start.setColor('#7ed6a8'));
     start.on('pointerdown', () => this.confirm());
     this.startButton = start;
 
@@ -184,47 +190,38 @@ export class AdoptScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.DESTROY, () => this.teardownDom());
   }
 
-  private layoutRow(
-    defs: typeof CLASSIC_PETS | typeof PUFFLE_PETS | typeof MASCOT_PETS,
-    row: RowPlan,
-    displayH: number,
-  ) {
-    const k = this.plan.k;
-    const { spacing, cardW, cardH, perRow } = row;
+  private fieldWidth() {
+    const perPx = this.scale.displaySize.width / this.cameras.main.width;
+    return Math.min(220, (this.plan.form.wide - 28 * this.plan.k) * perPx);
+  }
 
+  private layout(): AdoptPlan {
+    const { width, height } = this.cameras.main;
+    const scale = uiScaleFor(this.scale.displaySize.width, width);
+    const safe = safeArea();
+    return adoptLayout(width, height, isPortraitDesign(width, height), scale, isEmbedded(), {
+      left: safe.left * scale,
+      right: safe.right * scale,
+    });
+  }
+
+  private layoutCards(defs: typeof CLASSIC_PETS | typeof PUFFLE_PETS | typeof MASCOT_PETS, group: AdoptGroup) {
+    const { k, cells, cards } = this.plan;
+    const { w, h } = cards[group];
     defs.forEach((def, i) => {
-      const r = Math.floor(i / perRow);
-      const inRow = Math.min(perRow, defs.length - r * perRow);
-      const x = this.cameras.main.width / 2 + ((i % perRow) - (inRow - 1) / 2) * spacing;
-      const centerY = row.rows[r]!;
+      const { x, y } = cells[group][i]!;
       const ring = this.add
-        .rectangle(x, centerY, cardW, cardH, 0x2a2440, 0.95)
-        .setStrokeStyle(2, 0x3a3352)
+        .rectangle(x, y, w, h, hue(TINT.paper), 0.9)
+        .setRounded(18 * k)
         .setInteractive({ useHandCursor: true });
-
-      const scale = petDrawScale(this, def.id, displayH * k);
-      const sprite = this.add
-        .sprite(x, centerY - (def.group === 'puffle' ? 8 : 10) * k, petTextureKey(def.id, 'idle1'))
-        .setScale(scale)
-        .setInteractive({ useHandCursor: true });
+      const sprite = this.add.sprite(x, y - 11 * k, petTextureKey(def.id, 'idle1'));
       sprite.play(petAnimKey(def.id, 'bounce'));
-
       const label = this.add
-        .text(x, centerY + cardH / 2 - 13 * k, def.label.replace(' Puffle', ''), {
-          ...FONT,
-          fontSize: `${Math.round((def.group === 'puffle' ? 11 : 12) * k)}px`,
-          color: '#ffe066',
-        })
+        .text(x, y + h / 2 - 14 * k, def.label.replace(' Gemling', ''), { ...FONT, fontSize: `${Math.round(13 * k)}px` })
         .setOrigin(0.5);
-      // Long names (Kuchipatchi, Mame Kitty) ran past narrow cards on the 7-wide row.
-      for (let size = parseInt(label.style.fontSize as string, 10); label.width > cardW - 6 && size > 8; ) {
-        label.setFontSize(--size);
-      }
-
-      const pick = () => this.selectSpecies(def.id);
-      ring.on('pointerdown', pick);
-      sprite.on('pointerdown', pick);
-      this.cards[def.id] = { ring, sprite };
+      for (let size = parseInt(label.style.fontSize as string, 10); label.width > w - 8 * k && size > 8; ) label.setFontSize(--size);
+      ring.on('pointerdown', () => this.selectSpecies(def.id));
+      this.cards[def.id] = { ring, sprite, tall: h - 42 * k };
     });
   }
 
@@ -235,8 +232,8 @@ export class AdoptScene extends Phaser.Scene {
     const parentRect = parent.getBoundingClientRect();
     const scaleX = canvasRect.width / this.scale.width;
     const scaleY = canvasRect.height / this.scale.height;
-    const left = canvasRect.left - parentRect.left + (this.scale.width / 2) * scaleX - 110;
-    const top = canvasRect.top - parentRect.top + this.plan.nameInput * scaleY - NAME_FIELD_H / 2;
+    const left = canvasRect.left - parentRect.left + this.plan.form.x * scaleX - this.fieldWidth() / 2;
+    const top = canvasRect.top - parentRect.top + this.plan.form.input * scaleY - NAME_FIELD_H / 2;
     this.nameInput.style.left = `${left}px`;
     this.nameInput.style.top = `${top}px`;
   };
@@ -270,11 +267,13 @@ export class AdoptScene extends Phaser.Scene {
       const card = this.cards[def.id];
       if (!card) continue;
       const on = def.id === species;
-      card.ring.setStrokeStyle(2, on ? 0x7ed6a8 : 0x3a3352);
-      card.ring.setFillStyle(on ? 0x342a52 : 0x2a2440, 0.95);
-      const displayH = def.group === 'puffle' ? PUFFLE_DISPLAY_H : COMPANION_DISPLAY_H;
-      const base = petDrawScale(this, def.id, displayH * this.plan.k);
+      card.ring.setStrokeStyle((on ? 5 : 2) * this.plan.k, hue(on ? TINT.deep : TINT.line)).setFillStyle(hue(on ? TINT.honey : TINT.paper), on ? 1 : 0.9);
+      const base = petDrawScale(this, def.id, card.tall);
       card.sprite.setScale(on ? base * SELECTED_SCALE_MULT : base);
+    }
+    if (this.preview && this.plan.preview) {
+      this.preview.play(petAnimKey(species, 'bounce')).setScale(petDrawScale(this, species, this.plan.preview.tall));
+      this.tweens.add({ targets: this.preview, y: { from: this.plan.preview.y - 26 * this.plan.k, to: this.plan.preview.y }, duration: 320, ease: 'Bounce.easeOut' });
     }
     if (this.nameInput) {
       // Placeholder only — never overwrite a typed name when browsing pets.

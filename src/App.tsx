@@ -6,7 +6,7 @@ import { api } from '../convex/_generated/api';
 import { AuthPanel } from './ui/AuthPanel';
 import { startGame } from './game/startGame';
 import { State, MULTIPLAYER_PROFILE_CHANGED_EVENT } from './systems/GameState';
-import { applyPenguinColor, PENGUIN_COLORS } from './sprites/pixelart';
+import { applyPenguinColor, PENGUIN_COLORS } from './sprites';
 import { blockUi, resetUiBlock, setLeaveHandler, unblockUi } from './systems/nav';
 import type Phaser from 'phaser';
 import { APP_VERSION } from './appVersion';
@@ -19,6 +19,21 @@ import { validateProfileNames } from './systems/profileNameRules';
 import { setLocalDisplayName } from './systems/localProfile';
 import { beginTextEntry, endTextEntry, textEntryKeyAction } from './systems/textEntry';
 import { getEmbedSession, hapticFeedback, isEmbedded, onNativeMessage, postToNative, subscribeEmbedSession } from './embed/nativeBridge';
+
+function BootScreen({ status }: { status: string }) {
+  return (
+    <div className="boot">
+      <div className="boot-stack">
+        <p className="boot-title">Pet Village</p>
+        <img className="crew" src={`${import.meta.env.BASE_URL}assets/art/crew.webp`} alt="" width={1000} height={420} />
+        <p className="boot-status">{status}</p>
+        <div className="boot-bar" aria-hidden>
+          <div className="boot-bar-fill" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Game-styled confirmation dialog. ESC cancels via a capture-phase listener
 // with stopPropagation so Phaser's own window keydown listener doesn't also
@@ -172,7 +187,7 @@ function PlayChrome({
 
   const embedded = isEmbedded();
 
-  // ESC in-game and the topbar button both open the menu. In the app the menu
+  // ESC in-game and the Menu chip both open the menu. In the app the menu
   // is native, so every in-game "leave" opens it there instead.
   useEffect(() => {
     setLeaveHandler(() => (embedded ? postToNative({ type: 'openMenu' }) : setPanel('menu')));
@@ -330,22 +345,15 @@ function PlayChrome({
   const currentColor = State.data.penguinColor ?? 'blue';
 
   return (
-    <div className={`play-shell${embedded ? ' embedded' : ''}`}>
-      {!embedded && (
-        <header className="topbar">
-          <button type="button" className="btn tiny back" onClick={() => setPanel('menu')}>
-            Menu
-          </button>
-          <span className="topbar-brand">Pet Village</span>
-          <span className="topbar-user">{userLabel}</span>
-        </header>
-      )}
+    <div className="play-shell">
       {children}
       {panel === 'menu' && (
         <div className="confirm-dim" onClick={() => setPanel(null)}>
           <div className="confirm-card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h2>Menu</h2>
-            <p>{exitNote}</p>
+            <p>
+              {userLabel}. {exitNote}
+            </p>
             <div className="menu-list">
               {menuActions.map((action, i) => (
                 <button
@@ -359,7 +367,7 @@ function PlayChrome({
                 </button>
               ))}
             </div>
-            <p className="menu-hint">↑↓ / WASD · Space / E · ESC</p>
+            <p className="menu-hint">Arrows or WASD to move, Space to pick, Esc to close</p>
             <p className="menu-version">v{APP_VERSION}</p>
           </div>
         </div>
@@ -671,7 +679,7 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
   function penguinColor(id: string) {
     State.setPenguinColor(id);
     const scene = gameRef.current?.scene.getScenes(true)[0];
-    if (scene) applyPenguinColor(scene, id);
+    if (scene) applyPenguinColor(scene);
     void (async () => {
       await upsert(State.snapshot());
       multiplayerBridge.updateProfile('convex');
@@ -698,15 +706,7 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
 
   if (!hydrated) {
     return (
-      <div className="boot">
-        <div className="boot-stack">
-          <p className="boot-title">PET VILLAGE</p>
-          <p className="boot-status">Loading your village…</p>
-          <div className="boot-bar" aria-hidden>
-            <div className="boot-bar-fill" />
-          </div>
-        </div>
-      </div>
+      <BootScreen status="Loading your village…" />
     );
   }
 
@@ -756,7 +756,7 @@ function GuestGame({ onBack }: { onBack: () => void }) {
   function penguinColor(id: string) {
     State.setPenguinColor(id);
     const scene = gameRef.current?.scene.getScenes(true)[0];
-    if (scene) applyPenguinColor(scene, id);
+    if (scene) applyPenguinColor(scene);
   }
 
   // PlayChrome's "Change pet?" modal has already confirmed by the time
@@ -772,7 +772,7 @@ function GuestGame({ onBack }: { onBack: () => void }) {
     <PlayChrome
       userLabel="Guest"
       leaveLabel="Sign in"
-      exitNote="Guest. Saved on this device only."
+      exitNote="Saved on this device only."
       onLeave={onBack}
       onChangePet={changePet}
       onPenguinColor={penguinColor}
@@ -793,15 +793,7 @@ export function App() {
   return (
     <>
       <AuthLoading>
-        <div className="boot">
-          <div className="boot-stack">
-            <p className="boot-title">PET VILLAGE</p>
-            <p className="boot-status">Opening the village gates…</p>
-            <div className="boot-bar" aria-hidden>
-              <div className="boot-bar-fill" />
-            </div>
-          </div>
-        </div>
+        <BootScreen status="Opening the village gates…" />
       </AuthLoading>
       <Unauthenticated>
         <AuthPanel onGuest={() => setGuest(true)} />
@@ -810,20 +802,6 @@ export function App() {
         <CloudGameWithAuthActions />
       </Authenticated>
     </>
-  );
-}
-
-function BootScreen({ status }: { status: string }) {
-  return (
-    <div className="boot">
-      <div className="boot-stack">
-        <p className="boot-title">PET VILLAGE</p>
-        <p className="boot-status">{status}</p>
-        <div className="boot-bar" aria-hidden>
-          <div className="boot-bar-fill" />
-        </div>
-      </div>
-    </div>
   );
 }
 

@@ -1,0 +1,1170 @@
+{
+"house": {
+"draw": [
+320,
+297
+],
+"unit": 1,
+"density": 1.2
+},
+"shop": {
+"draw": [
+314,
+320
+],
+"unit": 1,
+"density": 1.2
+},
+"cafe": {
+"draw": [
+301,
+320
+],
+"unit": 1,
+"density": 1.2
+},
+"fountain": {
+"draw": [
+244,
+260
+],
+"unit": 1,
+"density": 1
+},
+"tree": {
+"draw": [
+192,
+220
+],
+"unit": 1,
+"density": 1
+},
+"pine": {
+"draw": [
+170,
+230
+],
+"unit": 1,
+"density": 1
+},
+"bush": {
+"draw": [
+130,
+100
+],
+"unit": 1,
+"density": 1
+},
+"rock": {
+"draw": [
+120,
+112
+],
+"unit": 1,
+"density": 1
+},
+"bench": {
+"draw": [
+180,
+130
+],
+"unit": 1,
+"density": 1
+},
+"streetlamp": {
+"draw": [
+63,
+200
+],
+"unit": 1,
+"density": 1
+},
+"mailbox": {
+"draw": [
+116,
+140
+],
+"unit": 1,
+"density": 1
+},
+"barrel": {
+"draw": [
+89,
+120
+],
+"unit": 1,
+"density": 1
+},
+"crate": {
+"draw": [
+118,
+120
+],
+"unit": 1,
+"density": 1
+},
+"signpost": {
+"draw": [
+112,
+140
+],
+"unit": 1,
+"density": 1
+},
+"fence": {
+"draw": [
+150,
+90
+],
+"unit": 1,
+"density": 1
+},
+"wildflower": {
+"draw": [
+110,
+110
+],
+"unit": 1,
+"density": 1
+},
+"mushroom": {
+"draw": [
+110,
+110
+],
+"unit": 1,
+"density": 1
+},
+"stump": {
+"draw": [
+120,
+100
+],
+"unit": 1,
+"density": 1
+},
+"noticeboard": {
+"draw": [
+150,
+150
+],
+"unit": 1,
+"density": 1
+},
+"stage": {
+"draw": [
+420,
+230
+],
+"unit": 1,
+"density": 1.2
+},
+"snowdrift": {
+"draw": [
+120,
+60
+],
+"unit": 1,
+"density": 1
+},
+"digspot": {
+"draw": [
+90,
+60
+],
+"unit": 1,
+"density": 1
+},
+"banner": {
+"draw": [
+260,
+90
+],
+"unit": 1,
+"density": 1
+},
+"skiprope-booth": {
+"draw": [
+237,
+280
+],
+"unit": 1,
+"density": 1.2
+},
+"sled-hill": {
+"draw": [
+280,
+245
+],
+"unit": 1,
+"density": 1.2
+},
+"bump-arena": {
+"draw": [
+280,
+273
+],
+"unit": 1,
+"density": 1.2
+},
+"arcade": {
+"draw": [
+186,
+260
+],
+"unit": 1,
+"density": 1.2
+},
+"get-arcade": {
+"draw": [
+166,
+260
+],
+"unit": 1,
+"density": 1.2
+},
+"expedition-booth": {
+"draw": [
+200,
+220
+],
+"unit": 1,
+"density": 1.2
+},
+"flap-booth": {
+"draw": [
+200,
+220
+],
+"unit": 1,
+"density": 1.2
+},
+"game-table": {
+"draw": [
+170,
+140
+],
+"unit": 1,
+"density": 1
+},
+"swing": {
+"draw": [
+180,
+170
+],
+"unit": 1,
+"density": 1
+},
+"balloons": {
+"draw": [
+110,
+170
+],
+"unit": 1,
+"density": 1
+},
+"picnic": {
+"draw": [
+190,
+100
+],
+"unit": 1,
+"density": 1
+},
+"topiary": {
+"draw": [
+110,
+170
+],
+"unit": 1,
+"density": 1
+},
+"flag": {
+"draw": [
+70,
+170
+],
+"unit": 1,
+"density": 1
+},
+"shell": {
+"draw": [
+90,
+70
+],
+"unit": 1,
+"density": 1
+},
+"conch": {
+"draw": [
+90,
+70
+],
+"unit": 1,
+"density": 1
+},
+"starfish": {
+"draw": [
+80,
+70
+],
+"unit": 1,
+"density": 1
+},
+"dock": {
+"draw": [
+280,
+198
+],
+"unit": 1,
+"density": 1.2
+},
+"parasol": {
+"draw": [
+180,
+190
+],
+"unit": 1,
+"density": 1
+},
+"palm": {
+"draw": [
+180,
+230
+],
+"unit": 1,
+"density": 1
+},
+"sandcastle": {
+"draw": [
+150,
+120
+],
+"unit": 1,
+"density": 1
+},
+"rowboat": {
+"draw": [
+220,
+120
+],
+"unit": 1,
+"density": 1
+},
+"lighthouse": {
+"draw": [
+150,
+280
+],
+"unit": 1,
+"density": 1.2
+},
+"campfire": {
+"draw": [
+120,
+110
+],
+"unit": 1,
+"density": 1
+},
+"bobber": {
+"draw": [
+36,
+37
+],
+"unit": 1,
+"density": 2.4
+},
+"rod": {
+"draw": [
+140,
+140
+],
+"unit": 0.343,
+"density": 1.4
+},
+"net": {
+"draw": [
+120,
+140
+],
+"unit": 1,
+"density": 1
+},
+"item-plant": {
+"draw": [
+100,
+100
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-chair": {
+"draw": [
+100,
+100
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-table": {
+"draw": [
+110,
+100
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-rug": {
+"draw": [
+120,
+90
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-lamp": {
+"draw": [
+80,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-bed": {
+"draw": [
+120,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-bookshelf": {
+"draw": [
+110,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-tv": {
+"draw": [
+110,
+100
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-flower": {
+"draw": [
+90,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-lightstick": {
+"draw": [
+80,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-sofa": {
+"draw": [
+130,
+100
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-piano": {
+"draw": [
+130,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-guitar": {
+"draw": [
+80,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-jukebox": {
+"draw": [
+90,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-fishtank": {
+"draw": [
+120,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-dresser": {
+"draw": [
+110,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-kitchen": {
+"draw": [
+130,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-teaset": {
+"draw": [
+100,
+80
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-tent": {
+"draw": [
+130,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-trophy": {
+"draw": [
+80,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-photowall": {
+"draw": [
+120,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"item-discoball": {
+"draw": [
+90,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"clothes-rack": {
+"draw": [
+130,
+130
+],
+"unit": 0.36,
+"density": 1.35
+},
+"bowl": {
+"draw": [
+90,
+60
+],
+"unit": 0.36,
+"density": 1.35
+},
+"petbed": {
+"draw": [
+110,
+70
+],
+"unit": 0.36,
+"density": 1.35
+},
+"shop-counter": {
+"draw": [
+260,
+130
+],
+"unit": 0.36,
+"density": 1.45
+},
+"shop-shelf": {
+"draw": [
+200,
+160
+],
+"unit": 0.36,
+"density": 1.45
+},
+"cafe-counter": {
+"draw": [
+260,
+140
+],
+"unit": 0.36,
+"density": 1.45
+},
+"cafe-table": {
+"draw": [
+130,
+110
+],
+"unit": 0.36,
+"density": 1.35
+},
+"window": {
+"draw": [
+120,
+120
+],
+"unit": 0.36,
+"density": 1.35
+},
+"wall-art": {
+"draw": [
+100,
+90
+],
+"unit": 0.36,
+"density": 1.35
+},
+"door-mat": {
+"draw": [
+120,
+50
+],
+"unit": 0.36,
+"density": 1.35
+},
+"fish": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"bait": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"cookie": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"muffin": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"popsicle": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"candy": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"toast": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"macaron": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"heart": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"coin": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"cake": {
+"draw": [
+100,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"onigiri": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"ramen": {
+"draw": [
+100,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"tangerine": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"cocoa": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"dumplings": {
+"draw": [
+100,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"pudding": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"watermelon": {
+"draw": [
+100,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"oceanfish-common": {
+"draw": [
+100,
+80
+],
+"unit": 0.36,
+"density": 1.05
+},
+"oceanfish-uncommon": {
+"draw": [
+100,
+80
+],
+"unit": 0.36,
+"density": 1.05
+},
+"oceanfish-rare": {
+"draw": [
+110,
+90
+],
+"unit": 0.36,
+"density": 1.05
+},
+"oceanfish-moon": {
+"draw": [
+110,
+90
+],
+"unit": 0.36,
+"density": 1.05
+},
+"oceanfish-star": {
+"draw": [
+100,
+90
+],
+"unit": 0.36,
+"density": 1.05
+},
+"oceanfish-ribbon": {
+"draw": [
+120,
+80
+],
+"unit": 0.36,
+"density": 1.05
+},
+"paperball": {
+"draw": [
+80,
+80
+],
+"unit": 0.3,
+"density": 1.05
+},
+"bin": {
+"draw": [
+130,
+130
+],
+"unit": 0.37,
+"density": 1.05
+},
+"catch-bowl": {
+"draw": [
+198,
+72
+],
+"unit": 0.3334,
+"density": 1.05
+},
+"music-note-crotchet": {
+"draw": [
+100,
+120
+],
+"unit": 0.35,
+"density": 1.05
+},
+"music-note-quaver": {
+"draw": [
+120,
+120
+],
+"unit": 0.35,
+"density": 1.05
+},
+"music-note-double-quaver": {
+"draw": [
+130,
+120
+],
+"unit": 0.35,
+"density": 1.05
+},
+"poop": {
+"draw": [
+100,
+85
+],
+"unit": 0.36,
+"density": 1.05
+},
+"gem-pink": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"gem-blue": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"gem-gold": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"gem-clear": {
+"draw": [
+100,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"acorn": {
+"draw": [
+80,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"pinecone": {
+"draw": [
+80,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"feather": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"oldkey": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"teacup": {
+"draw": [
+90,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"ribbon": {
+"draw": [
+90,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"button": {
+"draw": [
+80,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"marble": {
+"draw": [
+80,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"bell": {
+"draw": [
+80,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"compass": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"musicbox": {
+"draw": [
+100,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"bottle": {
+"draw": [
+80,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"ticket": {
+"draw": [
+100,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"photocard": {
+"draw": [
+80,
+110
+],
+"unit": 0.27,
+"density": 1.05
+},
+"album": {
+"draw": [
+100,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"envelope": {
+"draw": [
+100,
+80
+],
+"unit": 0.27,
+"density": 1.05
+},
+"gift": {
+"draw": [
+100,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"book": {
+"draw": [
+100,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"star": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"moon": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"sun": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"cloud": {
+"draw": [
+100,
+70
+],
+"unit": 0.27,
+"density": 1.05
+},
+"snowflake": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"umbrella": {
+"draw": [
+90,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"note": {
+"draw": [
+80,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"bag": {
+"draw": [
+90,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"paw": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"chat": {
+"draw": [
+100,
+90
+],
+"unit": 0.27,
+"density": 1.05
+},
+"dance": {
+"draw": [
+90,
+100
+],
+"unit": 0.27,
+"density": 1.05
+},
+"gear": {
+"draw": [
+90,
+90
+],
+"unit": 0.27,
+"density": 1.05
+}
+}

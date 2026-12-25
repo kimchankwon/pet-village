@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <defs>
+    <path id="potato-body"
+      d="M 248 95
+         C 312 91, 362 122, 376 178
+         C 386 218, 386 258, 396 298
+         C 412 350, 405 404, 366 432
+         C 334 453, 296 456, 256 456
+         C 216 456, 178 453, 146 432
+         C 107 404, 100 350, 116 298
+         C 126 258, 126 218, 136 178
+         C 148 134, 172 110, 198 100
+         C 185 96, 174 92, 167 87
+         C 184 84, 196 79, 201 70
+         C 198 60, 196 51, 198 44
+         C 211 66, 229 84, 248 95 Z"/>
+
+    <path id="tuft-inner" fill="none" stroke="#1a1418" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+      d="M 183 94
+         Q 203 102 224 104
+         L 215 117
+         Q 229 116 241 111
+         L 246 127
+         Q 258 118 270 105"/>
+
+    <g id="eye-open-left">
+      <rect x="171" y="185" width="68" height="90" rx="34" ry="36" fill="#1a1418"/>
+      <ellipse cx="215" cy="217" rx="16" ry="23" fill="#ffffff"/>
+      <circle cx="191" cy="249" r="8.5" fill="#ffffff"/>
+    </g>
+
+    <g id="eyes-open">
+      <use href="#eye-open-left"/>
+      <use href="#eye-open-left" transform="translate(512 0) scale(-1 1)"/>
+    </g>
+
+    <g id="eyes-happy" fill="none" stroke="#1a1418" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 173 240 Q 205 204 237 240"/>
+      <path d="M 275 240 Q 307 204 339 240"/>
+    </g>
+
+    <g id="brows-sad" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round">
+      <path d="M 173 190 Q 198 183 223 167"/>
+      <path d="M 339 190 Q 314 183 289 167"/>
+    </g>
+
+    <g id="cheeks-17">
+      <g fill="#b88f35" stroke="none">
+        <circle cx="151" cy="251" r="5"/>
+        <circle cx="136" cy="268" r="5"/>
+        <circle cx="160" cy="272" r="5"/>
+        <circle cx="361" cy="251" r="5"/>
+        <circle cx="376" cy="268" r="5"/>
+        <circle cx="352" cy="272" r="5"/>
+      </g>
+      <g fill="none" stroke="#b88f35" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 143 288 L 136 316"/>
+        <path d="M 156 288 L 171 288 L 162 316"/>
+        <path d="M 349 288 L 342 316"/>
+        <path d="M 362 288 L 377 288 L 368 316"/>
+      </g>
+    </g>
+
+    <ellipse id="nose" cx="256" cy="279" rx="10.5" ry="6.2" fill="#1a1418"/>
+
+    <g id="mouth-smile" fill="none" stroke="#1a1418" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="8.5" d="M 230 298 Q 256 319 282 298"/>
+      <path stroke-width="6.5" d="M 225 302 L 233 294"/>
+      <path stroke-width="6.5" d="M 287 302 L 279 294"/>
+    </g>
+
+    <g id="mouth-open" stroke="#1a1418" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#e5989b" stroke-width="7.5"
+        d="M 240 302 C 240 331, 272 331, 272 302 Z"/>
+      <path fill="none" stroke-width="8" d="M 228 298 Q 256 312 284 298"/>
+      <path fill="none" stroke-width="6.5" d="M 223 302 L 231 294"/>
+      <path fill="none" stroke-width="6.5" d="M 289 302 L 281 294"/>
+    </g>
+
+    <path id="mouth-sad" fill="none" stroke="#1a1418" stroke-width="8.5" stroke-linecap="round"
+      d="M 238 315 Q 256 302 274 315"/>
+
+    <g id="face-idle">
+      <use href="#eyes-open"/>
+      <use href="#cheeks-17"/>
+      <use href="#nose"/>
+      <use href="#mouth-smile"/>
+    </g>
+
+    <g id="face-excited">
+      <use href="#eyes-open"/>
+      <use href="#cheeks-17"/>
+      <use href="#nose"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="face-happy">
+      <use href="#eyes-happy"/>
+      <use href="#cheeks-17"/>
+      <use href="#nose"/>
+      <use href="#mouth-open"/>
+    </g>
+
+    <g id="face-sad">
+      <use href="#brows-sad"/>
+      <use href="#eyes-open" transform="translate(0 7)"/>
+      <use href="#cheeks-17" transform="translate(0 7)"/>
+      <use href="#nose" transform="translate(0 7)"/>
+      <use href="#mouth-sad" transform="translate(0 6)"/>
+    </g>
+
+    <g id="legs-stand">
+      <path d="M 206 438
+               L 206 472
+               C 198 475, 195 481, 197 486
+               C 199 489, 206 489, 218 489
+               L 234 489
+               C 240 489, 242 484, 242 475
+               L 242 440 Z"/>
+      <path d="M 306 438
+               L 306 472
+               C 314 475, 317 481, 315 486
+               C 313 489, 306 489, 294 489
+               L 278 489
+               C 272 489, 270 484, 270 475
+               L 270 440 Z"/>
+    </g>
+
+
+    <g id="shapes-idle">
+      <use href="#potato-body"/>
+      <use href="#legs-stand"/>
+      <path d="M 128 328
+               C 104 336, 86 356, 86 376
+               C 86 390, 99 398, 112 394
+               C 122 391, 127 382, 132 370 Z"/>
+      <path d="M 384 328
+               C 408 336, 426 356, 426 376
+               C 426 390, 413 398, 400 394
+               C 390 391, 385 382, 380 370 Z"/>
+    </g>
+
+    <g id="shapes-walk1">
+      <use href="#potato-body" transform="rotate(3 256 350)"/>
+      <path d="M 200 438
+               L 200 472
+               C 191 475, 188 481, 190 486
+               C 192 489, 199 489, 212 489
+               L 230 489
+               C 236 489, 238 484, 238 475
+               L 238 440 Z"/>
+      <path d="M 272 436
+               C 282 458, 300 474, 322 473
+               C 336 472, 345 461, 341 448
+               C 337 436, 324 429, 312 424 Z"/>
+      <path d="M 122 332
+               C 97 344, 78 364, 78 384
+               C 78 398, 92 404, 106 399
+               C 116 395, 122 385, 128 374 Z"/>
+      <path d="M 380 314
+               C 409 314, 436 325, 446 346
+               C 452 360, 441 374, 426 373
+               C 411 372, 396 361, 382 350 Z"/>
+    </g>
+
+    <g id="shapes-walk2">
+      <use href="#potato-body" transform="rotate(-3 256 350)"/>
+      <path d="M 240 436
+               C 230 458, 212 474, 190 473
+               C 176 472, 167 461, 171 448
+               C 175 436, 188 429, 200 424 Z"/>
+      <path d="M 312 438
+               L 312 472
+               C 321 475, 324 481, 322 486
+               C 320 489, 313 489, 300 489
+               L 282 489
+               C 276 489, 274 484, 274 475
+               L 274 440 Z"/>
+      <path d="M 132 314
+               C 103 314, 76 325, 66 346
+               C 60 360, 71 374, 86 373
+               C 101 372, 116 361, 130 350 Z"/>
+      <path d="M 390 332
+               C 415 344, 434 364, 434 384
+               C 434 398, 420 404, 406 399
+               C 396 395, 390 385, 384 374 Z"/>
+    </g>
+
+    <g id="shapes-jump">
+      <use href="#potato-body" transform="translate(0 -9)"/>
+      <path d="M 134 306
+               C 106 290, 82 268, 72 248
+               C 65 232, 80 216, 98 222
+               C 116 229, 134 252, 146 272 Z"/>
+      <path d="M 378 306
+               C 406 290, 430 268, 440 248
+               C 447 232, 432 216, 414 222
+               C 396 229, 378 252, 366 272 Z"/>
+      <path d="M 206 426
+               C 186 434, 164 446, 162 464
+               C 160 480, 177 490, 198 489
+               C 218 488, 234 472, 240 442 Z"/>
+      <path d="M 306 426
+               C 326 434, 348 446, 350 464
+               C 352 480, 335 490, 314 489
+               C 294 488, 278 472, 272 442 Z"/>
+    </g>
+
+    <g id="shapes-happy">
+      <use href="#potato-body"/>
+      <use href="#legs-stand"/>
+      <path d="M 134 326
+               C 104 314, 78 292, 68 270
+               C 61 254, 76 238, 94 244
+               C 113 251, 132 272, 142 292 Z"/>
+      <path d="M 384 328
+               C 408 334, 426 352, 428 372
+               C 430 386, 417 396, 403 393
+               C 392 391, 386 382, 380 370 Z"/>
+    </g>
+
+    <g id="shapes-sad">
+      <use href="#potato-body" transform="translate(0 6)"/>
+      <path d="M 210 442
+               L 210 473
+               C 203 476, 200 481, 202 486
+               C 204 489, 211 489, 222 489
+               L 236 489
+               C 242 489, 244 484, 244 475
+               L 244 445 Z"/>
+      <path d="M 302 442
+               L 302 473
+               C 309 476, 312 481, 310 486
+               C 308 489, 301 489, 290 489
+               L 276 489
+               C 270 489, 268 484, 268 475
+               L 268 445 Z"/>
+      <path d="M 124 346
+               C 103 360, 93 386, 96 410
+               C 98 424, 111 428, 122 423
+               C 131 419, 134 406, 136 392 Z"/>
+      <path d="M 388 346
+               C 409 360, 419 386, 416 410
+               C 414 424, 401 428, 390 423
+               C 381 419, 378 406, 376 392 Z"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <use href="#shapes-idle" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-idle" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 118 391 C 116 378, 119 364, 126 353"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 394 391 C 396 378, 393 364, 386 353"/>
+    <use href="#face-idle"/>
+  </g>
+
+  <g transform="translate(506 0)">
+    <use href="#shapes-walk1" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-walk1" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner" transform="rotate(3 256 350)"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 112 396 C 111 382, 114 368, 121 356"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 402 370 Q 384 359, 362 350"/>
+    <use href="#face-idle" transform="rotate(3 256 350)"/>
+  </g>
+
+  <g transform="translate(1030 0)">
+    <use href="#shapes-walk2" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-walk2" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner" transform="rotate(-3 256 350)"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 110 370 Q 128 359, 150 350"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 400 396 C 401 382, 398 368, 391 356"/>
+    <use href="#face-idle" transform="rotate(-3 256 350)"/>
+  </g>
+
+  <g transform="translate(0 512)">
+    <use href="#shapes-jump" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-jump" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner" transform="translate(0 -9)"/>
+    <use href="#face-excited" transform="translate(0 -9)"/>
+  </g>
+
+  <g transform="translate(517 512)">
+    <use href="#shapes-happy" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-happy" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 395 390 C 397 377, 394 363, 387 353"/>
+    <use href="#face-happy"/>
+  </g>
+
+  <g transform="translate(1024 512)">
+    <use href="#shapes-sad" fill="#1a1418" stroke="#1a1418" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#shapes-sad" fill="#eecd6e" stroke="none"/>
+    <use href="#tuft-inner" transform="translate(0 6)"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 126 420 C 126 406, 128 391, 132 379"/>
+    <path fill="none" stroke="#1a1418" stroke-width="9.5" stroke-linecap="round"
+      d="M 386 420 C 386 406, 384 391, 380 379"/>
+    <use href="#face-sad" transform="translate(0 6)"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { worldSceneSpawn } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures, penguinDepthTarget } from '../sprites/pixelart';
+import { configurePlayerPenguin, layGround, prepareArt, penguinDepthTarget } from '../sprites';
 import { State } from '../systems/GameState';
 import { FISHING_ENERGY_PER_CAST, tooTiredMessage } from '../systems/gameEnergy';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
@@ -24,21 +24,18 @@ import {
   SHORE_WORLD_W,
 } from '../systems/shoreMap';
 import {
-  LAMP_DISPLAY_H,
-  placeGroundTile,
-  PROP_DISPLAY_H,
   scalePropToHeight,
-  SIGN_DISPLAY_H,
   TILE,
-  TREE_DISPLAY_H,
 } from '../systems/townMap';
 import { MiniteenNpc } from '../systems/miniteen';
+import { placeLabel, placeSpot, placeWaySign, rippleWater, type Spot } from '../systems/decor';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { npcDefsForScene, rememberSceneNpcs, takeSceneNpcSnaps } from '../systems/npcScenePresence';
 import { addWorldBezel } from '../systems/worldBezel';
 import { fishingBaitCount, hasFishingBait } from '../systems/fishingRules';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
+import { TINT } from '../ui/theme';
 
 interface Interactable {
   x: number;
@@ -77,7 +74,6 @@ export class ShoreScene extends Phaser.Scene {
   private glowed: (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite)[] = [];
   private ignoreClicksUntil = 0;
   private decoSolids: { x: number; y: number; w: number; h: number }[] = [];
-  private oceanTiles: Phaser.GameObjects.Image[] = [];
   private dockImg!: Phaser.GameObjects.Image;
   private worldMultiplayer!: WorldMultiplayer;
 
@@ -86,11 +82,10 @@ export class ShoreScene extends Phaser.Scene {
   }
 
   create(data: { spawn?: 'town' | 'fishing' }) {
-    generateTextures(this);
+    prepareArt(this);
     this.interactables = [];
     this.menuOpen = false;
     this.ignoreClicksUntil = 0;
-    this.oceanTiles = [];
     this.npcs = [];
 
     this.physics.world.setBounds(0, 0, SHORE_WORLD_W, SHORE_WORLD_H);
@@ -139,7 +134,7 @@ export class ShoreScene extends Phaser.Scene {
       rememberSceneNpcs('shore', this.npcs);
     });
 
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.buildColliders();
 
     const kb = this.input.keyboard!;
@@ -175,11 +170,11 @@ export class ShoreScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
-        { name: 'Pet', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
-        { name: 'Quest', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
-        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => { if (!this.menuOpen) this.openInventory(); } },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => { if (!this.menuOpen) this.openPetMenu(); } },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => { if (!this.menuOpen) this.openQuests(); } },
+        { name: 'Chat', icon: 'chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', icon: 'dance', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -247,55 +242,24 @@ export class ShoreScene extends Phaser.Scene {
     this.time.addEvent({ delay: 500, loop: true, callback: () => this.hud.refresh() });
 
     // Gentle ocean shimmer — swap between two water tiles.
-    this.time.addEvent({
-      delay: 700,
-      loop: true,
-      callback: () => {
-        for (const img of this.oceanTiles) {
-          img.setTexture(img.texture.key === 'tile-ocean' ? 'tile-ocean2' : 'tile-ocean');
-        }
-      },
-    });
 
     if (data?.spawn !== 'fishing') {
-      toast(this, sx, sy - 50, 'The shore!', '#a8e6cf');
+      toast(this, sx, sy - 50, 'The shore!', TINT.leaf);
     }
   }
 
   private buildMap() {
-    for (let ty = 0; ty < SHORE_MAP_H; ty++) {
-      for (let tx = 0; tx < SHORE_MAP_W; tx++) {
-        let key = 'tile-grass';
-        if (ty >= SHORE_OCEAN_ROW) key = 'tile-ocean';
-        else if (ty >= SHORE_OCEAN_ROW - 2) key = 'tile-sand';
-        const img = placeGroundTile(this, tx, ty, key, -100);
-        if (key === 'tile-ocean') this.oceanTiles.push(img as Phaser.GameObjects.Image);
-      }
-    }
-
-    // Wide ice path from town (north) down to the dock.
-    for (let ty = 0; ty <= SHORE_OCEAN_ROW - 2; ty++) {
-      for (const tx of [11, 12, 13]) {
-        placeGroundTile(this, tx, ty, 'tile-path', -99);
-      }
-    }
-    for (let tx = 9; tx <= 15; tx++) {
-      placeGroundTile(this, tx, SHORE_OCEAN_ROW - 2, 'tile-path', -99);
-    }
+    layGround(this, 'shore', SHORE_MAP_W, SHORE_MAP_H, [
+      { kind: 'sand', has: (_tx, ty) => ty >= SHORE_OCEAN_ROW - 2 },
+      { kind: 'sea', has: (_tx, ty) => ty >= SHORE_OCEAN_ROW },
+      { kind: 'path', has: (tx, ty) => tx >= 11 && tx <= 13 && ty <= SHORE_OCEAN_ROW - 2 },
+    ]);
+    rippleWater(this, { x: 40, y: (SHORE_OCEAN_ROW + 0.6) * TILE, width: SHORE_WORLD_W - 100, height: 4 * TILE }, 12);
 
     this.dockImg = this.add.image(SHORE_DOCK.tx * TILE, SHORE_DOCK.ty * TILE, 'dock');
     scalePropToHeight(this.dockImg, DOCK_DISPLAY_H);
     this.dockImg.setDepth(propDepth(this.dockImg, SHORE_DOCK.ty * TILE + 10));
-    this.add
-      .text(SHORE_DOCK.tx * TILE, SHORE_DOCK.ty * TILE - this.dockImg.displayHeight / 2 - 12, 'Fishing dock', {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#ffffff',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
+    placeLabel(this, this.dockImg.x, this.dockImg.y - this.dockImg.displayHeight / 2 - 12, 'Fishing dock');
 
     this.interactables.push({
       x: SHORE_DOCK.tx * TILE,
@@ -307,67 +271,39 @@ export class ShoreScene extends Phaser.Scene {
     });
 
     // North edge auto-returns to town (no interactable — walk off the path).
-    const townSignTx = 14.2;
-    const townSignTy = 1.8;
-    const townSign = this.add.image(townSignTx * TILE, townSignTy * TILE, 'signpost');
-    scalePropToHeight(townSign, SIGN_DISPLAY_H);
-    townSign.setDepth(propDepth(townSign, townSignTy * TILE + 12));
-    this.add
-      .text(townSignTx * TILE, townSignTy * TILE - townSign.displayHeight / 2 - 10, '↑ Town', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#ffe066',
-        stroke: '#1a1a2e',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(900);
-
+    this.decoSolids = [];
+    placeWaySign(this, 14.4, 1.8, '↑ Town', this.decoSolids);
     this.scatterDecor();
-    this.decoSolids.push({ x: townSignTx * TILE, y: townSignTy * TILE + 12, w: 28, h: 18 });
   }
 
   private scatterDecor() {
-    type Spot = {
-      tex: string;
-      tx: number;
-      ty: number;
-      displayH?: number;
-      solid?: [number, number, number?];
-    };
     const spots: Spot[] = [
-      { tex: 'tree', tx: 2, ty: 2.4, displayH: TREE_DISPLAY_H, solid: [48, 36, 22] },
-      { tex: 'tree', tx: 22, ty: 2.6, displayH: TREE_DISPLAY_H, solid: [48, 36, 22] },
-      { tex: 'tree', tx: 3.2, ty: 8.2, displayH: TREE_DISPLAY_H * 0.9, solid: [44, 32, 18] },
-      { tex: 'tree', tx: 20.8, ty: 8.3, displayH: TREE_DISPLAY_H * 0.9, solid: [44, 32, 18] },
-      { tex: 'bush', tx: 6.5, ty: 4.2, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'bush', tx: 17.5, ty: 4.3, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 24, 8] },
-      { tex: 'wildflower', tx: 4.2, ty: 5.4, displayH: 48 },
-      { tex: 'wildflower', tx: 19.5, ty: 5.6, displayH: 48 },
-      { tex: 'rock', tx: 2.5, ty: 9.2, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 28, 6] },
-      { tex: 'rock', tx: 21.5, ty: 9.3, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 28, 6] },
-      { tex: 'bench', tx: 8.5, ty: 7.4, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'bench', tx: 15.5, ty: 7.4, displayH: PROP_DISPLAY_H, solid: [90, 32, 8] },
-      { tex: 'streetlamp', tx: 9.8, ty: 6.2, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'streetlamp', tx: 14.2, ty: 6.2, displayH: LAMP_DISPLAY_H, solid: [22, 20, 28] },
-      { tex: 'barrel', tx: 10.2, ty: 9.1, displayH: PROP_DISPLAY_H * 0.85, solid: [40, 34, 6] },
-      { tex: 'crate', tx: 13.8, ty: 9.15, displayH: PROP_DISPLAY_H * 0.85, solid: [44, 34, 6] },
+      { tex: 'tree', tx: 2, ty: 2.4, solid: [46, 34, 38] },
+      { tex: 'pine', tx: 22, ty: 2.6, solid: [46, 34, 38] },
+      { tex: 'palm', tx: 3.2, ty: 8.6, displayH: 120, solid: [30, 24, 48] },
+      { tex: 'palm', tx: 20.8, ty: 8.7, displayH: 120, solid: [30, 24, 48], flip: true },
+      { tex: 'bush', tx: 6.5, ty: 4.2, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'bush', tx: 17.5, ty: 4.3, displayH: 44, solid: [40, 22, 10] },
+      { tex: 'wildflower', tx: 4.2, ty: 5.4, displayH: 40 },
+      { tex: 'wildflower', tx: 19.5, ty: 5.6, displayH: 40 },
+      { tex: 'rock', tx: 1.5, ty: 9.6, displayH: 42, solid: [40, 26, 8] },
+      { tex: 'rock', tx: 22.6, ty: 9.6, displayH: 42, solid: [40, 26, 8] },
+      { tex: 'bench', tx: 8.5, ty: 7.4, solid: [90, 28, 10] },
+      { tex: 'bench', tx: 15.5, ty: 7.4, solid: [90, 28, 10] },
+      { tex: 'streetlamp', tx: 9.8, ty: 6.2, solid: [22, 18, 32] },
+      { tex: 'streetlamp', tx: 14.2, ty: 6.2, solid: [22, 18, 32] },
+      { tex: 'barrel', tx: 9.4, ty: 9.3, displayH: 44, solid: [36, 28, 8] },
+      { tex: 'crate', tx: 14.6, ty: 9.3, displayH: 44, solid: [40, 28, 8] },
+      { tex: 'parasol', tx: 6.4, ty: 9.7, displayH: 78, solid: [24, 18, 32] },
+      { tex: 'sandcastle', tx: 17.4, ty: 10, displayH: 46, solid: [44, 20, 12] },
+      { tex: 'shell', tx: 4.8, ty: 10.4, displayH: 22 },
+      { tex: 'starfish', tx: 19.2, ty: 10.5, displayH: 22 },
+      { tex: 'conch', tx: 8, ty: 10.5, displayH: 22 },
+      { tex: 'rowboat', tx: 18.8, ty: 12.9, displayH: 54 },
+      { tex: 'lighthouse', tx: 3.4, ty: 12.4, displayH: 150 },
+      { tex: 'campfire', tx: 5.2, ty: 7.2, displayH: 44, solid: [40, 20, 10] },
     ];
-    this.decoSolids = [];
-    for (const spot of spots) {
-      const img = this.add.image(spot.tx * TILE, spot.ty * TILE, spot.tex);
-      const displayH =
-        spot.displayH ??
-        (spot.tex === 'tree' ? TREE_DISPLAY_H : spot.tex === 'streetlamp' ? LAMP_DISPLAY_H : PROP_DISPLAY_H);
-      scalePropToHeight(img, displayH);
-      // Always pass a ground Y (matches Town/Park) so flower feet sort correctly.
-      const footY = spot.solid ? spot.ty * TILE + (spot.solid[2] ?? 0) : spot.ty * TILE;
-      img.setDepth(propDepth(img, footY));
-      if (spot.solid) {
-        const [sw, sh, oy = 0] = spot.solid;
-        this.decoSolids.push({ x: spot.tx * TILE, y: spot.ty * TILE + oy, w: sw, h: sh });
-      }
-    }
+    for (const spot of spots) placeSpot(this, spot, this.decoSolids);
   }
 
   private buildColliders() {
@@ -393,7 +329,7 @@ export class ShoreScene extends Phaser.Scene {
         this.player.x,
         this.player.y - 56,
         'You need bait — Daniel sells it for 3 coins!',
-        '#ffe066',
+        TINT.deep,
       );
       return;
     }
@@ -403,7 +339,7 @@ export class ShoreScene extends Phaser.Scene {
         this.player.x,
         this.player.y - 56,
         tooTiredMessage(State.data.petName, FISHING_ENERGY_PER_CAST),
-        '#ffb3d1',
+        TINT.deep,
       );
       return;
     }

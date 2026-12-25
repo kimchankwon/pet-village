@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { addMiniGameHeader, cardButton, panelPx, panelScale, uiPx } from '../systems/miniGameHeader';
-import { generateTextures } from '../sprites/pixelart';
+import { layBackdrop, prepareArt } from '../sprites';
 import {
   State,
   PAPER_TOSS_COINS_PER_BASKET,
@@ -22,6 +22,7 @@ import { attachCameraZoom, markAsUi, type CameraZoom } from '../systems/cameraZo
 import { playBandTop } from '../game/viewport';
 import { petAnimKey, petDrawScale, petTextureKey } from '../systems/pets';
 import { clampBasketX } from '../systems/paperTossBounds';
+import { BODY_FONT, hue, TINT } from '../ui/theme';
 
 const GROUND_Y = 480;
 // The ball sits right at the pet thrower's hands.
@@ -42,7 +43,7 @@ const MAX_DRAG = 260;
 const POWER = 3.4; // velocity per px of (clamped) drag
 const WIND_INFLUENCE = 1.0;
 
-const FONT = { fontFamily: 'monospace', fontSize: '14px', color: '#ffffff' };
+const FONT = { fontFamily: BODY_FONT, fontStyle: 'bold', fontSize: '14px', color: TINT.ink };
 
 type Mode = 'pick' | 'aiming' | 'flying' | 'settling' | 'done';
 
@@ -143,7 +144,7 @@ export class PaperTossScene extends Phaser.Scene {
 
   create(data?: RestartData) {
     bindGameActivity(this, 'PaperToss');
-    generateTextures(this);
+    prepareArt(this);
     this.obstacles = [];
     this.windStreaks = [];
     this.swatches = [];
@@ -152,8 +153,6 @@ export class PaperTossScene extends Phaser.Scene {
     this.dragStart = null;
     this.streak = 0;
 
-    // Backdrop: winter arcade room
-    this.cameras.main.setBackgroundColor('#1a2838');
     const cx = this.cameras.main.width / 2;
     const viewW = this.cameras.main.width;
     const viewH = this.cameras.main.height;
@@ -162,18 +161,13 @@ export class PaperTossScene extends Phaser.Scene {
     // (the drag is measured as a delta), and the floor stretches down.
     this.bandTop = playBandTop(viewH);
     this.cameras.main.setScroll(0, -this.bandTop);
-    const floorH = viewH - this.bandTop - GROUND_Y;
-    this.add.rectangle(cx, GROUND_Y + floorH / 2, viewW, floorH, 0xd8e6f2); // snowy floor
-    this.add.rectangle(cx, GROUND_Y, viewW, 4, 0x1a1a2e);
-    for (let i = 0; i < 8; i++) {
-      this.add.rectangle(50 + i * 100, 100, 40, 8, 0x5a7088); // ceiling slats
-    }
+    layBackdrop(this, 'hall', { floor: GROUND_Y - 34, top: -this.bandTop, horizon: GROUND_Y - 150 });
 
     // Your pet does the tossing — it holds the paper ball and visibly
     // hurls it on release (the ball is the projectile, never the pet).
     this.thrower = this.add
       .sprite(BALL_START.x - 36, GROUND_Y - 26, petTextureKey(State.data.petSpecies, 'idle1'))
-      .setScale(petDrawScale(this, State.data.petSpecies))
+      .setScale(petDrawScale(this, State.data.petSpecies) * 1.35)
       .setDepth(8);
     this.thrower.play(petAnimKey(State.data.petSpecies, 'bounce'));
 
@@ -201,7 +195,7 @@ export class PaperTossScene extends Phaser.Scene {
 
     // Phones: the status line sits below the bigger header and wraps.
     this.statusText = this.add
-      .text(20 * k, k > 1 ? header.bottom + 6 * k : 44, '', {
+      .text(k > 1 ? header.left : 20, k > 1 ? header.bottom + 6 * k : 44, '', {
         ...FONT,
         fontSize: uiPx(14, k),
         ...(k > 1 ? { wordWrap: { width: viewW - 40 * k } } : {}),
@@ -210,12 +204,12 @@ export class PaperTossScene extends Phaser.Scene {
     // Wind readout lives at the bottom, over the pale floor — dark stroke so
     // soft strength colours stay legible (same trick as toasts / park labels).
     this.windText = this.add
-      .text(cx, this.bandTop + 492, '', {
+      .text(this.windX, this.windY, '', {
         ...FONT,
         fontSize: uiPx(18, k),
-        color: '#ffffff',
-        stroke: '#1a1a2e',
-        strokeThickness: Math.round(5 * k),
+        color: TINT.ink,
+        backgroundColor: `${TINT.paper}ee`,
+        padding: { x: 14 * k, y: 4 * k },
       })
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
@@ -226,18 +220,19 @@ export class PaperTossScene extends Phaser.Scene {
     for (let i = 0; i < 12; i++) {
       const baseY = Phaser.Math.Between(130, 460);
       const rect = this.add
-        .rectangle(Phaser.Math.Between(0, viewW), baseY, 30, 2, 0xcfe8ff, 1)
-        .setAlpha(0.18)
+        .rectangle(Phaser.Math.Between(0, viewW), baseY, 34, 4, 0xffffff, 1)
+        .setRounded(2)
+        .setAlpha(0.6)
         .setDepth(3);
       this.windStreaks.push({ rect, baseY, seed: i * 0.9 });
     }
     // Phones put Best on the header row's right end.
     this.bestText = this.add
       .text(
-        k > 1 ? viewW - 18 * k : viewW - 52,
+        k > 1 ? header.right : viewW - 52,
         k > 1 ? header.back.y + header.back.height / 2 : 16,
         `Best: ${State.data.bestPaperToss}`,
-        { ...FONT, fontSize: uiPx(14, k), color: '#c8c8dc' },
+        { ...FONT, fontSize: uiPx(14, k), color: TINT.soft },
       )
       .setOrigin(1, k > 1 ? 0.5 : 0)
       .setScrollFactor(0);
@@ -245,7 +240,7 @@ export class PaperTossScene extends Phaser.Scene {
       .text(cx, viewH - 26 * k, this.rulesLine(), {
         ...FONT,
         fontSize: uiPx(12, k),
-        color: '#1a1a2e',
+        color: TINT.ink,
         ...(k > 1 ? { align: 'center', wordWrap: { width: viewW - 32 * k } } : {}),
       })
       .setOrigin(0.5)
@@ -415,7 +410,7 @@ export class PaperTossScene extends Phaser.Scene {
       this.cameras.main.width / 2,
       150,
       levelIndex >= 1 ? `-${cost} energy for the level` : `-${cost} energy for the run`,
-      '#ffe066',
+      TINT.deep,
     );
   }
 
@@ -429,14 +424,15 @@ export class PaperTossScene extends Phaser.Scene {
     const size = 28 * k;
     const slop = Math.max(0, (40 * k - size) / 2);
     const label = this.add
-      .text(20 * k, rowY - 8 * k, 'Ball:', { ...FONT, fontSize: uiPx(13, k), color: '#c8c8dc' })
+      .text(this.statusText.x, rowY - 8 * k, 'Ball:', { ...FONT, fontSize: uiPx(13, k), color: TINT.soft })
       .setScrollFactor(0);
     if (k > 1) label.setOrigin(0, 0.5).setY(rowY);
     markAsUi(this, label);
     const current = (this.registry.get(BALL_TINT_KEY) as number | undefined) ?? BALL_TINTS[0];
     BALL_TINTS.forEach((tint, i) => {
       const s = this.add
-        .rectangle(82 * k + i * step, rowY, size, size, tint)
+        .rectangle(this.statusText.x + 62 * k + i * step, rowY, size, size, tint)
+        .setRounded(size / 2)
         .setScrollFactor(0)
         .setDepth(30);
       if (k > 1) {
@@ -448,11 +444,11 @@ export class PaperTossScene extends Phaser.Scene {
       } else {
         s.setInteractive({ useHandCursor: true });
       }
-      s.setStrokeStyle(2 * k, tint === current ? 0xffffff : 0x1a1a2e);
+      s.setStrokeStyle(2 * k, tint === current ? hue(TINT.deep) : hue(TINT.line));
       s.on('pointerdown', () => {
         this.registry.set(BALL_TINT_KEY, tint);
         this.ball.setTint(tint);
-        this.swatches.forEach((sw, j) => sw.setStrokeStyle(2 * k, BALL_TINTS[j] === tint ? 0xffffff : 0x1a1a2e));
+        this.swatches.forEach((sw, j) => sw.setStrokeStyle(2 * k, BALL_TINTS[j] === tint ? hue(TINT.deep) : hue(TINT.line)));
       });
       this.swatches.push(s);
     });
@@ -592,8 +588,9 @@ export class PaperTossScene extends Phaser.Scene {
             : undefined,
       };
       const rect = this.add
-        .rectangle(def.x, def.y, def.w, def.h, 0x8d6e63)
-        .setStrokeStyle(3, 0x5d4037)
+        .rectangle(def.x, def.y, def.w, def.h, 0xe8bfa0)
+        .setRounded(Math.min(def.w, def.h) * 0.4)
+        .setStrokeStyle(3, 0xb98a72)
         .setDepth(4);
       this.obstacles.push({ rect, def, phase: i * 1.3 });
     }
@@ -658,6 +655,16 @@ export class PaperTossScene extends Phaser.Scene {
     this.updateStatus();
   }
 
+  private get windX() {
+    const { width, height } = this.cameras.main;
+    return width * (width > height ? 0.68 : 0.5);
+  }
+
+  private get windY() {
+    const { width, height } = this.cameras.main;
+    return width > height ? 12 * this.k : this.bandTop + 492;
+  }
+
   private drawWind() {
     const windMax = STAGES[this.stage - 1]!.windMax;
     const strength = Math.abs(this.wind);
@@ -666,22 +673,22 @@ export class PaperTossScene extends Phaser.Scene {
     // Strength tint stays readable on the snow floor thanks to the stroke.
     this.windText
       .setText(label)
-      .setColor(strength > 180 ? '#ff8a8a' : strength > 90 ? '#ffe066' : '#b8f0d8');
+      .setColor(strength > 180 ? TINT.alert : strength > 90 ? TINT.deep : TINT.leaf);
     this.windArrow.clear();
     // Phones scale the arrow with the (scaled) readout above it.
     const k = this.k;
     const len = ((strength / windMax) * 70 + 10) * k;
-    const y = this.bandTop + 492 + 36 * k;
-    const cx = this.cameras.main.width / 2;
+    const y = this.windY + 42 * k;
+    const cx = this.windX;
     // Dark outline under a bright cyan shaft so the arrow pops on pale snow.
-    this.windArrow.lineStyle(7 * k, 0x1a1a2e, 1);
+    this.windArrow.lineStyle(7 * k, hue(TINT.paper), 1);
     this.windArrow.lineBetween(cx - (dir * len) / 2, y, cx + (dir * len) / 2, y);
-    this.windArrow.lineStyle(4 * k, 0x7ed6ff, 1);
+    this.windArrow.lineStyle(4 * k, 0x5b8fd8, 1);
     this.windArrow.lineBetween(cx - (dir * len) / 2, y, cx + (dir * len) / 2, y);
     const tipX = cx + (dir * len) / 2;
-    this.windArrow.fillStyle(0x1a1a2e, 1);
+    this.windArrow.fillStyle(hue(TINT.paper), 1);
     this.windArrow.fillTriangle(tipX + dir * 12 * k, y, tipX - dir * 2 * k, y - 8 * k, tipX - dir * 2 * k, y + 8 * k);
-    this.windArrow.fillStyle(0x7ed6ff, 1);
+    this.windArrow.fillStyle(0x5b8fd8, 1);
     this.windArrow.fillTriangle(tipX + dir * 10 * k, y, tipX, y - 6 * k, tipX, y + 6 * k);
   }
 
@@ -720,7 +727,7 @@ export class PaperTossScene extends Phaser.Scene {
     ].filter(Boolean);
     State.addCoins(earned);
     this.roundCoins += earned;
-    toast(this, this.bin.x, this.bin.y - 60, tags.length ? `+${earned} ${tags.join(' ')}` : `+${earned}`, '#ffe066');
+    toast(this, this.bin.x, this.bin.y - 60, tags.length ? `+${earned} ${tags.join(' ')}` : `+${earned}`, TINT.deep);
     this.tweens.add({ targets: this.ball, y: this.bin.y, alpha: 0, scale: 0.6, duration: 200 });
     this.tweens.add({ targets: this.bin, angle: { from: -4, to: 0 }, duration: 250 });
     this.endThrow();
@@ -728,7 +735,7 @@ export class PaperTossScene extends Phaser.Scene {
 
   private miss() {
     this.streak = 0;
-    toast(this, this.ball.x, this.ball.y - 20, 'miss', '#8a8a9e');
+    toast(this, this.ball.x, this.ball.y - 20, 'miss', TINT.soft);
     // Whimper like Skip Rope — pet looks sad for a beat, then resumes bounce.
     this.thrower.stop();
     this.thrower.setTexture(petTextureKey(State.data.petSpecies, 'sad'));
@@ -762,7 +769,7 @@ export class PaperTossScene extends Phaser.Scene {
     const clearCoins = PAPER_TOSS_LEVEL_CLEAR_COINS[this.difficulty];
     State.addCoins(clearCoins);
     this.roundCoins += clearCoins;
-    toast(this, this.cameras.main.width / 2, 150, `+${clearCoins} level clear`, '#a8e6cf');
+    toast(this, this.cameras.main.width / 2, 150, `+${clearCoins} level clear`, TINT.leaf);
     if (this.levelIndex >= 1) {
       this.gameWon();
       return;
@@ -777,7 +784,7 @@ export class PaperTossScene extends Phaser.Scene {
       this.cameras.main.width / 2,
       180,
       `Level cleared! Level 2/2 — ${DIFFICULTY_LABEL[this.difficulty]}`,
-      '#ffe066',
+      TINT.deep,
     );
     this.newThrow();
   }
@@ -804,10 +811,9 @@ export class PaperTossScene extends Phaser.Scene {
     // Depth above toasts (1500) so lingering "+SWISH!" text can't overlap
     // the buttons; interactive so clicks don't leak to the scene.
     const panel = this.add
-      .rectangle(cx, cy, 460 * s, 236 * s, 0x2a2440, 0.97)
-      // Pink panel border to match every other modal (Menu, confirm-card);
-      // yellow stays reserved for selection/highlight accents.
-      .setStrokeStyle(3, 0xffb3d1)
+      .rectangle(cx, cy, 460 * s, 236 * s, hue(TINT.paper), 0.98)
+      .setRounded(26)
+      .setStrokeStyle(4, hue(TINT.rose))
       .setScrollFactor(0)
       .setDepth(1600)
       .setInteractive();
@@ -825,7 +831,7 @@ export class PaperTossScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1601);
     const best = this.add
-      .text(cx, cy + 6 * s, `Best: ${State.data.bestPaperToss}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: '#c8c8dc' })
+      .text(cx, cy + 6 * s, `Best: ${State.data.bestPaperToss}`, { ...FONT, fontSize: panelPx(14, s, this.k), color: TINT.soft })
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(1601);
@@ -833,7 +839,7 @@ export class PaperTossScene extends Phaser.Scene {
       .text(cx - 120 * s, cy + 68 * s, primaryLabel, {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#a8e6cf',
+        color: TINT.leaf,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -845,7 +851,7 @@ export class PaperTossScene extends Phaser.Scene {
       : GAME_MIN_ENERGY.PaperToss;
     again.on('pointerdown', () => {
       if (!State.hasEnergy(retryCost)) {
-        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, retryCost), '#ffb3d1');
+        toast(this, cx, cy - 130 * s, tooTiredMessage(State.data.petName, retryCost), TINT.deep);
         return;
       }
       this.scene.restart(restartData);
@@ -854,7 +860,7 @@ export class PaperTossScene extends Phaser.Scene {
       .text(cx + 135 * s, cy + 68 * s, 'Back outside', {
         ...FONT,
         fontSize: uiPx(18, s),
-        color: '#ffb3d1',
+        color: TINT.deep,
         padding: { x: 10 * s, y: 8 * s },
       })
       .setOrigin(0.5)
@@ -870,7 +876,7 @@ export class PaperTossScene extends Phaser.Scene {
   private stageFailed() {
     State.save(); // persist the happiness batched over the attempt
     // The seed rides along so Try again replays the identical combination.
-    this.endPanel(`Level ${this.levelIndex + 1} failed!`, '#ff6b6b', 'Try again', {
+    this.endPanel(`Level ${this.levelIndex + 1} failed!`, TINT.alert, 'Try again', {
       difficulty: this.difficulty,
       levelIndex: this.levelIndex,
       // Drop baskets from this failed level so retries don't inflate best/run totals.
@@ -882,7 +888,7 @@ export class PaperTossScene extends Phaser.Scene {
 
   private gameWon() {
     State.save();
-    this.endPanel(`You cleared ${DIFFICULTY_LABEL[this.difficulty]}!`, '#ffe066', 'Play again', {});
+    this.endPanel(`You cleared ${DIFFICULTY_LABEL[this.difficulty]}!`, TINT.deep, 'Play again', {});
   }
 
   update(time: number, deltaMs: number) {
@@ -911,12 +917,12 @@ export class PaperTossScene extends Phaser.Scene {
       const p = this.input.activePointer;
       const c = this.clampDrag(this.dragStart.x - p.x, this.dragStart.y - p.y);
       this.aimGfx.clear();
-      this.aimGfx.lineStyle(3, c.atMax ? 0xff6b6b : 0xffe066, 0.9);
+      this.aimGfx.lineStyle(3, c.atMax ? hue(TINT.alert) : hue(TINT.deep), 0.9);
       this.aimGfx.lineBetween(this.ball.x, this.ball.y, this.ball.x + c.dx, this.ball.y + c.dy);
       // Preview dots along the initial trajectory (without wind — part of the challenge)
       const pvx = c.dx * POWER;
       const pvy = Math.min(c.dy * POWER, 400);
-      this.aimGfx.fillStyle(0xffffff, 0.5);
+      this.aimGfx.fillStyle(hue(TINT.deep), 0.45);
       for (let t = 0.08; t <= 0.4; t += 0.08) {
         const x = this.ball.x + pvx * t;
         const y = this.ball.y + pvy * t + 0.5 * GRAVITY * t * t;

@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { refreshPenguin } from '../sprites/pixelart';
+import { refreshPenguin } from '../sprites';
 import { ACCESSORY_LIST } from './accessories';
 import { ITEMS, State, type ItemDef } from './GameState';
 import type { Pet } from './Pet';

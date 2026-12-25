@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { TINT } from '../ui/theme';
 import {
   isNewWave,
   isNewWaveForLocalPlayer,
@@ -106,14 +107,14 @@ test('keeps player and pet names in separate labels', () => {
     petLabel: 'Mame',
     alpha: 0.6,
     interactive: false,
-    labelColor: '#ffe26f',
+    labelColor: TINT.deep,
   });
   assert.deepEqual(remotePlayerPresentation({ name: 'Da2el', petName: 'Mame', activity: '' }), {
     playerLabel: 'Da2el',
     petLabel: 'Mame',
     alpha: 1,
     interactive: true,
-    labelColor: '#ffffff',
+    labelColor: TINT.ink,
   });
 });
 

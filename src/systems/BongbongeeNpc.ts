@@ -17,6 +17,7 @@ import {
   type QuestDef,
 } from './quests';
 import { WandererNpc, type NpcTalkCallbacks } from './WandererNpc';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 const LINES = [
   'Hihi~ I’m Bongbongee! CARATs call me the little diamond friend.',
@@ -45,10 +46,10 @@ export class BongbongeeNpc extends WandererNpc {
     });
     this.questMarker = scene.add
       .text(0, 0, '!', {
-        fontFamily: 'monospace',
+        fontFamily: BODY_FONT, fontStyle: 'bold',
         fontSize: '22px',
         color: QUEST_MARKER_COLOR.available,
-        stroke: '#1a1a2e',
+        stroke: TINT.ink,
         strokeThickness: 5,
       })
       .setOrigin(0.5, 1)
@@ -198,7 +199,7 @@ export class BongbongeeNpc extends WandererNpc {
           this.sprite.x,
           this.sprite.y - 30,
           turnInToast(def),
-          '#ffe066',
+          TINT.deep,
         );
         this.refreshQuestMarker();
         cbs.onAccessoriesChanged?.();
@@ -267,7 +268,7 @@ export class BongbongeeNpc extends WandererNpc {
           onSelect: () => {
             if (!State.acceptQuest(def.id)) return;
             this.emote('happy', 1200);
-            toast(this.scene, this.sprite.x, this.sprite.y - 30, 'Quest accepted!', '#a8e6cf');
+            toast(this.scene, this.sprite.x, this.sprite.y - 30, 'Quest accepted!', TINT.leaf);
             this.refreshQuestMarker();
             cbs.keepMenuOpen();
             const follow = new Menu(

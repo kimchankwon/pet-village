@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { worldSceneSpawn } from '@pet-village/multiplayer-protocol';
-import { configurePlayerPenguin, generateTextures } from '../sprites/pixelart';
+import { configurePlayerPenguin, layRoom, prepareArt } from '../sprites';
 import { State } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
 import { GAME_MIN_ENERGY, tooTiredMessage } from '../systems/gameEnergy';
@@ -9,6 +9,7 @@ import { clothesPetMenuOption } from '../systems/petClothesMenu';
 import { feedPetMenuOption } from '../systems/petFeedMenu';
 import { ClickMove } from '../systems/ClickMove';
 import { feetDepth } from '../systems/depth';
+import { placeRoomProps } from '../systems/decor';
 import { placeDoorMat } from '../systems/doorMat';
 import { isInteractSuppressed, isPointerUiBlocked, isUiBlocked } from '../systems/nav';
 import { Joystick } from '../systems/Joystick';
@@ -21,6 +22,7 @@ import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { WorldMultiplayer } from '../systems/worldMultiplayer';
+import { TINT } from '../ui/theme';
 
 const TILE = 48;
 const COLS = 12;
@@ -68,61 +70,38 @@ export class ClothesShopScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.pointerHeld = false;
     this.ignoreClicksUntil = 0;
 
-    this.cameras.main.setBackgroundColor('#2a2838');
+    layRoom(this, 'cafe', this.roomX, ROOM_Y, COLS, ROWS, WALL_ROWS);
+    addWorldBezel(this, { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE });
 
-    for (let gy = 0; gy < ROWS; gy++) {
-      for (let gx = 0; gx < COLS; gx++) {
-        const tex = gy < WALL_ROWS ? 'tile-wall' : 'tile-floor';
-        const img = this.add
-          .image(this.roomX + gx * TILE + TILE / 2, ROOM_Y + gy * TILE + TILE / 2, tex)
-          .setDepth(-100);
-        if (gy < WALL_ROWS) img.setTint(0xd8e0f0);
-        else img.setTint(0xe8e4dc);
-      }
-    }
-    addWorldBezel(
-      this,
-      { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE },
-      0x2a2838,
-    );
-
-    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS, 0xffb3d1);
+    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS);
     this.doorCenterX = door.centerX;
     this.doorCenterY = door.centerY;
 
-    for (let gx = 4; gx <= 7; gx++) {
-      const t = this.add
-        .image(this.roomX + gx * TILE + TILE / 2, ROOM_Y + 3 * TILE + TILE / 2, 'item-table')
-        .setScale(1.3)
-        .setTint(0xffe0c0);
-      t.setDepth(t.y);
-    }
+    placeRoomProps(this, this.roomX, ROOM_Y, [
+      ['window', 3, 1, 62],
+      ['wall-art', 6, 0.95, 44],
+      ['window', 9, 1, 62],
+      ['shop-shelf', 1.4, 2.5, 88],
+      ['shop-shelf', 10.6, 2.5, 88],
+      ['clothes-rack', 2.4, 3.8, 66],
+      ['clothes-rack', 9.6, 3.8, 66],
+      ['item-plant', 1.4, 5.5, 58],
+      ['item-flower', 10.5, 5.6, 48],
+      ['cafe-table', 9.2, 6.9, 58],
+      ['cafe-counter', 6, 3.5, 74],
+    ]);
 
     // Stationary behind the counter (single waypoint = no wander).
     const cinnaX = this.roomX + 6 * TILE;
     const cinnaY = ROOM_Y + 2.55 * TILE;
     this.cinna = new CinnamorollNpc(this, [{ x: cinnaX, y: cinnaY }]);
     // CinnamorollNpc scales itself to display height; no override needed.
-
-    const dressing: [number, number, string, number?][] = [
-      [1.5, 2.6, 'item-bookshelf', 1.2],
-      [10.5, 2.6, 'item-bookshelf', 1.2],
-      [1.5, 5.5, 'item-plant', 1.2],
-      [10.5, 5.5, 'item-flower', 1.25],
-      [2.2, 3.8, 'clothes-rack', 1.2],
-      [9.8, 3.8, 'clothes-rack', 1.2],
-      [10.5, 4.4, 'item-lamp', 1.1],
-    ];
-    for (const [gx, gy, tex, scale] of dressing) {
-      const img = this.add.image(this.roomX + gx * TILE, ROOM_Y + gy * TILE, tex).setScale(scale ?? 1.2);
-      img.setDepth(tex === 'item-flower' ? feetDepth(img) : img.y);
-    }
 
     // Game table: Four in a Row and Tic-tac-toe against Cinna (CafeBoardScene).
     this.gameTable = this.add.image(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE, 'game-table').setScale(1.45);
@@ -131,7 +110,6 @@ export class ClothesShopScene extends Phaser.Scene {
     const cafeHint = addRoomHint(this, {
       desktop: 'Cafe Cinnamon — E / Space / tap Cinna to browse · table for games · ESC / door to leave',
       touch: 'Cafe Cinnamon',
-      color: '#ffe6f2',
     });
     markAsUi(this, cafeHint);
 
@@ -171,6 +149,7 @@ export class ClothesShopScene extends Phaser.Scene {
     addSolid(this.roomX + 9.8 * TILE, ROOM_Y + 4 * TILE, 40, 28);
     addSolid(this.roomX + 1.5 * TILE, ROOM_Y + 5.6 * TILE, 36, 26);
     addSolid(this.roomX + 10.5 * TILE, ROOM_Y + 5.6 * TILE, 36, 26);
+    addSolid(this.roomX + 9.2 * TILE, ROOM_Y + 6.9 * TILE + 12, 60, 26);
     addSolid(this.roomX + GAME_TABLE_GX * TILE, ROOM_Y + GAME_TABLE_GY * TILE + 14, 62, 26);
     this.physics.add.collider(this.player, solids);
 
@@ -206,11 +185,11 @@ export class ClothesShopScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => this.openInventory() },
-        { name: 'Pet', key: 'P', onTap: () => this.openPetMenu() },
-        { name: 'Quest', key: 'Q', onTap: () => this.openQuests() },
-        { name: 'Chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
-        { name: 'Moves', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => this.openInventory() },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => this.openPetMenu() },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => this.openQuests() },
+        { name: 'Chat', icon: 'chat', key: 'T', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openChat(); } },
+        { name: 'Moves', icon: 'dance', key: 'N', onTap: () => { if (!this.menuOpen) this.worldMultiplayer.openMovesMenu(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -218,7 +197,7 @@ export class ClothesShopScene extends Phaser.Scene {
     );
 
     this.cameras.main.setBounds(this.roomX - TILE / 2, 0, COLS * TILE + TILE, ROOM_Y + ROWS * TILE + 18);
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'hub',
       isBlocked: () => this.menuOpen || isUiBlocked(),
@@ -305,7 +284,7 @@ export class ClothesShopScene extends Phaser.Scene {
         action: () => {
           const cost = GAME_MIN_ENERGY.CafeBoard;
           if (!State.hasEnergy(cost)) {
-            toast(this, this.player.x, this.player.y - 56, tooTiredMessage(State.data.petName, cost), '#ffb3d1');
+            toast(this, this.player.x, this.player.y - 56, tooTiredMessage(State.data.petName, cost), TINT.deep);
             return;
           }
           this.scene.start('CafeBoard');

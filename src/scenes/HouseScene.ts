@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { configurePlayerPenguin, generateTextures } from '../sprites/pixelart';
+import { configurePlayerPenguin, layRoom, prepareArt } from '../sprites';
 import { State, ITEMS } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
 import { Pet } from '../systems/Pet';
@@ -19,6 +19,7 @@ import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
 import { bedTuckAvailability, nearestBedInteraction } from '../systems/housePetActions';
+import { BODY_FONT, TINT } from '../ui/theme';
 
 const TILE = 48;
 const COLS = 12;
@@ -64,29 +65,16 @@ export class HouseScene extends Phaser.Scene {
   }
 
   create() {
-    generateTextures(this);
+    prepareArt(this);
     this.roomX = (this.cameras.main.width - COLS * TILE) / 2;
     this.menuOpen = false;
     this.placing = null;
     this.ghost = null;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.stopPlacing());
 
-    this.cameras.main.setBackgroundColor('#1a2838');
-
-    // Walls + floor (cozy interior; winter night outside the windows)
-    for (let gy = 0; gy < ROWS; gy++) {
-      for (let gx = 0; gx < COLS; gx++) {
-        const tex = gy < WALL_ROWS ? 'tile-wall' : 'tile-floor';
-        const img = this.add.image(this.roomX + gx * TILE + TILE / 2, ROOM_Y + gy * TILE + TILE / 2, tex).setDepth(-100);
-        if (gy < WALL_ROWS) img.setTint(0xc8b8e0);
-      }
-    }
-    addWorldBezel(
-      this,
-      { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE },
-      0x1a2838,
-    );
-    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS, 0x8d6e63);
+    layRoom(this, 'home', this.roomX, ROOM_Y, COLS, ROWS, WALL_ROWS);
+    addWorldBezel(this, { x: this.roomX, y: ROOM_Y, width: COLS * TILE, height: ROWS * TILE });
+    const door = placeDoorMat(this, this.roomX, ROOM_Y, COLS, ROWS);
     this.doorGxs = door.doorGxs;
     this.doorCenterX = door.centerX;
     this.doorCenterY = door.centerY;
@@ -137,9 +125,9 @@ export class HouseScene extends Phaser.Scene {
     bottomButtons(
       this,
       [
-        { name: 'Inventory', short: 'Inv', key: 'I', onTap: () => { if (!this.menuOpen && !this.placing) this.openInventory(); } },
-        { name: 'Pet', key: 'P', onTap: () => { if (!this.menuOpen && !this.placing) this.openPetMenuInHouse(); } },
-        { name: 'Quest', key: 'Q', onTap: () => { if (!this.menuOpen && !this.placing) this.openQuests(); } },
+        { name: 'Bag', icon: 'bag', key: 'I', onTap: () => { if (!this.menuOpen && !this.placing) this.openInventory(); } },
+        { name: 'Pet', icon: 'paw', key: 'P', onTap: () => { if (!this.menuOpen && !this.placing) this.openPetMenuInHouse(); } },
+        { name: 'Journal', icon: 'book', key: 'Q', onTap: () => { if (!this.menuOpen && !this.placing) this.openQuests(); } },
       ],
       () => {
         this.ignoreClicksUntil = this.time.now + 150;
@@ -150,21 +138,21 @@ export class HouseScene extends Phaser.Scene {
     const uiK = sceneUiScale(this.scale);
     const decorateBtn = this.add
       .text(this.cameras.main.width - 10, 10, 'Decorate', {
-        fontFamily: 'monospace',
+        fontFamily: BODY_FONT, fontStyle: 'bold',
         fontSize: `${Math.round(18 * uiK)}px`,
-        color: '#a8e6cf',
+        color: TINT.leaf,
         // Same dark chip as the bottom action buttons so they
         // in-scene action buttons read as one family (and stay legible on
         // the bright wall band behind them).
-        backgroundColor: '#1a1a2ecc',
+        backgroundColor: `${TINT.paper}ee`,
         padding: { x: Math.round(8 * uiK), y: Math.round(8 * uiK) },
       })
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(1000)
       .setInteractive({ useHandCursor: true });
-    decorateBtn.on('pointerover', () => decorateBtn.setColor('#d3f5e6'));
-    decorateBtn.on('pointerout', () => decorateBtn.setColor('#a8e6cf'));
+    decorateBtn.on('pointerover', () => decorateBtn.setColor(TINT.deep));
+    decorateBtn.on('pointerout', () => decorateBtn.setColor(TINT.leaf));
     decorateBtn.on('pointerdown', () => {
       // Swallow this click so the scene handler doesn't also walk/pick up.
       this.ignoreClicksUntil = this.time.now + 150;
@@ -174,14 +162,13 @@ export class HouseScene extends Phaser.Scene {
     const houseHint = addRoomHint(this, {
       desktop: 'Your House — I: inventory · P: pet · [Decorate] · ESC/E/Space at door: leave',
       touch: 'Your House',
-      color: '#c8c8dc',
       top: decorateBtn.y + decorateBtn.height + 6,
       reserveRight: decorateBtn.width + 10,
     });
     markAsUi(this, houseHint, decorateBtn);
 
     this.cameras.main.setBounds(this.roomX - TILE / 2, 0, COLS * TILE + TILE, ROOM_Y + ROWS * TILE + 18);
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, false, 0.12, 0.12);
     this.cameraZoom = attachCameraZoom(this, {
       kind: 'hub',
       isBlocked: () => this.menuOpen || isUiBlocked() || Boolean(this.placing),
@@ -217,11 +204,11 @@ export class HouseScene extends Phaser.Scene {
       if (this.placing) {
         if (g && this.canPlaceAt(g.gx, g.gy)) {
           State.placeItem(this.placing, g.gx, g.gy);
-          toast(this, pointer.worldX, pointer.worldY - 20, 'Placed!', '#a8e6cf');
+          toast(this, pointer.worldX, pointer.worldY - 20, 'Placed!', TINT.leaf);
           this.stopPlacing();
           this.renderFurniture();
         } else {
-          toast(this, pointer.worldX, pointer.worldY - 20, "Can't place there", '#ff6b6b');
+          toast(this, pointer.worldX, pointer.worldY - 20, "Can't place there", TINT.alert);
         }
         return;
       }
@@ -255,7 +242,7 @@ export class HouseScene extends Phaser.Scene {
                       pointer.worldX,
                       pointer.worldY - 20,
                       `${ITEMS[picked]?.name ?? name} → inventory`,
-                      '#ffe066',
+                      TINT.deep,
                     );
                     this.renderFurniture();
                   }
@@ -389,7 +376,7 @@ export class HouseScene extends Phaser.Scene {
   private openDecorateMenu() {
     const furniture = Object.entries(State.data.inventory).filter(([id]) => ITEMS[id]?.kind === 'furniture');
     if (furniture.length === 0) {
-      toast(this, this.cameras.main.width / 2, this.cameras.main.height / 2, 'No furniture in inventory — visit the shop!', '#ff6b6b');
+      toast(this, this.cameras.main.width / 2, this.cameras.main.height / 2, 'No furniture in inventory — visit the shop!', TINT.alert);
       return;
     }
     this.menuOpen = true;
@@ -533,7 +520,7 @@ export class HouseScene extends Phaser.Scene {
       State.petSleep();
       this.pet.showEmotion('sleep', 3200);
       this.pet.pinDepth(sleepDepth);
-      toast(this, bedX, bedY - 28, 'Zzz… so cozy!', '#ffb3d1');
+      toast(this, bedX, bedY - 28, 'Zzz… so cozy!', TINT.deep);
       this.hud.refresh();
       this.time.delayedCall(3000, () => {
         if (!this.pet || !this.player) {

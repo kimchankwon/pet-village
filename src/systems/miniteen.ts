@@ -7,6 +7,7 @@ import {
 import { State } from './GameState';
 import { Menu, toast, type MenuOption } from './UI';
 import { WandererNpc, type NpcTalkCallbacks } from './WandererNpc';
+import { TINT } from '../ui/theme';
 
 /**
  * The 13 MINITEEN villagers — SEVENTEEN's official mini characters
@@ -322,7 +323,7 @@ export class MiniteenNpc extends WandererNpc {
         disabled: !canGift,
         onSelect: () => {
           if (!State.claimNpcGift(this.def.id, this.def.gift)) return;
-          toast(this.scene, this.sprite.x, this.sprite.y - 30, `+${this.def.gift} coins!`, '#ffe066');
+          toast(this.scene, this.sprite.x, this.sprite.y - 30, `+${this.def.gift} coins!`, TINT.deep);
           this.emote('happy', 1000);
         },
       },

@@ -10,6 +10,7 @@ import {
   type AccessoryDef,
 } from './accessories';
 import { WandererNpc, type NpcTalkCallbacks } from './WandererNpc';
+import { TINT } from '../ui/theme';
 
 /**
  * Shy Cafe Cinnamon dialogue — soft, polite, a little hesitant.
@@ -23,7 +24,7 @@ const LINES = [
   'Cafe Cinnamon’s rolls are the best… warm and swirly like my tail.',
   'I floated here on a cloud… then I opened this little shop. Is that okay…?',
   'My ears go flap-flap when I’m happy. Oh — shopping counts as happy.',
-  'Puffle dig finds? I keep those on a soft shelf… puffles only, please.',
+  'Gemling dig finds? I keep those on a soft shelf… Gemlings only, please.',
   'Bongbongee outfits too… gem clips and soft tees. They only fit Bong pets.',
   'Um… I stock penguin things too. Scarves, toques… they only fit you, though.',
 ];
@@ -75,15 +76,15 @@ export class CinnamorollNpc extends WandererNpc {
           },
         },
         {
-          label: 'Browse puffle dig clothes',
+          label: 'Browse Gemling clothes',
           icon: 'acc-puffle-tee',
           onSelect: () => {
             cbs.keepMenuOpen();
             this.openShop(
               cbs,
               PUFFLE_SHOP_ITEMS,
-              'Puffle Dig Finds',
-              'Puffles only · equip with P → Pet clothes',
+              'Gemling Dig Finds',
+              'Gemlings only · equip with P → Pet clothes',
             );
           },
         },
@@ -181,13 +182,13 @@ export class CinnamorollNpc extends WandererNpc {
                 onSelect: () => {
                   if (!State.buyAccessory(item.id)) {
                     this.emote('sad', 900);
-                    toast(this.scene, this.sprite.x, this.sprite.y - 28, '…not enough coins…', '#ffb3d1');
+                    toast(this.scene, this.sprite.x, this.sprite.y - 28, '…not enough coins…', TINT.deep);
                     cbs.keepMenuOpen();
                     this.openShop(cbs, items, title, note);
                     return;
                   }
                   this.emote('happy', 1200);
-                  toast(this.scene, this.sprite.x, this.sprite.y - 28, `Soft… enjoy the ${item.name}!`, '#a8e6cf');
+                  toast(this.scene, this.sprite.x, this.sprite.y - 28, `Soft… enjoy the ${item.name}!`, TINT.leaf);
                   cbs.onAccessoriesChanged?.();
                   cbs.keepMenuOpen();
                   this.openShop(

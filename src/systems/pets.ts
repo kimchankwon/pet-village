@@ -89,22 +89,22 @@ const CLASSIC: PetDef[] = [
     id: 'mamekitty',
     label: 'Mame Kitty',
     defaultName: 'Kitty',
-    blurb: 'Sanrio mix · Hello Kitty ears',
+    blurb: 'Curious kitten · bow collector',
     group: 'classic',
   },
 ];
 
 const PUFFLE_META: Record<PuffleColor, { label: string; defaultName: string; blurb: string }> = {
-  blue: { label: 'Blue Puffle', defaultName: 'Bluey', blurb: 'Loyal · loves to play' },
-  pink: { label: 'Pink Puffle', defaultName: 'Pinkie', blurb: 'Cheerful · loves dancing' },
-  green: { label: 'Green Puffle', defaultName: 'Gogo', blurb: 'Zany · loves tricks' },
-  black: { label: 'Black Puffle', defaultName: 'Shadow', blurb: 'Grumpy · secretly soft' },
-  purple: { label: 'Purple Puffle', defaultName: 'Violet', blurb: 'Dramatic · loves attention' },
-  red: { label: 'Red Puffle', defaultName: 'Rusty', blurb: 'Sporty · loves rolling' },
-  yellow: { label: 'Yellow Puffle', defaultName: 'Sunny', blurb: 'Silly · loves jokes' },
-  white: { label: 'White Puffle', defaultName: 'Snowy', blurb: 'Shy · loves quiet' },
-  orange: { label: 'Orange Puffle', defaultName: 'Ozzie', blurb: 'Goofy · curly tuft & buck teeth' },
-  brown: { label: 'Brown Puffle', defaultName: 'Bruno', blurb: 'Inventor · loves goggles' },
+  blue: { label: 'Sapphire Gemling', defaultName: 'Bluey', blurb: 'Loyal · loves to play' },
+  pink: { label: 'Rose Gemling', defaultName: 'Pinkie', blurb: 'Cheerful · loves dancing' },
+  green: { label: 'Emerald Gemling', defaultName: 'Gogo', blurb: 'Zany · loves tricks' },
+  black: { label: 'Onyx Gemling', defaultName: 'Shadow', blurb: 'Grumpy · secretly soft' },
+  purple: { label: 'Amethyst Gemling', defaultName: 'Violet', blurb: 'Dramatic · loves attention' },
+  red: { label: 'Ruby Gemling', defaultName: 'Rusty', blurb: 'Sporty · loves rolling' },
+  yellow: { label: 'Topaz Gemling', defaultName: 'Sunny', blurb: 'Silly · loves jokes' },
+  white: { label: 'Pearl Gemling', defaultName: 'Snowy', blurb: 'Shy · loves quiet' },
+  orange: { label: 'Amber Gemling', defaultName: 'Ozzie', blurb: 'Goofy · sleeps in leaf piles' },
+  brown: { label: 'Quartz Gemling', defaultName: 'Bruno', blurb: 'Inventor · collects pebbles' },
 };
 
 const PUFFLES: PetDef[] = PUFFLE_COLORS.map((color) => ({
@@ -148,18 +148,6 @@ export const CLASSIC_PETS = CLASSIC;
 export const PUFFLE_PETS = PUFFLES;
 export const MASCOT_PETS = MASCOT;
 
-/** File stem under public/assets/pet/<species>/ */
-export const PET_ASSET_FILES = [
-  'neutral1',
-  'neutral2',
-  'walk1',
-  'walk2',
-  'sad',
-  'happy',
-  'sleep',
-  'jump',
-] as const;
-
 export type PetPose =
   | 'idle1'
   | 'idle2'
@@ -178,33 +166,7 @@ export type PetPose =
   | 'sleep'
   | 'jump';
 
-const FILE_TO_POSE: Record<(typeof PET_ASSET_FILES)[number], PetPose> = {
-  neutral1: 'idle1',
-  neutral2: 'idle2',
-  walk1: 'walk1',
-  walk2: 'walk2',
-  sad: 'sad',
-  happy: 'happy',
-  sleep: 'sleep',
-  jump: 'jump',
-};
-
-/**
- * Kirby’s Tenor walk GIF uses a 10-frame cycle (extra frames beyond the shared
- * walk1/walk2 used by other pets).
- */
-export const KIRBY_WALK_FILES = [
-  'walk1',
-  'walk2',
-  'walk3',
-  'walk4',
-  'walk5',
-  'walk6',
-  'walk7',
-  'walk8',
-  'walk9',
-  'walk10',
-] as const;
+export const KIRBY_WALK_POSES = ['walk1', 'walk2', 'walk3', 'walk4', 'walk5', 'walk6', 'walk7', 'walk8', 'walk9', 'walk10'] as const satisfies readonly PetPose[];
 
 export function petTextureKey(species: PetSpecies, pose: PetPose): string {
   return `${species}-${pose}`;
@@ -220,31 +182,21 @@ export { PET_DISPLAY_HEIGHT };
 type TextureHost = {
   textures: {
     exists: (key: string) => boolean;
-    getFrame: (key: string) => { height: number } | null | undefined;
+    getFrame: (key: string) => { height: number; customData?: object } | null | undefined;
   };
 };
 
-/**
- * Phaser scale so `species` idle art draws at `displayHeight` world pixels.
- * Uses the loaded texture height (not a hard-coded 1.5) so 29px / 32px /
- * hi-res plates all land on the same on-screen size.
- */
+const PET_BODY_FILL = 0.95;
+
 export function petDrawScale(
   scene: TextureHost,
   species: PetSpecies,
   displayHeight: number = PET_DISPLAY_HEIGHT,
 ): number {
   const key = petTextureKey(species, 'idle1');
-  const h = scene.textures.exists(key) ? (scene.textures.getFrame(key)?.height ?? 0) : 0;
-  return scaleToDisplayHeight(h, displayHeight, 32);
-}
-
-export function petAssetPath(species: PetSpecies, file: (typeof PET_ASSET_FILES)[number]): string {
-  return `assets/pet/${species}/${file}.png`;
-}
-
-export function poseFromAssetFile(file: (typeof PET_ASSET_FILES)[number]): PetPose {
-  return FILE_TO_POSE[file];
+  const frame = scene.textures.exists(key) ? scene.textures.getFrame(key) : null;
+  const body = (frame?.customData as { body?: number } | undefined)?.body ?? 1;
+  return scaleToDisplayHeight((frame?.height ?? 0) * body, displayHeight * PET_BODY_FILL, 32);
 }
 
 /**
