@@ -97,7 +97,10 @@ export class AdoptScene extends Phaser.Scene {
     this.layoutCards(MASCOT_PETS, 'mascot');
     this.layoutCards(PUFFLE_PETS, 'puffle');
 
-    this.selectSpecies(data?.species ?? 'mametchi');
+    const changing = State.data.adopted;
+    if (changing) this.addBackButton(plan, px);
+
+    this.selectSpecies(data?.species ?? (changing ? State.data.petSpecies : 'mametchi'));
 
     this.add
       .text(plan.form.x, plan.form.label, 'Name your pet', { ...FONT, fontSize: px(14), color: TINT.soft })
@@ -108,7 +111,7 @@ export class AdoptScene extends Phaser.Scene {
     this.nameInput.maxLength = 16;
     // Empty on open — only a soft placeholder hint. Pre-filling species defaults
     // made two friends hit the same name and get stuck on adopt.
-    this.nameInput.placeholder = nameHint('mametchi');
+    this.nameInput.placeholder = nameHint(this.selected);
     this.nameInput.value = data?.name ?? '';
     this.nameInput.autocomplete = 'off';
     this.nameInput.spellcheck = false;
@@ -168,7 +171,7 @@ export class AdoptScene extends Phaser.Scene {
     // game up while the keyboard is open instead.
     const viewport = window.visualViewport;
     this.nameInput.addEventListener('focus', this.liftForKeyboard);
-    this.nameInput.addEventListener('blur', this.liftForKeyboard);
+    this.nameInput.addEventListener('blur', this.lowerAfterTap);
     viewport?.addEventListener('resize', this.liftForKeyboard);
     viewport?.addEventListener('scroll', this.liftForKeyboard);
     // game.destroy() (guest -> sign in) skips SHUTDOWN, so clean up on either.
@@ -184,10 +187,40 @@ export class AdoptScene extends Phaser.Scene {
 
     this.nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') this.confirm();
+      if (e.key === 'Escape') this.keepCurrentPet();
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.teardownDom());
     this.events.once(Phaser.Scenes.Events.DESTROY, () => this.teardownDom());
+  }
+
+  private addBackButton(plan: AdoptPlan, px: (size: number) => string) {
+    const pad = { x: Math.round(14 * plan.k), y: Math.round(7 * plan.k) };
+    const back = this.add
+      .text(plan.back.x, plan.back.y, '‹ Back', {
+        fontFamily: HEAD_FONT,
+        fontSize: px(17),
+        color: TINT.white,
+        backgroundColor: TINT.deep,
+        padding: pad,
+      })
+      .setOrigin(0, 0.5);
+    const cssPerPx = this.scale.displaySize.width / this.cameras.main.width;
+    const slackX = Math.max(0, MIN_TAP_CSS / cssPerPx - back.width) / 2;
+    const slackY = Math.max(0, MIN_TAP_CSS / cssPerPx - back.height) / 2;
+    back.setInteractive({
+      hitArea: new Phaser.Geom.Rectangle(-slackX, -slackY, back.width + slackX * 2, back.height + slackY * 2),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+    back.on('pointerdown', () => this.keepCurrentPet());
+    this.input.keyboard?.once('keydown-ESC', () => this.keepCurrentPet());
+  }
+
+  private keepCurrentPet() {
+    if (this.confirming || !State.data.adopted || !this.scene.isActive()) return;
+    this.teardownDom();
+    this.scene.start('Town');
   }
 
   private fieldWidth() {
@@ -252,6 +285,12 @@ export class AdoptScene extends Phaser.Scene {
     this.setLift(next);
   };
 
+  private lowerAfterTap = () => {
+    window.setTimeout(() => {
+      if (this.nameInput.isConnected) this.liftForKeyboard();
+    }, 0);
+  };
+
   private setLift(px: number) {
     if (px === this.lift) return;
     this.lift = px;
@@ -300,10 +339,12 @@ export class AdoptScene extends Phaser.Scene {
       return;
     }
     this.confirming = true;
+    this.startButton.setText('Moving in…');
     try {
       await State.adopt(this.selected, name);
     } catch (err) {
       this.confirming = false;
+      this.startButton.setText('Move in');
       const message = err instanceof Error ? err.message : '';
       this.errorText.setText(
         /pet name is already taken/i.test(message)
@@ -312,6 +353,7 @@ export class AdoptScene extends Phaser.Scene {
       );
       return;
     }
+    this.confirming = false;
     this.teardownDom();
     this.scene.start('Town');
   }

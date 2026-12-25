@@ -1345,23 +1345,6 @@ export class GameStateStore {
     }
     return ids;
   }
-
-  /**
-   * Return to the adopt screen without wiping the village.
-   * Keeps coins, furniture, inventory, scores, and clothes.
-   */
-  resetToPetSelect() {
-    if (this.cloudTimer) {
-      clearTimeout(this.cloudTimer);
-      this.cloudTimer = null;
-    }
-    this.data.adopted = false;
-    this.data.petName = '';
-    this.data.petSpecies = 'mametchi';
-    this.data.pet = { hunger: 80, happiness: 80, energy: 90 };
-    this.data.lastSeen = Date.now();
-    this.persistLocal();
-  }
 }
 
 export const State = new GameStateStore();

@@ -27,6 +27,17 @@ export function sharedTexture(scene: Phaser.Scene, key: string, from: string): P
   return textures.addGLTexture(key, textures.get(from).source[0]!.glTexture!)!;
 }
 
+export function lowerArt(scene: Phaser.Scene, key: string, from: number): string {
+  const name = `${key}-lower`;
+  if (scene.textures.exists(name)) return name;
+  const [sheet, x, y, wide, tall, width, height] = SPRITES[key]!;
+  const skip = Math.round(tall * from);
+  const frame = sharedTexture(scene, name, sheet).get('__BASE');
+  frame.setSize(wide, tall - skip, x, y + skip);
+  shapeFrame(frame, width, height * (1 - skip / tall));
+  return name;
+}
+
 function softDisc(scene: Phaser.Scene, key: string, size: number, draw: (context: CanvasRenderingContext2D, size: number) => void) {
   if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');

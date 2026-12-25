@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { configurePlayerPenguin, layRoom, prepareArt } from '../sprites';
+import { configurePlayerPenguin, layRoom, lowerArt, prepareArt } from '../sprites';
 import { State, ITEMS } from '../systems/GameState';
 import { bottomButtons, HUD, Menu, Prompt, toast } from '../systems/UI';
 import { Pet } from '../systems/Pet';
@@ -19,7 +19,7 @@ import { playSound, setMood } from '../systems/audio';
 import { updateInteractionHighlight } from '../systems/interactionHighlight';
 import { addWorldBezel } from '../systems/worldBezel';
 import { applyPenguinMotion, movementFacing, penguinTextureKey, type MovementFacing } from '../systems/movementFacing';
-import { bedTuckAvailability, nearestBedInteraction } from '../systems/housePetActions';
+import { BED_COVER_FROM, bedSpot, bedTuckAvailability, nearestBedInteraction, type BedSpot } from '../systems/housePetActions';
 import { BODY_FONT, TINT } from '../ui/theme';
 import { safeArea } from '../game/safeArea';
 
@@ -62,6 +62,7 @@ export class HouseScene extends Phaser.Scene {
   // The pointerdown that closes a menu must not also place/pick up furniture.
   private ignoreClicksUntil = 0;
   /** True while the pet is walking to / sleeping in bed. */
+  private bedCover: Phaser.GameObjects.Image | null = null;
   private petTucking = false;
 
   constructor() {
@@ -365,6 +366,7 @@ export class HouseScene extends Phaser.Scene {
   }
 
   private renderFurniture() {
+    this.uncoverPet();
     this.furnitureSprites.forEach((s) => s.destroy());
     this.furnitureSprites = [];
     for (const p of State.data.placed) {
@@ -510,40 +512,43 @@ export class HouseScene extends Phaser.Scene {
       State.data.placed.find((p) => p.id === 'bed' && p.gx === target?.gx && p.gy === target?.gy) ??
       State.data.placed.find((p) => p.id === 'bed');
     if (!bed) return;
+    const bedImg = this.furnitureImageAt(bed.gx, bed.gy);
+    if (!bedImg) return;
     this.petTucking = true;
-    const bedX = this.roomX + bed.gx * TILE + TILE / 2;
-    // Sit on the mattress, slightly above tile centre so feet read on the bed.
-    const bedY = ROOM_Y + bed.gy * TILE + TILE / 2 - 6;
+    const spot = bedSpot(bedImg);
 
-    // Draw the sleeping pet above the bed — the bed's y-sort depth can
-    // otherwise win at this row and hide the pet behind the mattress.
-    const bedImg = this.furnitureSprites.find(
-      (s) => s.getData('gx') === bed.gx && s.getData('gy') === bed.gy,
-    );
-    const sleepDepth = (bedImg ? bedImg.depth : feetDepth(this.pet.sprite)) + 5;
-
-    this.pet.walkTo(bedX, bedY, () => {
-      State.petSleep();
-      this.pet.showEmotion('sleep', 3200);
-      this.pet.pinDepth(sleepDepth);
-      toast(this, bedX, bedY - 28, 'Zzz… so cozy!', TINT.deep);
-      this.hud.refresh();
-      this.time.delayedCall(3000, () => {
-        if (!this.pet || !this.player) {
-          this.pet?.unpinDepth();
-          this.petTucking = false;
-          return;
-        }
-        this.pet.unpinDepth();
-        const backX = this.player.x - 30;
-        const backY = this.player.y + 10;
-        this.pet.walkTo(backX, backY, () => {
-          this.pet.resumeFollow();
-          this.petTucking = false;
-          this.hud.refresh();
+    this.pet.walkTo(spot.x, spot.floorY, () => {
+      this.pet.napIn(spot, () => {
+        this.coverPet(bedImg, spot);
+        State.petSleep();
+        toast(this, spot.x, bedImg.y - bedImg.displayHeight / 2 - 14, 'Zzz… so cozy!', TINT.deep);
+        this.hud.refresh();
+        this.time.delayedCall(3000, () => {
+          this.uncoverPet();
+          this.pet.wakeTo(spot.x, spot.floorY, () => {
+            this.pet.walkTo(this.player.x - 30, this.player.y + 10, () => {
+              this.pet.resumeFollow();
+              this.petTucking = false;
+              this.hud.refresh();
+            });
+          });
         });
       });
     });
+  }
+
+  private coverPet(bed: Phaser.GameObjects.Image, spot: BedSpot) {
+    this.uncoverPet();
+    this.bedCover = this.add
+      .image(bed.x, bed.y + bed.displayHeight / 2, lowerArt(this, 'item-bed', BED_COVER_FROM))
+      .setOrigin(0.5, 1)
+      .setScale(bed.scaleX, bed.scaleY)
+      .setDepth(spot.coverDepth);
+  }
+
+  private uncoverPet() {
+    this.bedCover?.destroy();
+    this.bedCover = null;
   }
 
   update() {

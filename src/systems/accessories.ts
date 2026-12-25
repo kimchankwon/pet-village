@@ -441,14 +441,14 @@ export function accessoryDrawPose(
   flipX: boolean,
 ): AccessoryDrawPose {
   const layout = ACCESSORY_LAYOUT[id];
-  const nudge = SPECIES_ACCESSORY_NUDGE[species]?.[id];
+  const nudge = species.startsWith('puffle-') ? GEMLING_FIT[id] : SPECIES_ACCESSORY_NUDGE[species]?.[id];
   const unit = accessoryWorldScale(petDisplayHeight, 1);
   const nx = ((layout?.offsetX ?? 0) + (nudge?.x ?? 0)) * unit;
   const ny = ((layout?.offsetY ?? 0) + (nudge?.y ?? 0)) * unit;
   return {
     offsetX: nx * (flipX ? -1 : 1),
     offsetY: ny,
-    scale: accessoryWorldScale(petDisplayHeight, layout?.scale ?? 1),
+    scale: accessoryWorldScale(petDisplayHeight, (layout?.scale ?? 1) * (nudge?.scale ?? 1)),
   };
 }
 
@@ -464,6 +464,8 @@ export type AccessoryLayout = {
   scale?: number;
 };
 
+export type AccessoryNudge = { x?: number; y?: number; scale?: number };
+
 export const ACCESSORY_LAYOUT: Partial<Record<AccessoryId, AccessoryLayout>> = {
   'cinnamon-scarf': { scale: 0.95, offsetY: 0.5 },
   'cafe-apron': { offsetY: 0.5 },
@@ -478,7 +480,7 @@ export const ACCESSORY_LAYOUT: Partial<Record<AccessoryId, AccessoryLayout>> = {
  * accessory can't fit them all.
  */
 export const SPECIES_ACCESSORY_NUDGE: Partial<
-  Record<string, Partial<Record<AccessoryId, { x?: number; y?: number }>>>
+  Record<string, Partial<Record<AccessoryId, AccessoryNudge>>>
 > = {
   mametchi: { 'ribbon-tie': { y: 2 } },
   kuchipatchi: { 'ribbon-tie': { y: 1 } },
@@ -497,6 +499,16 @@ export const SPECIES_ACCESSORY_NUDGE: Partial<
     'chef-toque': { y: -1 },
     'top-bow': { y: -1 },
   },
+};
+
+const GEMLING_FIT: Partial<Record<AccessoryId, AccessoryNudge>> = {
+  'puffle-tee': { y: 7.5, scale: 0.72 },
+  'puffle-cape': { x: -4, y: 3 },
+  'feather-boa': { y: 6.5, scale: 1.1 },
+  snorkel: { y: 8 },
+  'glam-glasses': { y: 8 },
+  'brown-goggles': { y: 8 },
+  'big-sunglasses': { y: 6 },
 };
 
 export function accessoryTextureKey(id: AccessoryId): string {

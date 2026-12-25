@@ -98,7 +98,7 @@ def resident(name, cell=168, body=0.86):
     return out
 
 
-MASCOT_PET = {'idle1': 'idle', 'idle2': 'idle', 'walk1': 'walk1', 'walk2': 'walk2', 'happy': 'happy', 'sad': 'sad', 'sleep': 'sad', 'jump': 'jump'}
+MASCOT_PET = {'idle1': 'idle', 'idle2': 'idle', 'walk1': 'walk1', 'walk2': 'walk2', 'happy': 'happy', 'sad': 'sad', 'sleep': 'happy', 'jump': 'jump'}
 
 
 def body(image):
