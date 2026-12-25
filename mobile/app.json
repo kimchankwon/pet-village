@@ -6,23 +6,24 @@
     "runtimeVersion": {
       "policy": "fingerprint"
     },
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "petvillage",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0e1a28",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#b9cbf0",
     "ios": {
       "bundleIdentifier": "com.kimchankwon.petvillage",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleName": "Pet Village"
-      }
+      },
+      "requireFullScreen": true
     },
     "android": {
       "package": "com.kimchankwon.petvillage",
       "adaptiveIcon": {
-        "backgroundColor": "#152030",
+        "backgroundColor": "#b9cbf0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -37,7 +38,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0e1a28",
+          "backgroundColor": "#b9cbf0",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }

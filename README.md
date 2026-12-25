@@ -15,8 +15,8 @@ https://kimchankwon.github.io/pet-village/
 
 ## Mobile app
 
-`mobile/` is an Expo app for iOS and Android. It hosts the game in a WebView,
-with native sign-in, a native menu and haptics. See [mobile/README.md](mobile/README.md).
+`mobile/` is an Expo app for iOS and Android. It plays sideways, hosts the game in a
+WebView, with native sign-in, a native menu and haptics. See [mobile/README.md](mobile/README.md).
 
 ## Run it
 
@@ -53,9 +53,9 @@ Every pull request runs `.github/workflows/ci.yml`. Two checks gate the merge:
   shards), the multiplayer protocol tests, the production web build, and the
   `mobile/` typecheck, lint and tests, all in parallel.
 - **Web sweep (affected screens on PRs, every screen on main)**: Playwright
-  drives the built game as the app loads it (`?embed=native`, 390×844, guest
+  drives the built game as the app loads it (`?embed=native`, 844×390 sideways, guest
   save) through adopt, Town, the menus, house, shop, Cafe Cinnamon and its game
-  table, the Greens (Pet Flap included) and the Shore. It fails on a page
+  table, the Greens (Pet Flap included), the Shore and the stage show. It fails on a page
   error, a `console.error`, a blank or wrong scene, or any request to a real
   Convex deployment: the sweep build points at an unreachable stub, so it never
   reads or writes production data. Pull requests sweep only the scenes their
@@ -110,20 +110,22 @@ For production auth redirects, set Convex `SITE_URL` to the live origin
 | E / click | Interact when close (door, shop, arcade) |
 | I | Inventory (clothes, food, furniture). Feed from Food & treats without opening the pet menu. |
 | P | Pet menu (chat, feed, pet clothes) |
-| Q | Quest log (active and completed) |
+| Q | Journal (daily plans, neighbours, collection, photo cards, quests, news) |
 | Decorate button | In the house, open the decorate menu |
 | Click furniture | In the house, pick it up into inventory |
 | Drag + release | Paper Toss slingshot |
 | ESC / click outside | Back in a nested menu, or close it |
 | ESC (in town) | Game menu. Resume, penguin colour, change pet, exit. |
-| [ Inventory ] / [ Pet ] / [ Quest ] / [ Menu ] | Items, pet care, quest log, game menu. No walking required. |
+| Bag / Pet / Journal / Menu | Items, pet care, journal, game menu. No walking required. |
 | Exit / Back / Sign out | Asks for confirmation first |
 
 **Mochi** (your pet) follows you. Food / Happy / Energy decay in real time, including while the game is closed, capped at 12h so a holiday is not fatal. Feed snacks, play, and tuck the pet into a bed to restore energy.
 
+**Village life.** Fifteen neighbours each have their own voice, birthday, favourite things and five hearts. Chat once a day, bring gifts, and do favours (an envelope over someone's head). Three hearts earns a signed photo card and five earns a keepsake for the house. Finds sparkle on the ground each day and can be gifted, sold to Daniel, or kept for the Collection. The Journal gives three plans a day. The weather changes through the day, and most days have something on: party Sunday, treasure hunt Tuesday, market Thursday, concert Friday, fishing derby Saturday. The Town stage puts on a tap-to-the-beat show, and the notice board has the day's plans.
+
 **Energy gates every mini-game.** Each booth charges up front and turns away a pet that cannot cover it. 5, 8, or 12 for a Bump bout, a Get track, or a sled race. 8 to 21 for an Expedition duel (foe × difficulty). 10 for Skip Rope. 10, 14, or 18 for Paper Toss. 4 for each fishing cast. Unaffordable difficulties are greyed out. Retry buttons say what is missing. Costs live in `src/systems/gameEnergy.ts`. Payouts stay with their own games (`GameState`, `getGameRules`, `sledRunRewards`, `fishingRules`, `expeditionRules`). `gameEnergy.test.ts` holds the two against each other. A win at the shorter coin-paying booths is worth about 1.2 to 2.2 coins per energy. Expedition sits above that band on purpose (long boss fights). Fishing pays a fish and a cheer, not coins.
 
-**Quests.** Bongbongee in Town wears a yellow `!` until you accept. First ask: 3× Mint Bass from the Shore for 100 coins and a Carat Lightstick. After you accept Jump Rope Sparkle, clear Skip Rope (25 jumps) 3 times. Only clears while the quest is active count. Return for 120 coins and a sampler of Daniel's new snacks (3× each). The mark turns gray while a quest is active and leaves when that chain is done. Press Q or the Quest chip for active and completed quests. Rewards are shown before you accept.
+**Quests.** Bongbongee in Town wears a yellow `!` until you accept. First ask: 3× Mint Bass from the Shore for 100 coins and a Carat Lightstick. After you accept Jump Rope Sparkle, clear Skip Rope (25 jumps) 3 times. Only clears while the quest is active count. Return for 120 coins and a sampler of Daniel's new snacks (3× each). The mark turns gray while a quest is active and leaves when that chain is done. Open the Journal (Q) for active and completed quests. Rewards are shown before you accept.
 
 **Daniel's Shop.** Walk into the shop building. Daniel the bunny waits at the counter with separate menus for food, bait, and furniture (including the Carat Lightstick for superfan rooms).
 
@@ -149,52 +151,37 @@ MINITEEN residents roam Town, Shore, West Green, and East Green. Their scene ass
 
 ## Code map
 
-- `src/scenes/BootScene.ts`. Preloads pet PNGs, generates pixel-art textures, then starts Adopt (first run) or Town.
-- `src/scenes/AdoptScene.ts`. Pick a Tamagotchi, puffle, or mascot and name them.
-- `src/scenes/`. Town, House, Shop, Cafe Cinnamon, Shore, both Greens, and the mini-game scenes.
-- `src/sprites/pixelart.ts`. Penguin, world, and furniture art generated at boot from character grids. Swap any of it for real PNG loading in BootScene later (keep the texture keys).
-- `public/assets/pet/mametchi/` · `kuchipatchi/` · `mimitchi/` · `puffle-*`. Tamagotchi iD and Club Penguin-style Puffle sprites.
-- `public/assets/npc/`. Wandering town NPCs: Cinnamoroll (Sanrio-inspired), Bongbongee (SEVENTEEN's CARAT mascot), and the 13 MINITEEN villagers (SEVENTEEN's official mini characters). Regenerate from Imagine plates with `npm run sprite:miniteen` or `npm run sprite:miniteen -- doa` for one id. Plates and workflow live under `scripts/reference/miniteen/`.
-- Puffle pets: `npm run sprite:puffles` from `scripts/reference/puffle/`.
-- After regenerating villager plates, run `npm run sprite:shrink-plates`. It cuts MINITEEN and Bongbongee plates to 180 rows (the game shows at most ~120), which keeps first load small. On-screen size is unchanged because scale is read from the texture height.
+- `src/scenes/BootScene.ts`. Loads the art atlases, then starts Adopt (first run) or Town.
+- `src/scenes/AdoptScene.ts`. Pick a Tamagotchi, Gemling, or mascot and name them.
+- `src/scenes/`. Town, House, Shop, Cafe Cinnamon, Shore, both Greens, the stage show, and the mini-game scenes.
+- `src/village/`. The daily life of the village as pure, tested rules: calendar and weather, neighbours and friendship, favours, plans, finds, news and the stage show. Everything is worked out from the date, so there is no server job behind it.
+- `src/content/`. Every neighbour's lines, the news and the find notes, as JSON.
+- `src/ui/theme.ts`. The palette and fonts that every screen uses.
+- `src/sprites/atlas.json` and `public/assets/art/`. The packed art (see "Art").
 - `src/systems/WandererNpc.ts`. Shared waypoint-wander base for NPCs. `CinnamorollNpc` / `BongbongeeNpc` / `miniteen.ts` build dialogue on top. Each MINITEEN villager hands out a small once-per-day coin gift.
 - `src/systems/fishingMinigames.ts`. The two post-bite fights as pure, frame-rate-independent state machines, plus the size→difficulty tuning tables. `fishingSimulation.ts` plays them headlessly against three modelled player skill levels. `fishingMinigames.test.ts` asserts every fish size stays catchable. `npm run sim:fishing` prints the balance table.
 - `src/systems/GameState.ts`. Save data, item catalog, pet-needs decay.
 - `src/systems/Pet.ts`. The follower companion (species-aware sprites).
 - `src/systems/UI.ts`. HUD, menus, toasts, prompts.
 
-## Repairing a sprite outline
+## Art
 
-Repair a PNG without changing its canvas size or enclosed black details such as
-eyes and mouths:
+All of the art is baked ahead of time into a few WebP atlases, so the game stays
+a small 2D game with a 3D look (`docs/adr/0002-baked-3d-art.md`).
 
-```sh
-npm run sprite:repair -- public/assets/pet/cinnamoroll/neutral1.png
-```
-
-This writes `neutral1.repaired.png` by default. After visually comparing it at
-native size and with nearest-neighbor zoom, replace the original explicitly:
+- `art/models/`. Buildings, props, furniture, food and the Gemlings, modelled in code with three.js.
+- `art/source/`. The pets, clothes and duellists the game already had. `art/plush.py` cleans and shades them without changing the designs.
+- `art/vector/`. The 13 MINITEEN and Bongbongee.
+- `art/kit/`, `art/studio.ts`. Shared materials, lights and the penguin.
 
 ```sh
-npm run sprite:repair -- public/assets/pet/cinnamoroll/neutral1.png --in-place
+npm run art:render   # models and vectors to PNG frames in art/work (ignored by git)
+npm run art:bake     # frames to atlases, app icons and the sign-in picture
 ```
 
-The repair removes only outline-colored pixels connected to the transparent
-exterior, preserves the colored silhouette and enclosed details, then draws one
-4-connected black pixel outside that silhouette. The default tolerance is `0`
-(exact color only). Raise `--tolerance` explicitly for anti-aliased source art,
-or use `--outline '#14141c'` for a different ink.
-Do not use erosion or generic line-thinning filters: they can destroy thin ears,
-feet, tails, and facial features.
-
-## Art notes
-
-- The penguin is original pixel art inspired by iChibi's fan-made Club
-  Penguin sprite sheet (marked "no need to credit").
-- Pets use Mametchi, Kuchipatchi, and Mimitchi sprites (Tamagotchi iD era)
-  from the Tamagotchi fandom wiki. Bandai characters. Fine for a personal
-  project, but replace with original art before any public or commercial release.
-- Everything else is original generated pixel art.
+Pets use Mametchi, Kuchipatchi, and Mimitchi designs (Tamagotchi iD era) from
+the Tamagotchi fandom wiki, and Cinnamoroll. Bandai and Sanrio characters: fine
+for a personal project, but replace them before any commercial release.
 
 ## Later, maybe
 

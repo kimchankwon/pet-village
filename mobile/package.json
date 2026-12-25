@@ -5,8 +5,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "ios": "expo start --ios",
-    "android": "expo start --android",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
     "web": "expo start --web",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
@@ -15,8 +15,8 @@
   "dependencies": {
     "@auth/core": "^0.41.1",
     "@convex-dev/auth": "^0.0.94",
-    "@expo-google-fonts/press-start-2p": "^0.4.1",
-    "@expo-google-fonts/vt323": "^0.4.1",
+    "@expo-google-fonts/jua": "^0.4.1",
+    "@expo-google-fonts/nunito": "^0.4.2",
     "convex": "^1.42.1",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",

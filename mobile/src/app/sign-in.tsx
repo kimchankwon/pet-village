@@ -20,7 +20,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useGoogleSignIn } from "@/auth/use-google-sign-in";
-import { PixelButton } from "@/components/ui/pixel-button";
+import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { setPlayMode } from "@/lib/play-mode";
 import { googleErrorMessage, signInErrorMessage } from "@/lib/sign-in-errors";
 import { colors, fonts } from "@/theme";
@@ -37,8 +38,8 @@ function useBob(delay: number) {
       loop = Animated.loop(
         Animated.sequence([
           Animated.delay(delay),
-          Animated.timing(value, { toValue: -8, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== "web" }),
-          Animated.timing(value, { toValue: 0, duration: 420, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(value, { toValue: -5, duration: 620, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(value, { toValue: 0, duration: 620, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== "web" }),
           Animated.delay(900),
         ]),
       );
@@ -52,36 +53,26 @@ function useBob(delay: number) {
   return value;
 }
 
-function Village({ small }: { small: boolean }) {
-  const penguin = useBob(0);
-  const pet = useBob(220);
-  const puffle = useBob(440);
+function Crew() {
+  const bob = useBob(0);
   return (
-    <View style={[styles.village, small && styles.villageSmall]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={styles.snowGround} />
-      <View style={[styles.cast, small && styles.castSmall]}>
-        <Animated.View style={{ transform: [{ translateY: puffle }] }}>
-          <Image source={require("../../assets/images/sprites/puffle.png")} style={styles.puffle} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={{ transform: [{ translateY: penguin }] }}>
-          <Image source={require("../../assets/images/sprites/penguin.png")} style={styles.penguin} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={{ transform: [{ translateY: pet }] }}>
-          <Image source={require("../../assets/images/sprites/mametchi.png")} style={styles.pet} contentFit="contain" />
-        </Animated.View>
-      </View>
-    </View>
+    <Animated.View
+      style={[styles.crewBox, { transform: [{ translateY: bob }] }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Image source={require("../../assets/images/crew.webp")} style={styles.crew} contentFit="contain" />
+    </Animated.View>
   );
 }
 
 export default function SignIn() {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const sideways = width > height;
   const { isAuthenticated } = useConvexAuth();
   const { signIn } = useAuthActions();
   const googleSignIn = useGoogleSignIn();
-  // Three ways in, one button each; the email fields open only when asked for,
-  // so every choice fits one iPhone SE screen without scrolling.
   const [emailOpen, setEmailOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
@@ -119,7 +110,6 @@ export default function SignIn() {
 
   const canSubmit = email.trim().length > 3 && password.length >= 8;
   const submit = () => void run("password", () => signIn("password", { email: email.trim(), password, flow: mode }));
-  const short = height < 700;
 
   return (
     // The safe-area padding is on the frame, not the scrolling content, so the
@@ -129,35 +119,37 @@ export default function SignIn() {
         ref={scrollRef}
         automaticallyAdjustKeyboardInsets
         keyboardDismissMode="interactive"
-        contentContainerStyle={[styles.scroll, { paddingTop: short ? 12 : 24, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[
+          styles.scroll,
+          sideways && styles.scrollSideways,
+          { paddingTop: 12, paddingBottom: insets.bottom + 12, paddingLeft: insets.left + 20, paddingRight: insets.right + 20 },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.brand} accessibilityRole="header">
-          PET VILLAGE
-        </Text>
-        <Text style={styles.lede}>Walk the snowy village, look after your pet, and play with friends.</Text>
+        <View style={[styles.welcome, sideways && styles.half]}>
+          <Text style={styles.brand} accessibilityRole="header">
+            Pet Village
+          </Text>
+          <Text style={styles.lede}>Walk the snowy village, look after your pet, and play with friends.</Text>
 
-        {/* Smaller once the fields are open, so they and the keyboard both fit. */}
-        <Village small={emailOpen || height < 620} />
+          <Crew />
+        </View>
 
-        {/* Pushes the three buttons to the bottom of a tall screen, where thumbs
-            are. The email fields stay up top, clear of the keyboard. */}
-        {emailOpen ? null : <View style={styles.spacer} />}
-
-        {/* Both groups stay mounted and one is hidden. Taking a filled password
+        <Panel style={[styles.card, sideways && styles.half]}>
+          {/* Both groups stay mounted and one is hidden. Taking a filled password
             field off the screen makes iOS ask "Save Password?", which is wrong
             when someone only went back. */}
-        <View
-          style={[styles.actions, !emailOpen && styles.hidden]}
-          accessibilityElementsHidden={!emailOpen}
-          importantForAccessibility={emailOpen ? "auto" : "no-hide-descendants"}
-        >
+          <View
+            style={[styles.actions, !emailOpen && styles.hidden]}
+            accessibilityElementsHidden={!emailOpen}
+            importantForAccessibility={emailOpen ? "auto" : "no-hide-descendants"}
+          >
             <TextInput
               style={styles.input}
               value={email}
               onChangeText={setEmail}
               placeholder="Email"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.soft}
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="email"
@@ -174,7 +166,7 @@ export default function SignIn() {
               value={password}
               onChangeText={setPassword}
               placeholder={mode === "signUp" ? "Password (8+ characters)" : "Password"}
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.soft}
               secureTextEntry
               autoComplete={mode === "signUp" ? "new-password" : "current-password"}
               textContentType={mode === "signUp" ? "newPassword" : "password"}
@@ -196,7 +188,7 @@ export default function SignIn() {
                 {error}
               </Text>
             ) : null}
-            <PixelButton
+            <Button
               label={mode === "signIn" ? "Sign in" : "Create account"}
               tone="primary"
               busy={busy === "password"}
@@ -234,18 +226,18 @@ export default function SignIn() {
                 <Text style={styles.linkText}>{mode === "signIn" ? "Create an account" : "I have an account"}</Text>
               </Pressable>
             </View>
-        </View>
-        <View
-          style={[styles.actions, emailOpen && styles.hidden]}
-          accessibilityElementsHidden={emailOpen}
-          importantForAccessibility={emailOpen ? "no-hide-descendants" : "auto"}
-        >
+          </View>
+          <View
+            style={[styles.actions, emailOpen && styles.hidden]}
+            accessibilityElementsHidden={emailOpen}
+            importantForAccessibility={emailOpen ? "no-hide-descendants" : "auto"}
+          >
             {error && !emailOpen ? (
               <Text style={styles.error} accessibilityRole="alert">
                 {error}
               </Text>
             ) : null}
-            <PixelButton
+            <Button
               label="Continue with Google"
               tone="light"
               busy={busy === "google"}
@@ -253,7 +245,7 @@ export default function SignIn() {
               onPress={() => void run("google", googleSignIn)}
               icon={<Text style={styles.googleG}>G</Text>}
             />
-            <PixelButton
+            <Button
               label="Continue with email"
               disabled={busy !== null}
               onPress={() => {
@@ -261,7 +253,7 @@ export default function SignIn() {
                 setEmailOpen(true);
               }}
             />
-            <PixelButton
+            <Button
               label="Play as guest"
               disabled={busy !== null}
               onPress={() => {
@@ -271,44 +263,49 @@ export default function SignIn() {
               accessibilityHint="Your village is saved on this phone only"
             />
             <Text style={styles.note}>A guest village stays on this phone.</Text>
-        </View>
+          </View>
+        </Panel>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.night },
-  scroll: { flexGrow: 1, paddingHorizontal: 24, alignItems: "center", gap: 16 },
-  brand: { fontFamily: fonts.pixel, fontSize: 22, color: colors.mint, textShadowColor: colors.mintDeep, textShadowOffset: { width: 3, height: 3 }, textShadowRadius: 0, marginTop: 8 },
-  lede: { fontFamily: fonts.body, fontSize: 22, lineHeight: 24, color: colors.muted, textAlign: "center", maxWidth: 320 },
-  village: { width: "100%", maxWidth: 420, height: 170, justifyContent: "flex-end", overflow: "hidden" },
-  villageSmall: { height: 112 },
-  snowGround: { position: "absolute", left: 0, right: 0, bottom: 0, height: 44, backgroundColor: colors.ice, borderTopWidth: 3, borderColor: "#ffffff" },
-  cast: { flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: 6, paddingBottom: 18 },
-  // Scaled from the bottom edge so the feet stay on the snow.
-  castSmall: { transform: [{ scale: 0.66 }], transformOrigin: "bottom" },
-  penguin: { width: 122, height: 116 },
-  pet: { width: 66, height: 78 },
-  puffle: { width: 62, height: 60 },
-  spacer: { flexGrow: 1 },
+  root: { flex: 1, backgroundColor: colors.sky },
+  scroll: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 18 },
+  scrollSideways: { flexDirection: "row" },
+  half: { flex: 1, maxWidth: 440 },
+  welcome: { width: "100%", alignItems: "center", gap: 4 },
+  brand: {
+    fontFamily: fonts.head,
+    fontSize: 40,
+    color: colors.deep,
+    textShadowColor: colors.white,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
+  lede: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.ink, textAlign: "center", maxWidth: 330 },
+  crewBox: { width: "100%", marginTop: 6 },
+  crew: { width: "100%", aspectRatio: 1000 / 420 },
+  card: { width: "100%", maxWidth: 400 },
   hidden: { display: "none" },
-  actions: { width: "100%", maxWidth: 420, gap: 12 },
-  googleG: { fontFamily: fonts.pixel, fontSize: 16, color: "#4285F4" },
+  actions: { width: "100%", gap: 10 },
+  googleG: { fontFamily: fonts.head, fontSize: 18, color: "#4285F4" },
   input: {
-    minHeight: 52,
-    borderWidth: 3,
-    borderColor: colors.lineSoft,
-    backgroundColor: "#161225",
-    color: colors.text,
+    minHeight: 46,
+    borderWidth: 2,
+    borderColor: colors.line,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    color: colors.ink,
     fontFamily: fonts.body,
-    fontSize: 24,
+    fontSize: 17,
     paddingHorizontal: 14,
   },
-  error: { fontFamily: fonts.body, fontSize: 21, lineHeight: 23, color: colors.danger, textAlign: "center" },
+  error: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.danger, textAlign: "center" },
   links: { flexDirection: "row", justifyContent: "space-between" },
   // 44pt rows: the links are as easy to hit as the buttons above them.
-  link: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
-  linkText: { fontFamily: fonts.body, fontSize: 22, color: colors.mintSoft },
-  note: { fontFamily: fonts.body, fontSize: 20, color: colors.muted, textAlign: "center" },
+  link: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
+  linkText: { fontFamily: fonts.strong, fontSize: 15, color: colors.deep },
+  note: { fontFamily: fonts.body, fontSize: 13, color: colors.soft, textAlign: "center" },
 });

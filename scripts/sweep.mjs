@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Web sweep: drives the built game the way the app loads it (?embed=native,
-// 390×844 phone, guest save) and visits each planned scene. A scene fails on a
+// 844×390 sideways phone, guest save) and visits each planned scene. A scene fails on a
 // page error, a console.error, a blank or wrong scene, or any request to a
 // real Convex deployment (the sweep build points at an unreachable stub, so it
 // can never read or write production data).
@@ -29,9 +29,12 @@ const scenes = scenesForShard(SWEEP_SCENES.filter((s) => wanted.includes(s)), sh
 mkdirSync(outDir, { recursive: true });
 
 /** A save that has already adopted, with plenty of energy for every booth. */
+const today = new Date();
+const TODAY = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 const ADOPTED = {
   version: 1, coins: 120, petName: 'Mochi', petSpecies: 'mametchi', adopted: true,
   pet: { hunger: 90, happiness: 80, energy: 100 }, inventory: { fish: 2 }, placed: [{ id: 'bed', gx: 2, gy: 5 }],
+  village: { day: TODAY, news: TODAY },
 };
 
 // The stub backend the sweep build talks to (VITE_CONVEX_URL in ci.yml).
@@ -41,7 +44,7 @@ const isStubNoise = (text, url = '') => url.includes(STUB_HOST) || text.includes
 const REAL_CONVEX = /\.convex\.(cloud|site)/;
 
 async function openGame(browser, save) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
@@ -229,7 +232,8 @@ const VISITS = {
     await press(page, 'Space'); // Easy
     await page.waitForFunction(() => window.__game.scene.getScene('PetFlap').mode === 'ready', null, { timeout: 10_000 });
     await page.waitForTimeout(300);
-    await tapGame(page, 320, 700);
+    const middle = await page.evaluate(() => ({ x: window.__game.scale.width / 2, y: window.__game.scale.height * 0.7 }));
+    await tapGame(page, middle.x, middle.y);
     await page.waitForTimeout(250);
     const started = await page.evaluate(() => window.__game.scene.getScene('PetFlap').state.started);
     if (!started) issues.push('pet-flap: a tap did not start the run');
@@ -241,6 +245,19 @@ const VISITS = {
     return capture(page, 'east-green', 'EastPark');
   },
   shore: (page) => startScene(page, 'Shore', { spawn: 'town' }).then(() => capture(page, 'shore', 'Shore')),
+  async show(page) {
+    const issues = [];
+    await startScene(page, 'Show');
+    await page.waitForTimeout(2600);
+    for (let i = 0; i < 12; i++) {
+      await press(page, 'Space');
+      await page.waitForTimeout(110);
+    }
+    const waves = await page.evaluate(() => window.__game.scene.getScene('Show').waves.filter(Boolean).length);
+    if (!waves) issues.push('show: waving to the beat scored nothing');
+    issues.push(...(await capture(page, 'show', 'Show')));
+    return issues;
+  },
 };
 
 const browser = await chromium.launch(process.env.SWEEP_CHROMIUM ? { executablePath: process.env.SWEEP_CHROMIUM } : {});

@@ -12,7 +12,7 @@ The game is still the Phaser game in `../src`. The app shows it in a WebView in
 | Native (this app) | Game (WebView) |
 |---|---|
 | Sign in: Google, email/password, or play as guest | Everything you play |
-| Top bar: menu button, pet name, live coin count | Hides its own web top bar |
+| Sideways, edge to edge | Keeps its buttons clear of the notch and home bar |
 | Menu: penguin colour, names, change pet, sign out | Applies those changes |
 | Haptics, keep-awake, Android back, app backgrounding | Flushes saves when the app goes to the background |
 

@@ -1,6 +1,6 @@
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
-import { PressStart2P_400Regular } from "@expo-google-fonts/press-start-2p";
-import { VT323_400Regular } from "@expo-google-fonts/vt323";
+import { Jua_400Regular } from "@expo-google-fonts/jua";
+import { Nunito_700Bold, Nunito_800ExtraBold } from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -16,10 +16,10 @@ import { loadPlayMode, usePlayMode } from "@/lib/play-mode";
 import { colors, fonts } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
-void SystemUI.setBackgroundColorAsync(colors.night);
+void SystemUI.setBackgroundColorAsync(colors.sky);
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ PressStart2P_400Regular, VT323_400Regular });
+  const [fontsLoaded, fontError] = useFonts({ Jua_400Regular, Nunito_700Bold, Nunito_800ExtraBold });
   const { loaded } = usePlayMode();
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function RootLayout() {
   if (!convex) {
     return (
       <View style={styles.error}>
-        <Text style={styles.errorTitle}>PET VILLAGE</Text>
+        <Text style={styles.errorTitle}>Pet Village</Text>
         <Text style={styles.errorBody}>Set EXPO_PUBLIC_CONVEX_URL to run the app.</Text>
       </View>
     );
@@ -46,17 +46,17 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <ConvexAuthProvider client={convex} storage={authStorage}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" hidden />
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: { backgroundColor: colors.night },
+              contentStyle: { backgroundColor: colors.sky },
               animation: "fade",
             }}
           >
             <Stack.Screen name="index" />
             <Stack.Screen name="sign-in" />
-            <Stack.Screen name="play" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="play" options={{ gestureEnabled: false, autoHideHomeIndicator: true }} />
             <Stack.Screen
               name="menu"
               options={{ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }}
@@ -69,8 +69,8 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.night },
-  error: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.night, padding: 24, gap: 12 },
-  errorTitle: { fontFamily: fonts.pixel, color: colors.mint, fontSize: 16 },
-  errorBody: { fontFamily: fonts.body, color: colors.muted, fontSize: 22, textAlign: "center" },
+  root: { flex: 1, backgroundColor: colors.sky },
+  error: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.sky, padding: 24, gap: 12 },
+  errorTitle: { fontFamily: fonts.head, color: colors.deep, fontSize: 28 },
+  errorBody: { fontFamily: fonts.body, color: colors.soft, fontSize: 17, textAlign: "center" },
 });
