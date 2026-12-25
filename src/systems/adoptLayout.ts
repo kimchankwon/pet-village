@@ -14,6 +14,7 @@ export interface AdoptPlan {
   k: number;
   title: Point | null;
   choose: Point;
+  back: Point;
   headings: Partial<Record<AdoptGroup, Point>>;
   cells: Record<AdoptGroup, Point[]>;
   cards: Record<AdoptGroup, CardSize>;
@@ -79,6 +80,7 @@ function landscape(width: number, height: number, uiScale: number, insets: SideI
     k,
     title: null,
     choose: { x: middle, y: top + (LANDSCAPE.head / 2) * k - 2 * k },
+    back: { x: gridX + (LANDSCAPE.gap / 2) * k, y: top + (LANDSCAPE.head / 2) * k - 2 * k },
     headings: {},
     cells,
     cards: { classic: card, mascot: card, puffle: card },
@@ -124,6 +126,7 @@ function portraitAt(width: number, height: number, k: number, hostTitled: boolea
       k,
       title: title && drop(title),
       choose: drop(choose),
+      back: drop({ x: 8 * k, y: (title ?? choose).y }),
       headings: Object.fromEntries(ORDER.map((group) => [group, drop(headings[group]!)])),
       cells: { classic: cells.classic.map(drop), mascot: cells.mascot.map(drop), puffle: cells.puffle.map(drop) },
       cards,

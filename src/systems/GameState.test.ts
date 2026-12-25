@@ -202,9 +202,23 @@ test('adopting a pet starts its decay clock now', async () => {
 
     state.tickDecay();
     assert.ok(state.data.pet.hunger > 79.99, `hunger ${state.data.pet.hunger}`);
+  });
+});
 
-    state.data.lastSeen = Date.now() - 5 * 3_600_000;
-    state.resetToPetSelect();
-    assert.ok(Math.abs(state.data.lastSeen - Date.now()) < 1000);
+test('changing pet keeps the village and only swaps once the new pet is saved', async () => {
+  await withLocalStorage(async () => {
+    const state = new GameStateStore();
+    await state.adopt('mametchi', 'Mochi');
+    state.data.coins = 321;
+
+    state.setAdoptionSaver(async () => {
+      throw new Error('offline');
+    });
+    await assert.rejects(state.adopt('kuchipatchi', 'Pip'));
+    assert.deepEqual([state.data.petSpecies, state.data.petName, state.data.adopted], ['mametchi', 'Mochi', true]);
+
+    state.setAdoptionSaver(null);
+    await state.adopt('kuchipatchi', 'Pip');
+    assert.deepEqual([state.data.petSpecies, state.data.petName, state.data.coins], ['kuchipatchi', 'Pip', 321]);
   });
 });

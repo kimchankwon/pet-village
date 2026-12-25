@@ -62,7 +62,7 @@ export class BootScene extends Phaser.Scene {
       this.anims.create({ key: `${prefix}-walk`, frames: [{ key: `${prefix}-walk1` }, { key: `${prefix}-walk2` }], frameRate: 7, repeat: -1 });
     }
     void Promise.race([gameFonts(), new Promise((resolve) => setTimeout(resolve, FONT_PATIENCE_MS))]).then(() =>
-      this.scene.start(State.data.adopted ? 'Town' : 'Adopt'),
+      this.scene.start(State.data.adopted && !this.registry.get('choosePet') ? 'Town' : 'Adopt'),
     );
   }
 }

@@ -15,7 +15,7 @@ The one companion that follows the player and has needs. Chosen at adoption and 
 _Avoid_: Tamagotchi (that is one family of pets), character
 
 **Gemling**:
-The pet family with a crystal on its head, in ten colours. Took over from the puffles.
+The pet family of round, fluffy pom-poms with a crystal on top, in ten colours. Took over from the puffles.
 _Avoid_: Puffle
 
 **Neighbour**:

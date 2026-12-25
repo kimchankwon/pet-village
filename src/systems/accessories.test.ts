@@ -38,3 +38,11 @@ test('retired Bongbongee clothes are gone; new Imagine set is priced for the caf
     assert.equal(ACCESSORIES[item.id].wearable, 'bongbongee');
   }
 });
+
+test('glasses drop to a Gemling\'s eyes and its tee stays below its face', () => {
+  const classic = accessoryDrawPose('glam-glasses', 34, 'mametchi', false);
+  const gemling = accessoryDrawPose('glam-glasses', 34, 'puffle-blue', false);
+  assert.ok(gemling.offsetY > classic.offsetY + 4);
+  const tee = accessoryDrawPose('puffle-tee', 34, 'puffle-pink', false);
+  assert.ok(tee.offsetY > 4 && tee.scale < accessoryWorldScale(34, 1));
+});

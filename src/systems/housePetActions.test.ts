@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BED_INTERACT_RADIUS, bedTuckAvailability, nearestBedInteraction } from './housePetActions';
+import { BED_INTERACT_RADIUS, bedTuckAvailability, nearestBedInteraction, bedSpot } from './housePetActions';
 
 test('bed tuck is offered only when a Dream Bed is placed', () => {
   assert.deepEqual(bedTuckAvailability([], false), {
@@ -54,4 +54,12 @@ test('the nearest bed wins when the room has several', () => {
     { petName: 'Mochi', petTucking: false },
   );
   assert.equal(interaction?.x, 220);
+});
+
+test('a napping pet lies between the pillows and the blanket, inside the bed', () => {
+  const spot = bedSpot({ x: 100, y: 200, displayHeight: 60, depth: 230 });
+  assert.equal(spot.x, 100);
+  assert.ok(spot.coverY > 170 && spot.coverY < 200, 'the blanket starts below the headboard');
+  assert.ok(spot.floorY > 230 && spot.labelY >= 230, 'the pet climbs in from the foot of the bed');
+  assert.ok(spot.petDepth > 230 && spot.coverDepth > spot.petDepth + 1, 'the blanket covers the pet and its clothes');
 });

@@ -24,6 +24,8 @@ function assertTidy(plan: AdoptPlan, w: number, h: number) {
     }
   }
   assert.ok(plan.form.start + 26 * plan.k <= h, 'start button on screen');
+  assert.ok(plan.back.x >= 0 && plan.back.y - 16 * plan.k >= 0, 'back button on screen');
+  assert.ok(plan.back.y + 16 * plan.k <= Math.min(...cards.map((card) => card.top)), 'back button clears the pets');
 }
 
 for (const [label, w, h, ui, side] of [

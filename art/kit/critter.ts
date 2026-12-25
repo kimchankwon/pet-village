@@ -46,6 +46,7 @@ export interface Critter {
   eyes?: { x?: number; y?: number; size?: number };
   noArms?: boolean;
   noFeet?: boolean;
+  fluff?: boolean;
   onHead?: (s: Sculpt, stance: Stance) => void;
   onBody?: (s: Sculpt, stance: Stance) => void;
   behind?: (s: Sculpt, stance: Stance) => void;
@@ -89,7 +90,38 @@ export function face(s: Sculpt, stance: Stance, [w, h, d]: Triple, look: { eye?:
   }
 }
 
+const POM: Triple = [0.86, 0.76, 0.76];
+const TUFTS = 120;
+
+function pom(spec: Critter, stance: Stance) {
+  const s = new Sculpt();
+  const walking = stance.pose === 'walk1' || stance.pose === 'walk2';
+  const top = spec.coatTop ?? spec.coat;
+  s.group({ at: [0, stance.lift * 1.3, 0], turn: [0, walking ? 0.42 : 0, stance.lean * 1.6], scale: [2 - stance.squash, stance.squash, 2 - stance.squash] }, () => {
+    s.group({ at: [0, 0.86, 0], turn: [stance.nod * 0.5, 0, 0] }, () => {
+      s.add(f.ball, { color: spec.coat, top, scale: POM });
+      for (let i = 0; i < TUFTS; i++) {
+        const y = 1 - (2 * (i + 0.5)) / TUFTS;
+        const around = i * Math.PI * (3 - Math.sqrt(5));
+        const x = Math.cos(around) * Math.sqrt(1 - y * y);
+        const z = Math.sin(around) * Math.sqrt(1 - y * y);
+        if (z > 0.2 && (x / 0.72) ** 2 + ((y + 0.1) / 0.62) ** 2 < 1) continue;
+        const tuft = 0.19 + 0.03 * Math.sin(i * 2.4);
+        const shade = y > 0.1 ? top : spec.coat;
+        s.group({ at: [x * POM[0] * 0.9, y * POM[1] * 0.9, z * POM[2] * 0.9], turn: [0, Math.atan2(x, z), 0] }, () => {
+          s.add(f.drop, { color: spec.coat, top: shade, turn: [Math.acos(y) + 0.3, 0, 0], scale: [tuft, 0.165, tuft] });
+        });
+      }
+      if (spec.belly !== undefined) s.add(f.ball, { color: spec.belly, bare: true, at: [0, -0.09, 0.2], scale: [0.66, 0.53, 0.62] });
+      s.group({ at: [0, -0.02, 0.05] }, () => face(s, stance, [POM[0], POM[1], POM[2]], { eye: spec.eye, cheek: spec.cheek, x: 0.27, y: 0.03, size: 0.15, ...spec.eyes }));
+      s.group({ at: [0, 0.16, 0], scale: 1.05 }, () => spec.onHead?.(s, stance));
+    });
+  });
+  return s.build();
+}
+
 export function critter(spec: Critter, stance: Stance) {
+  if (spec.fluff) return pom(spec, stance);
   const s = new Sculpt();
   const head = spec.head ?? HEAD;
   const body = spec.body ?? BODY;

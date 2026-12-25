@@ -37,6 +37,7 @@ function applyHostAspect(game: Phaser.Game, parent: HTMLElement, sharpen: (facto
 
 export interface StartGameOptions {
   restoreTownPosition?: boolean;
+  choosePet?: boolean;
 }
 
 export function startGame(parent: HTMLElement, options: StartGameOptions = {}): Phaser.Game {
@@ -59,6 +60,7 @@ export function startGame(parent: HTMLElement, options: StartGameOptions = {}): 
     callbacks: {
       preBoot: (bootingGame) => {
         bootingGame.registry.set('restoreTownPosition', options.restoreTownPosition ?? true);
+        bootingGame.registry.set('choosePet', options.choosePet ?? false);
       },
     },
     // Phaser's loader only tops up its download queue from scene UPDATE

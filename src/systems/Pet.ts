@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { BedSpot } from './housePetActions';
 import { State } from './GameState';
 import { toast } from './UI';
 import { NAMETAG_DEPTH, characterDepth } from './depth';
@@ -14,6 +15,8 @@ import {
 import { clampToMovementBounds, type MovementBounds } from './movementBounds';
 import { multiplayerBridge } from './multiplayerBridge';
 import { BODY_FONT, TINT } from '../ui/theme';
+
+const UNDER_COVERS = 0.2;
 
 /**
  * Companion that stays a short distance *behind* the player along their
@@ -39,6 +42,8 @@ export class Pet {
   private holdFollow = false;
   /** Overrides the y-sorted depth while set (e.g. sleeping on top of a bed). */
   private depthPin: number | null = null;
+  private labelPin: number | null = null;
+  private breath: Phaser.Tweens.Tween | null = null;
   private readonly movementBounds: MovementBounds;
 
   /** Force the pet (and its accessories) to a fixed depth until unpinned. */
@@ -163,7 +168,7 @@ export class Pet {
     }
     this.nameLabel
       .setText(State.data.petName || 'Pet')
-      .setPosition(this.sprite.x, this.sprite.y + this.sprite.displayHeight / 2 + 1)
+      .setPosition(this.sprite.x, this.labelPin ?? this.sprite.y + this.sprite.displayHeight / 2 + 1)
       .setDepth(NAMETAG_DEPTH + this.sprite.y / 10000)
       .setVisible(this.sprite.visible)
       .setAlpha(this.sprite.alpha);
@@ -350,6 +355,61 @@ export class Pet {
         onArrive();
         this.syncAccessories();
       },
+    });
+  }
+
+  hopTo(x: number, y: number, onLand: () => void) {
+    const from = { x: this.sprite.x, y: this.sprite.y };
+    const step = { t: 0 };
+    this.sprite.stop();
+    this.sprite.setTexture(this.tex('jump'));
+    this.scene.tweens.add({
+      targets: step,
+      t: 1,
+      duration: 340,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        this.sprite.setPosition(
+          Phaser.Math.Linear(from.x, x, step.t),
+          Phaser.Math.Linear(from.y, y, step.t) - Math.sin(step.t * Math.PI) * 22,
+        );
+        this.syncAccessories();
+      },
+      onComplete: () => {
+        this.sprite.setPosition(x, y);
+        onLand();
+        this.syncAccessories();
+      },
+    });
+  }
+
+  napIn(spot: BedSpot, onAsleep: () => void) {
+    this.pinDepth(spot.petDepth);
+    this.hopTo(spot.x, spot.coverY + this.sprite.displayHeight * (UNDER_COVERS - 0.5), () => {
+      this.labelPin = spot.labelY;
+      this.showEmotion('sleep', 3200);
+      const { scaleY } = this.sprite;
+      this.breath = this.scene.tweens.add({
+        targets: this.sprite,
+        scaleY: scaleY * 1.04,
+        duration: 700,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: -1,
+        onStop: () => this.sprite.setScale(this.sprite.scaleX, scaleY),
+      });
+      onAsleep();
+    });
+  }
+
+  wakeTo(x: number, y: number, onAwake: () => void) {
+    this.breath?.stop();
+    this.breath = null;
+    this.labelPin = null;
+    const floor = this.confinedPoint(x, y);
+    this.hopTo(floor.x, floor.y, () => {
+      this.unpinDepth();
+      onAwake();
     });
   }
 

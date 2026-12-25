@@ -480,11 +480,13 @@ function CloudGameWithAuthActions() {
 
 function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
   const upsert = useMutation(api.saves.upsertMine);
+  const adoptSave = useMutation(api.saves.adoptMine);
   const viewer = useQuery(api.users.viewer);
   const updateNames = useMutation(api.profiles.updateMine);
   const convex = useConvex();
   const [hydrated, setHydrated] = useState(false);
   const [gameKey, setGameKey] = useState(0);
+  const choosePetRef = useRef(false);
   const hydratedRef = useRef(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
@@ -503,7 +505,7 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
         .catch((error) => console.warn('Could not save game progress', error));
     });
     State.setAdoptionSaver(async (data) => {
-      const { petName } = await upsert(data);
+      const { petName } = await adoptSave(data);
       State.applyCanonicalPetName(data.petName, petName);
     });
     return () => {
@@ -513,7 +515,7 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
       State.setCloudSaver(null);
       State.setAdoptionSaver(null);
     };
-  }, [upsert]);
+  }, [upsert, adoptSave]);
 
   // Hydrate exactly once, from the first cloud snapshot, then drop the
   // subscription. Every save echoes back through it; re-hydrating from an echo
@@ -665,7 +667,8 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
     // Only a full application launch may restore a durable Town pose. A
     // change-pet remount keeps the existing multiplayer room/sequence and must
     // re-enter at a server-approved spawn instead.
-    const game = startGame(hostRef.current, { restoreTownPosition: gameKey === 0 });
+    const game = startGame(hostRef.current, { restoreTownPosition: gameKey === 0, choosePet: choosePetRef.current });
+    choosePetRef.current = false;
     gameRef.current = game;
     return () => {
       game.destroy(true);
@@ -693,14 +696,8 @@ function CloudGame({ signOut }: { signOut: () => Promise<void> | void }) {
     multiplayerBridge.updateProfile('convex');
   }
 
-  // Return to adopt without wiping the village; push the adopt=false
-  // snapshot so cloud matches. Hydration is one-shot, so the echo is fine.
   function changePet() {
-    gameRef.current?.destroy(true);
-    gameRef.current = null;
-    State.resetToPetSelect();
-    State.save();
-    State.flushCloud();
+    choosePetRef.current = true;
     setGameKey((k) => k + 1);
   }
 
@@ -736,6 +733,7 @@ function GuestGame({ onBack }: { onBack: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const [gameKey, setGameKey] = useState(0);
+  const choosePetRef = useRef(false);
 
   useEffect(() => {
     State.setCloudSaver(null);
@@ -744,7 +742,8 @@ function GuestGame({ onBack }: { onBack: () => void }) {
     setLocalDisplayName('');
     if (!hostRef.current) return;
     resetUiBlock();
-    const game = startGame(hostRef.current, { restoreTownPosition: gameKey === 0 });
+    const game = startGame(hostRef.current, { restoreTownPosition: gameKey === 0, choosePet: choosePetRef.current });
+    choosePetRef.current = false;
     gameRef.current = game;
     return () => {
       game.destroy(true);
@@ -759,12 +758,8 @@ function GuestGame({ onBack }: { onBack: () => void }) {
     if (scene) applyPenguinColor(scene);
   }
 
-  // PlayChrome's "Change pet?" modal has already confirmed by the time
-  // this runs. Guest saves are local-only, so no cloud write here.
   function changePet() {
-    gameRef.current?.destroy(true);
-    gameRef.current = null;
-    State.resetToPetSelect();
+    choosePetRef.current = true;
     setGameKey((k) => k + 1);
   }
 

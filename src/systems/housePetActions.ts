@@ -41,3 +41,26 @@ export function nearestBedInteraction(
     label: `E / Space / click: Tuck ${options.petName} into bed`,
   };
 }
+
+export interface BedSpot {
+  x: number;
+  coverY: number;
+  floorY: number;
+  labelY: number;
+  petDepth: number;
+  coverDepth: number;
+}
+
+export const BED_COVER_FROM = 0.42;
+
+export function bedSpot(bed: { x: number; y: number; displayHeight: number; depth: number }): BedSpot {
+  const top = bed.y - bed.displayHeight / 2;
+  return {
+    x: bed.x,
+    coverY: top + bed.displayHeight * BED_COVER_FROM,
+    floorY: top + bed.displayHeight + 6,
+    labelY: top + bed.displayHeight + 1,
+    petDepth: bed.depth + 5,
+    coverDepth: bed.depth + 7,
+  };
+}

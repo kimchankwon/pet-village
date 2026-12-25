@@ -298,3 +298,13 @@ export const upsertMine = mutation({
     return await upsertCanonicalSave(ctx, userId, args);
   },
 });
+
+export const adoptMine = mutation({
+  args: saveFields,
+  returns: v.object({ saveId: v.id("saves"), petName: v.string() }),
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    return await upsertCanonicalSave(ctx, userId, args, { allowPetNameChange: true });
+  },
+});
