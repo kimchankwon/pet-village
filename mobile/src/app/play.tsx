@@ -163,7 +163,7 @@ const EarlyMenu = memo(function EarlyMenu({ onMenu }: { onMenu: () => void }) {
       accessibilityLabel="Open menu"
       onPress={onMenu}
       hitSlop={8}
-      style={({ pressed }) => [styles.menuChip, { top: insets.top + 10, right: insets.right + 12 }, pressed && styles.menuChipPressed]}
+      style={({ pressed }) => [styles.menuChip, { top: insets.top + 10, left: insets.left + 12 }, pressed && styles.menuChipPressed]}
     >
       <Text style={styles.menuChipText}>Menu</Text>
     </Pressable>

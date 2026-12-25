@@ -45,7 +45,7 @@ export function openJournal(scene: Phaser.Scene, cbs: JournalCallbacks) {
       },
     },
   ];
-  const menu = new Menu(scene, 'Journal', options, { face: 'penguin-down', pageSize: 7 });
+  const menu = new Menu(scene, 'Journal', options, { subtitle: `${State.data.petName}'s village days`, face: 'penguin-down', pageSize: 7 });
   menu.onClose = cbs.closeMenu;
 }
 

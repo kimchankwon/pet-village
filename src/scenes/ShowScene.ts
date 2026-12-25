@@ -87,7 +87,7 @@ export class ShowScene extends Phaser.Scene {
 
     const header = addMiniGameHeader(this, { title, onBack: () => this.leave(), isBlocked: () => false });
     header.title.setDepth(200);
-    const target = { x: w / 2, y: Math.max(header.bottom + 40 * k, h * 0.2) };
+    const target = { x: w / 2, y: Math.max(header.bottom + (h > w ? 90 : 40) * k, h * 0.2) };
     this.add.circle(target.x, target.y, 34 * k, hue(TINT.paper), 0.9).setStrokeStyle(4 * k, hue(TINT.rose)).setDepth(150);
     this.heart = this.add.image(target.x, target.y, 'heart').setDepth(151);
     this.heartScale = (38 * k) / this.heart.height;
@@ -100,8 +100,9 @@ export class ShowScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(151);
     this.meterWide = 150 * k;
-    const barLeft = header.right - this.meterWide;
-    const barTop = header.back.y + header.back.height / 2;
+    const upright = h > w;
+    const barLeft = upright ? (w - this.meterWide) / 2 : header.right - this.meterWide;
+    const barTop = upright ? header.bottom + 14 * k : header.back.y + header.back.height / 2;
     this.add.rectangle(barLeft - 4 * k, barTop, this.meterWide + 8 * k, 20 * k, hue(TINT.paper), 0.95).setOrigin(0, 0.5).setRounded(10 * k).setStrokeStyle(2 * k, hue(TINT.rose)).setDepth(150);
     this.meter = this.add.rectangle(barLeft, barTop, 12 * k, 12 * k, hue(TINT.gold)).setOrigin(0, 0.5).setRounded(6 * k).setDepth(151);
 
